@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server';
+import { formatTaipeiDate } from '@/lib/academic-year';
 import { requireSchoolAdmin } from '@/lib/auth/guards';
 import { CLUB_HEALTH_FLAG_LABELS } from '@/lib/constants';
 import { toCsv } from '@/lib/csv';
 import { AppError, handleApiError } from '@/lib/errors';
 import { listUniversityClubHealth } from '@/lib/services/school-console';
 
-const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '無紀錄');
+const day = (iso: string | null) => (iso ? formatTaipeiDate(iso) : '無紀錄');
 
 export async function GET(req: Request) {
   try {
