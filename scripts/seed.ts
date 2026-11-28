@@ -1894,14 +1894,14 @@ Before we begin our night of stargazing, we’ll also be revealing more informat
       .where(eq(schema.togetherJams.title, '2026 北區大專 Winter GameJam：跨校隨機組隊 48 小時創作挑戰'))
       .limit(1);
     if (sponsoredJam) {
-      if (!sponsoredJam.sponsorName) {
+      if (!sponsoredJam.sponsorName || sponsoredJam.deadlineAt.getUTCMinutes() !== 0) {
         await db
           .update(schema.togetherJams)
           .set({
             sponsorName: '松果互動工作室（示範）',
             prizeNote: '前三名隊伍各得遊戲引擎進階授權一年，工作室企劃與美術總監擔任評審。',
-            startsAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-            deadlineAt: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000),
+            startsAt: eveningAtOffset(7, 19),
+            deadlineAt: eveningAtOffset(10, 21),
             briefMd: [
               '## 題目',
               '',
