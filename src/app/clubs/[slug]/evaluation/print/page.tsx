@@ -4,7 +4,7 @@ import { eq } from 'drizzle-orm';
 import { db, isDatabaseConfigured } from '@/db';
 import { clubs } from '@/db/schema';
 import { getCurrentUser, requireClubArchiveAccess } from '@/lib/auth/guards';
-import { LEARNING_HOURS_LABELS, POST_KIND_LABELS } from '@/lib/constants';
+import { ARCHIVE_CATEGORY_LABELS, LEARNING_HOURS_LABELS, POST_KIND_LABELS } from '@/lib/constants';
 import { buildClubEvaluationPack } from '@/lib/services/evaluation';
 import { PrintTriggerButton } from '@/components/PrintTriggerButton';
 
@@ -151,7 +151,7 @@ export default async function ClubEvaluationPrintPage({
         <ul className="list-disc space-y-1 pl-5 text-sm text-fg-secondary">
           {pack.archive_files.map((f) => (
             <li key={f.id}>
-              [{f.category}] {f.title}（{f.occurred_on}，{Math.round(f.size_bytes / 1024)} KB）
+              [{ARCHIVE_CATEGORY_LABELS[f.category] ?? f.category}] {f.title}（{f.occurred_on}，{Math.round(f.size_bytes / 1024)} KB）
             </li>
           ))}
         </ul>

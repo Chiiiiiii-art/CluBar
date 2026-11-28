@@ -84,6 +84,14 @@ export const POST_KIND_LABELS: Record<PostKind, { label: string; badgeClass: str
   qa_highlight: { label: '問答精華', badgeClass: 'bg-success-soft text-success-fg' },
 };
 
+export const ARCHIVE_CATEGORY_LABELS: Record<string, string> = {
+  meeting_minutes: '會議記錄',
+  finance_ledger: '經費收支核銷',
+  equipment_inventory: '財產器材清冊',
+  evaluation_evidence: '評鑑佐證文件',
+  other: '其他密件',
+};
+
 export const LEARNING_HOURS_LABELS: Record<LearningHoursCategory, string> = {
   none: '無時數',
   art: '藝文時數',

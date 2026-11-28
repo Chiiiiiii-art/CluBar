@@ -847,10 +847,7 @@ async function main() {
 但總能讓人驚呼「哇！太帥了吧🫪」
 
 想看看這兩個人跳舞時會擦出什麼火花嗎🔥
-那你們一定要來參加這次的體驗社課！
-
-- 時間 | 9/22（二）20:00-22:00
-- 地點｜中央大學 志道樓二樓`,
+那你們一定要來參加這次的體驗社課！`,
         themePreset: 'midnight_jam',
         coverMedia: {
           url: '/images/examples/event-dance-trial.webp',

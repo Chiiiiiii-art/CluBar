@@ -34,7 +34,7 @@ import type {
 import { formatTaipeiDate } from '@/lib/academic-year';
 import { shouldRouteDraftToEvent } from '@/lib/validators';
 import { uploadShortVideo } from '@/lib/media/client-upload';
-import { POST_KIND_LABELS } from '@/lib/constants';
+import { ARCHIVE_CATEGORY_LABELS, POST_KIND_LABELS } from '@/lib/constants';
 import { ImageUploader } from '@/components/ImageUploader';
 import { PublishPanel } from '@/components/publish/PublishPanel';
 import { startFlow } from '@/lib/flow';
@@ -148,13 +148,6 @@ const QUESTION_STATUS_LABEL: Record<string, string> = {
   answered_private: '已私下回覆',
   published: '已公開',
   hidden: '已隱藏',
-};
-const ARCHIVE_CATEGORY_LABEL: Record<string, string> = {
-  meeting_minutes: '會議記錄',
-  finance_ledger: '經費收支核銷',
-  equipment_inventory: '財產器材清冊',
-  evaluation_evidence: '評鑑佐證文件',
-  other: '其他密件',
 };
 const MANAGE_TABS = ['events', 'posts', 'members', 'questions', 'evaluation', 'handover'] as const;
 type ManageTab = (typeof MANAGE_TABS)[number];
@@ -2041,7 +2034,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                   <div>
                     <p className="font-bold text-fg">{f.title}</p>
                     <p className="text-fg-subtle">
-                      分類：{ARCHIVE_CATEGORY_LABEL[f.archive_category] ?? f.archive_category} · 發生日：{f.occurred_on} ·{' '}
+                      分類：{ARCHIVE_CATEGORY_LABELS[f.archive_category] ?? f.archive_category} · 發生日：{f.occurred_on} ·{' '}
                       {Math.round(f.size_bytes / 1024)} KB
                     </p>
                   </div>

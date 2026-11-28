@@ -13,7 +13,7 @@ import {
   universities,
   users,
 } from '@/db/schema';
-import { LEARNING_HOURS_LABELS, POST_KIND_LABELS } from '@/lib/constants';
+import { ARCHIVE_CATEGORY_LABELS, LEARNING_HOURS_LABELS, POST_KIND_LABELS } from '@/lib/constants';
 import { AppError } from '@/lib/errors';
 
 export function getDefaultEvaluationWindow(now = new Date()): {
@@ -430,7 +430,7 @@ export function renderEvaluationMarkdown(pack: EvaluationPack): string {
   } else {
     pack.archive_files.forEach((f, idx) => {
       lines.push(
-        `${idx + 1}. [${f.category}] ${f.title}（發生日：${f.occurred_on}，${Math.round(
+        `${idx + 1}. [${ARCHIVE_CATEGORY_LABELS[f.category] ?? f.category}] ${f.title}（發生日：${f.occurred_on}，${Math.round(
           f.size_bytes / 1024
         )} KB）`
       );
