@@ -258,6 +258,8 @@ export const analyticsEventTypeEnum = pgEnum('analytics_event_type', [
   'event_publish_channel',
   'flow_start',
   'flow_done',
+  'jam_join',
+  'jam_entry_submit',
 ]);
 
 // ── 1. 學校、興趣領域、使用者、Onboarding 與 Blend ─────────────────────────
@@ -918,11 +920,61 @@ export const togetherJams = pgTable(
     collabFormat: text('collab_format').notNull(),
     deadlineAt: timestamp('deadline_at', { withTimezone: true }).notNull(),
     status: text('status').notNull().default('open'),
+    briefMd: text('brief_md').notNull().default(''),
+    startsAt: timestamp('starts_at', { withTimezone: true }),
+    sponsorName: text('sponsor_name'),
+    sponsorUrl: text('sponsor_url'),
+    prizeNote: text('prize_note'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     check('chk_jam_target_schools', sql`${t.targetSchoolsCount} >= 2`),
     check('chk_jam_status', sql`${t.status} IN ('open', 'closed', 'removed_by_admin')`),
+  ]
+);
+
+export const jamParticipants = pgTable(
+  'jam_participants',
+  {
+    jamId: uuid('jam_id')
+      .notNull()
+      .references(() => togetherJams.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    teamName: text('team_name'),
+    // Per-jam consent; the global talent opt-in never counts here.
+    shareWithSponsor: boolean('share_with_sponsor').notNull().default(false),
+    consentAt: timestamp('consent_at', { withTimezone: true }),
+    joinedAt: timestamp('joined_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.jamId, t.userId] }),
+    check('chk_jam_consent', sql`${t.shareWithSponsor} = false OR ${t.consentAt} IS NOT NULL`),
+  ]
+);
+
+export const jamEntries = pgTable(
+  'jam_entries',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    jamId: uuid('jam_id')
+      .notNull()
+      .references(() => togetherJams.id, { onDelete: 'cascade' }),
+    submitterUserId: uuid('submitter_user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    teamName: text('team_name'),
+    title: text('title').notNull(),
+    workUrl: text('work_url').notNull(),
+    description: text('description').notNull().default(''),
+    status: text('status').notNull().default('published'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique('uq_jam_entry_submitter').on(t.jamId, t.submitterUserId),
+    check('chk_jam_entry_status', sql`${t.status} IN ('published', 'removed_by_admin')`),
   ]
 );
 
@@ -1161,4 +1213,7 @@ export type ApplicationStatus = (typeof applicationStatusEnum.enumValues)[number
 export type ReportTargetType = (typeof reportTargetTypeEnum.enumValues)[number];
 export type ReportReason = (typeof reportReasonEnum.enumValues)[number];
 export type ReportStatus = (typeof reportStatusEnum.enumValues)[number];
+export type JamParticipant = typeof jamParticipants.$inferSelect;
+export type JamEntry = typeof jamEntries.$inferSelect;
+export type EvaluationSubmission = typeof evaluationSubmissions.$inferSelect;
 export type AnalyticsEventType = (typeof analyticsEventTypeEnum.enumValues)[number];

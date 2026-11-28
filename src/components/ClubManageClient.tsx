@@ -37,6 +37,7 @@ import { uploadShortVideo } from '@/lib/media/client-upload';
 import { ARCHIVE_CATEGORY_LABELS, POST_KIND_LABELS } from '@/lib/constants';
 import { ImageUploader } from '@/components/ImageUploader';
 import { PublishPanel } from '@/components/publish/PublishPanel';
+import { EvaluationSubmitCard } from '@/components/EvaluationSubmitCard';
 import { startFlow } from '@/lib/flow';
 
 import {
@@ -1962,6 +1963,8 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
               </a>
             </div>
           </Card>
+
+          {canWrite && <EvaluationSubmitCard slug={data.club.slug} />}
 
           {canWrite && (
             <Card className="space-y-3">

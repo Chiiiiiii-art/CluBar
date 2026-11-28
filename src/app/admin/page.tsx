@@ -12,6 +12,8 @@ import {
 } from '@/db/schema';
 import { getCurrentUser } from '@/lib/auth/guards';
 import { AdminClient, type AdminPageData } from '@/components/AdminClient';
+import { SchoolAdminClient } from '@/components/SchoolAdminClient';
+import { listUniversityClubHealth, listUniversityEvaluations } from '@/lib/services/school-console';
 import { ButtonLink, EmptyState } from '@/components/ui';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +23,16 @@ export default async function AdminPage() {
 
   const user = await getCurrentUser();
   if (!user) redirect('/login?callbackUrl=/admin');
+
+  if (user.platformRole === 'school_admin' && user.managedUniversityId) {
+    const universityId = user.managedUniversityId;
+    const [[uni], clubRows, evaluationRows] = await Promise.all([
+      db.select({ name: universities.name }).from(universities).where(eq(universities.id, universityId)).limit(1),
+      listUniversityClubHealth(universityId),
+      listUniversityEvaluations(universityId),
+    ]);
+    return <SchoolAdminClient universityName={uni?.name ?? ''} clubs={clubRows} evaluations={evaluationRows} />;
+  }
 
   if (user.platformRole !== 'platform_admin') {
     const isSchoolAdmin = user.platformRole === 'school_admin';

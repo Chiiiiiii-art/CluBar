@@ -5,6 +5,7 @@ import { db } from '@/db';
 import { clubs, interestDomains, togetherJams, universities } from '@/db/schema';
 import { requireClubOfficer } from '@/lib/auth/guards';
 import { AppError, handleApiError } from '@/lib/errors';
+import { isSafeWorkUrl } from '@/lib/services/jams';
 
 const createJamSchema = z.object({
   host_club_id: z.string().uuid(),
@@ -15,6 +16,16 @@ const createJamSchema = z.object({
   needed_roles: z.array(z.string().trim().min(1).max(30)).min(1).max(6),
   collab_format: z.string().trim().min(2).max(40),
   deadline_at: z.string().datetime(),
+  brief_md: z.string().trim().max(5000, '題目說明最多 5000 字').optional(),
+  starts_at: z.string().datetime().optional().nullable(),
+  sponsor_name: z.string().trim().max(60, '贊助單位名稱最多 60 字').optional().nullable(),
+  sponsor_url: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || isSafeWorkUrl(v), '贊助單位連結請貼 https 開頭的網址')
+    .optional()
+    .nullable(),
+  prize_note: z.string().trim().max(200, '獎品說明最多 200 字').optional().nullable(),
 });
 
 export async function GET(req: Request) {
@@ -60,6 +71,7 @@ export async function GET(req: Request) {
         needed_roles: r.jam.neededRoles,
         collab_format: r.jam.collabFormat,
         deadline_at: r.jam.deadlineAt.toISOString(),
+        sponsor_name: r.jam.sponsorName,
         host_club: {
           id: r.club.id,
           slug: r.club.slug,
@@ -104,6 +116,11 @@ export async function POST(req: Request) {
         neededRoles: parsed.needed_roles,
         collabFormat: parsed.collab_format,
         deadlineAt,
+        briefMd: parsed.brief_md ?? '',
+        startsAt: parsed.starts_at ? new Date(parsed.starts_at) : null,
+        sponsorName: parsed.sponsor_name || null,
+        sponsorUrl: parsed.sponsor_name && parsed.sponsor_url ? parsed.sponsor_url : null,
+        prizeNote: parsed.sponsor_name && parsed.prize_note ? parsed.prize_note : null,
       })
       .returning();
 

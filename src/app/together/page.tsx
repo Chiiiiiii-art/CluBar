@@ -119,6 +119,7 @@ export default async function TogetherPage() {
         needed_roles: r.jam.neededRoles,
         collab_format: r.jam.collabFormat,
         deadline_at: r.jam.deadlineAt.toISOString(),
+        sponsor_name: r.jam.sponsorName,
         host_club: {
           id: r.club.id,
           slug: r.club.slug,
