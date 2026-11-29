@@ -38,6 +38,7 @@ export interface TogetherJamDTO {
   needed_roles: string[];
   collab_format: string;
   deadline_at: string;
+  sponsor_name: string | null;
   host_club: {
     id: string;
     slug: string;
@@ -121,6 +122,9 @@ export function TogetherClient({
   const [jamSummary, setJamSummary] = useState('');
   const [jamFormat, setJamFormat] = useState('跨校線上週會＋實體合展');
   const [jamRoles, setJamRoles] = useState('美術設計, 音效配樂');
+  const [jamSponsorName, setJamSponsorName] = useState('');
+  const [jamSponsorUrl, setJamSponsorUrl] = useState('');
+  const [jamPrizeNote, setJamPrizeNote] = useState('');
 
   // Alumni ping modal state
   const [pingTarget, setPingTarget] = useState<AlumniMentorDTO | null>(null);
@@ -209,6 +213,9 @@ export function TogetherClient({
             .filter(Boolean),
           collab_format: jamFormat.trim(),
           deadline_at: deadline,
+          sponsor_name: jamSponsorName.trim() || null,
+          sponsor_url: jamSponsorUrl.trim() || null,
+          prize_note: jamPrizeNote.trim() || null,
         }),
       });
       const json = await res.json();
@@ -216,6 +223,9 @@ export function TogetherClient({
       setShowJamForm(false);
       setJamTitle('');
       setJamSummary('');
+      setJamSponsorName('');
+      setJamSponsorUrl('');
+      setJamPrizeNote('');
       const refreshed = await fetch('/api/together/jams');
       if (refreshed.ok) {
         const j = await refreshed.json();
@@ -587,6 +597,50 @@ export function TogetherClient({
                   />
                 </div>
               </div>
+              <details className="rounded-xl border-2 border-line p-3">
+                <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-fg">
+                  有企業或單位贊助嗎？（選填）
+                </summary>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div className="min-w-0 space-y-1.5 *:w-full">
+                    <label htmlFor="together-jamsponsor" className="block text-sm font-medium text-fg-body">
+                      贊助單位名稱
+                    </label>
+                    <input id="together-jamsponsor"
+                      value={jamSponsorName}
+                      onChange={(e) => setJamSponsorName(e.target.value)}
+                      maxLength={60}
+                      className={`${controlClasses} min-h-11`}
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-1.5 *:w-full">
+                    <label htmlFor="together-jamsponsorurl" className="block text-sm font-medium text-fg-body">
+                      贊助單位網址（https 開頭，選填）
+                    </label>
+                    <input id="together-jamsponsorurl"
+                      type="url"
+                      value={jamSponsorUrl}
+                      onChange={(e) => setJamSponsorUrl(e.target.value)}
+                      className={`${controlClasses} min-h-11`}
+                    />
+                  </div>
+                  <div className="min-w-0 space-y-1.5 *:w-full sm:col-span-2">
+                    <label htmlFor="together-jamprize" className="block text-sm font-medium text-fg-body">
+                      獎品或資源說明（選填）
+                    </label>
+                    <input id="together-jamprize"
+                      value={jamPrizeNote}
+                      onChange={(e) => setJamPrizeNote(e.target.value)}
+                      maxLength={200}
+                      placeholder="例如：前三名各得軟體授權一年，評審為工作室企劃"
+                      className={`${controlClasses} min-h-11`}
+                    />
+                  </div>
+                  <p className="text-sm text-fg-muted sm:col-span-2">
+                    參加者可以自己決定要不要讓贊助單位看到聯絡方式；你只能下載有同意的人。
+                  </p>
+                </div>
+              </details>
               <Button type="submit" loading={busy === 'create-jam'}>
                 發布跨校共作徵集
               </Button>
@@ -614,8 +668,13 @@ export function TogetherClient({
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone="accent">#{jam.domain_name}</Badge>
                     <Badge tone="success">目標 ≥{jam.target_schools_count} 校共創</Badge>
+                    {jam.sponsor_name && <Badge>贊助：{jam.sponsor_name}</Badge>}
                   </div>
-                  <h2 className="font-display text-base font-bold text-fg">{jam.title}</h2>
+                  <h2 className="font-display text-base font-bold text-fg">
+                    <Link href={`/together/jams/${jam.id}`} className="inline-flex min-h-11 items-center hover:underline">
+                      {jam.title}
+                    </Link>
+                  </h2>
                   <p className="text-sm text-fg-muted">{jam.summary}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {jam.needed_roles.map((r) => (
@@ -632,6 +691,12 @@ export function TogetherClient({
                     <span className="font-mono tabular-nums text-fg-subtle">
                       截止 {jam.deadline_at.slice(0, 10)}
                     </span>
+                    <Link
+                      href={`/together/jams/${jam.id}`}
+                      className={buttonClasses({ variant: 'secondary', size: 'md' })}
+                    >
+                      看詳情與報名
+                    </Link>
                   </div>
                 </div>
               ))}

@@ -84,6 +84,28 @@ export const POST_KIND_LABELS: Record<PostKind, { label: string; badgeClass: str
   qa_highlight: { label: '問答精華', badgeClass: 'bg-success-soft text-success-fg' },
 };
 
+export const EVALUATION_STATUS_LABELS: Record<string, string> = {
+  draft: '還沒送出',
+  submitted: '已送出，等待審核',
+  under_review: '審核中',
+  approved: '已通過',
+  revision_requested: '請補件',
+};
+
+export const CLUB_HEALTH_FLAG_LABELS: Record<string, string> = {
+  inactive_60d: '60 天沒有動態',
+  no_handover_this_year: '本學年尚未換屆',
+  unclaimed: '尚未認領',
+};
+
+export const ARCHIVE_CATEGORY_LABELS: Record<string, string> = {
+  meeting_minutes: '會議記錄',
+  finance_ledger: '經費收支核銷',
+  equipment_inventory: '財產器材清冊',
+  evaluation_evidence: '評鑑佐證文件',
+  other: '其他密件',
+};
+
 export const LEARNING_HOURS_LABELS: Record<LearningHoursCategory, string> = {
   none: '無時數',
   art: '藝文時數',

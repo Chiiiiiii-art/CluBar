@@ -2,6 +2,7 @@ import { and, eq, isNull } from 'drizzle-orm';
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import * as schema from '../src/db/schema';
+import { getDefaultEvaluationWindow } from '../src/lib/services/evaluation';
 import {
   DEFAULT_FAQ_TEMPLATES,
   INTEREST_DOMAIN_SEEDS,
@@ -847,10 +848,7 @@ async function main() {
 但總能讓人驚呼「哇！太帥了吧🫪」
 
 想看看這兩個人跳舞時會擦出什麼火花嗎🔥
-那你們一定要來參加這次的體驗社課！
-
-- 時間 | 9/22（二）20:00-22:00
-- 地點｜中央大學 志道樓二樓`,
+那你們一定要來參加這次的體驗社課！`,
         themePreset: 'midnight_jam',
         coverMedia: {
           url: '/images/examples/event-dance-trial.webp',
@@ -1887,6 +1885,106 @@ Before we begin our night of stargazing, we’ll also be revealing more informat
         .update(schema.clubArchiveFiles)
         .set({ title: '115 學年度上學期社費收支與暗房藥水採購清冊' })
         .where(eq(schema.clubArchiveFiles.id, existingArchive[0].id));
+    }
+
+    // Sponsored jam demo (plan Part A, Task A5). Fictional sponsor only; never a real company name.
+    const [sponsoredJam] = await db
+      .select()
+      .from(schema.togetherJams)
+      .where(eq(schema.togetherJams.title, '2026 北區大專 Winter GameJam：跨校隨機組隊 48 小時創作挑戰'))
+      .limit(1);
+    if (sponsoredJam) {
+      if (!sponsoredJam.sponsorName || sponsoredJam.deadlineAt.getUTCMinutes() !== 0) {
+        await db
+          .update(schema.togetherJams)
+          .set({
+            sponsorName: '松果互動工作室（示範）',
+            prizeNote: '前三名隊伍各得遊戲引擎進階授權一年，工作室企劃與美術總監擔任評審。',
+            startsAt: eveningAtOffset(7, 19),
+            deadlineAt: eveningAtOffset(10, 21),
+            briefMd: [
+              '## 題目',
+              '',
+              '**「守護」**：在 48 小時內做出一款能玩的小遊戲，玩家要守護某樣東西。',
+              '',
+              '## 規則',
+              '',
+              '- 2–5 人一隊，鼓勵跨校、跨科系組隊',
+              '- 作品請上傳到 itch.io，再把連結貼到這裡',
+              '- 可以使用公開授權素材，請在作品頁註明來源',
+            ].join(String.fromCharCode(10)),
+          })
+          .where(eq(schema.togetherJams.id, sponsoredJam.id));
+      }
+      const jamUsers = [
+        { email: 'ncu-gamedev-alumni@ncu.edu.tw', share: true, team: '松鼠隊' },
+        { email: 'ntust-photo-owner@ntust.edu.tw', share: true, team: '暗房夜行' },
+        { email: 'ncu-photo-member@ncu.edu.tw', share: false, team: null },
+      ];
+      for (const ju of jamUsers) {
+        const u = allUsers.find((x) => x.email === ju.email);
+        if (!u) continue;
+        await db
+          .insert(schema.jamParticipants)
+          .values({
+            jamId: sponsoredJam.id,
+            userId: u.id,
+            teamName: ju.team,
+            shareWithSponsor: ju.share,
+            consentAt: ju.share ? new Date() : null,
+          })
+          .onConflictDoNothing();
+      }
+      const entryUser = allUsers.find((x) => x.email === 'ncu-gamedev-alumni@ncu.edu.tw');
+      if (entryUser) {
+        await db
+          .insert(schema.jamEntries)
+          .values({
+            jamId: sponsoredJam.id,
+            submitterUserId: entryUser.id,
+            teamName: '松鼠隊',
+            title: '松果守衛：塔防小品原型',
+            workUrl: 'https://itch.io/jams',
+            description: '用 Godot 做的單關塔防，松鼠要在天亮前守住樹洞裡的松果。',
+          })
+          .onConflictDoNothing();
+      }
+    }
+
+    // School console demo (plan Part B, Task B4): one hand-in waiting for review, a few clubs to chase.
+    const evalClub = allClubs.find((c) => c.slug === 'ncu-photo');
+    const evalOwner = allUsers.find((x) => x.email === 'ncu-photo-owner@ncu.edu.tw');
+    if (evalClub && evalOwner) {
+      const evalWindow = getDefaultEvaluationWindow();
+      const [existingSub] = await db
+        .select()
+        .from(schema.evaluationSubmissions)
+        .where(
+          and(
+            eq(schema.evaluationSubmissions.clubId, evalClub.id),
+            eq(schema.evaluationSubmissions.periodStart, evalWindow.fromDate)
+          )
+        )
+        .limit(1);
+      if (!existingSub) {
+        await db.insert(schema.evaluationSubmissions).values({
+          clubId: evalClub.id,
+          periodStart: evalWindow.fromDate,
+          periodEnd: evalWindow.toDate,
+          status: 'submitted',
+          submittedBy: evalOwner.id,
+        });
+      }
+    }
+    const staleSlugs = ['ncu-astronomy', 'ncu-boardgame'];
+    for (const slug of staleSlugs) {
+      const c = allClubs.find((x) => x.slug === slug);
+      if (c && (!c.lastActivityAt || Date.now() - c.lastActivityAt.getTime() < 60 * 24 * 60 * 60 * 1000)) {
+        await db
+          .update(schema.clubs)
+          .set({ lastActivityAt: new Date(Date.now() - 75 * 24 * 60 * 60 * 1000) })
+          .where(eq(schema.clubs.id, c.id));
+      }
     }
 
     console.log('Seed v2 complete (idempotent).');

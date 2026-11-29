@@ -5,20 +5,13 @@ import { db } from '@/db';
 import { analyticsEvents, clubs, universities } from '@/db/schema';
 import { requirePlatformAdmin } from '@/lib/auth/guards';
 import { handleApiError } from '@/lib/errors';
+import { toCsv } from '@/lib/csv';
 
 const exportQuerySchema = z.object({
   from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   format: z.enum(['csv']).default('csv'),
 });
-
-function escapeCsvCell(val: string | number | null | undefined): string {
-  const s = val === null || val === undefined ? '' : String(val);
-  if (/[",\n\r]/.test(s)) {
-    return `"${s.replace(/"/g, '""')}"`;
-  }
-  return s;
-}
 
 export async function GET(req: Request) {
   try {
@@ -64,29 +57,18 @@ export async function GET(req: Request) {
       )
       .orderBy(sql`${dayExpr} DESC`);
 
-    const header = [
-      'date',
-      'university_name',
-      'club_name',
-      'category',
-      'event_type',
-      'source_surface',
-      'event_count',
-    ].join(',');
-
-    const lines = rows.map((r) =>
-      [
-        escapeCsvCell(r.date),
-        escapeCsvCell(r.universityName ?? ''),
-        escapeCsvCell(r.clubName ?? ''),
-        escapeCsvCell(r.category ?? ''),
-        escapeCsvCell(r.eventType),
-        escapeCsvCell(r.sourceSurface ?? ''),
-        escapeCsvCell(Number(r.eventCount)),
-      ].join(',')
+    const csv = toCsv(
+      ['date', 'university_name', 'club_name', 'category', 'event_type', 'source_surface', 'event_count'],
+      rows.map((r) => [
+        r.date,
+        r.universityName ?? '',
+        r.clubName ?? '',
+        r.category ?? '',
+        r.eventType,
+        r.sourceSurface ?? '',
+        Number(r.eventCount),
+      ])
     );
-
-    const csv = `\uFEFF${[header, ...lines].join('\n')}`;
 
     return new NextResponse(csv, {
       status: 200,
