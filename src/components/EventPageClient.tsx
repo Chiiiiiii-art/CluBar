@@ -1424,10 +1424,7 @@ export function EventPageClient({
                   className="block h-auto w-full"
                 />
                 <figcaption className="space-y-2 p-3 text-sm">
-                  <p className="flex flex-wrap items-center gap-1.5 font-medium text-fg-secondary">
-                    {photo.status === 'featured_stream' && <Badge tone="accent">已精選</Badge>}
-                    <span className="break-words">{photo.caption || '活動記錄'}</span>
-                  </p>
+                  {photo.status === 'featured_stream' && <Badge tone="accent">已精選</Badge>}
                   <div className="flex flex-wrap items-center gap-2">
                     <a
                       href={photo.original_url}
@@ -1452,7 +1449,7 @@ export function EventPageClient({
                           )
                         }
                       >
-                        {photo.status === 'featured_stream' ? '取消精選' : '精選到社團動態'}
+                        {photo.status === 'featured_stream' ? '取消精選' : '設為精選'}
                       </Button>
                     )}
                   </div>
