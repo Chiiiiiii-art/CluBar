@@ -5,6 +5,7 @@ import {
   clubEvents,
   clubHandoverNotes,
   clubHandovers,
+  clubCollabProfiles,
   clubMemberships,
   clubs,
   posts,
@@ -118,7 +119,14 @@ export default async function ClubManagePage({
       .limit(5),
   ]);
 
+  const [collabProfile] = await db
+    .select({ isOpen: clubCollabProfiles.isOpen })
+    .from(clubCollabProfiles)
+    .where(eq(clubCollabProfiles.clubId, clubRow.club.id))
+    .limit(1);
+
   const data: ManageClubData = {
+    collabOpen: Boolean(collabProfile?.isOpen),
     club: {
       id: clubRow.club.id,
       slug: clubRow.club.slug,
