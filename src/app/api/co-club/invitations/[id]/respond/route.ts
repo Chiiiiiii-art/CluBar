@@ -5,6 +5,7 @@ import { db } from '@/db';
 import { clubMemberships, clubs, coClubLinks, notifications } from '@/db/schema';
 import { requireClubOfficer } from '@/lib/auth/guards';
 import { AppError, handleApiError } from '@/lib/errors';
+import { recordCollaboration } from '@/lib/services/collab';
 
 const respondSchema = z.object({
   decision: z.enum(['accept', 'reject']),
@@ -46,6 +47,16 @@ export async function POST(
         })
         .where(eq(coClubLinks.id, link.id))
         .returning();
+
+      // SRS-COL-036 / 060: an accepted co-sign is a collaboration between the two clubs.
+      if (parsed.decision === 'accept') {
+        await recordCollaboration(tx, {
+          clubX: link.hostClubId,
+          clubY: link.partnerClubId,
+          targetType: link.targetType,
+          targetId: link.targetId,
+        });
+      }
 
       const [hostClub] = await tx
         .select({ name: clubs.name })

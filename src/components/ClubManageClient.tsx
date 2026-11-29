@@ -13,6 +13,7 @@ import {
   Download,
   FileText,
   Film,
+  Handshake,
   HelpCircle,
   KeyRound,
   Megaphone,
@@ -39,6 +40,8 @@ import { ARCHIVE_CATEGORY_LABELS, POST_KIND_LABELS } from '@/lib/constants';
 import { ImageUploader } from '@/components/ImageUploader';
 import { PublishPanel } from '@/components/publish/PublishPanel';
 import { EvaluationSubmitCard } from '@/components/EvaluationSubmitCard';
+import { CollabManagePanel } from '@/components/collab/CollabManagePanel';
+import { CollabNeedPanel } from '@/components/collab/CollabShared';
 import { startFlow } from '@/lib/flow';
 
 import {
@@ -85,6 +88,7 @@ export interface ManageClubData {
     startsAt: string | null;
     status: string;
     includeInEvaluation: boolean;
+    nonMembersWelcome: boolean;
   }[];
   members: {
     userId: string;
@@ -151,7 +155,7 @@ const QUESTION_STATUS_LABEL: Record<string, string> = {
   published: '已公開',
   hidden: '已隱藏',
 };
-const MANAGE_TABS = ['events', 'posts', 'members', 'questions', 'evaluation', 'handover'] as const;
+const MANAGE_TABS = ['events', 'posts', 'members', 'questions', 'evaluation', 'handover', 'collab'] as const;
 type ManageTab = (typeof MANAGE_TABS)[number];
 
 const EVENT_STATUS_LABEL: Record<string, string> = {
@@ -181,6 +185,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
   type PublishTarget = { id: string; shortCode: string; title: string };
   const [justCreated, setJustCreated] = useState<PublishTarget | null>(null);
   const [publishTarget, setPublishTarget] = useState<PublishTarget | null>(null);
+  const [collabTarget, setCollabTarget] = useState<PublishTarget | null>(null);
   const [discordConfigured, setDiscordConfigured] = useState(false);
   const [webhookInput, setWebhookInput] = useState('');
   const [webhookEditing, setWebhookEditing] = useState(false);
@@ -472,6 +477,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
           startsAt: payload.starts_at,
           status: json.event.status,
           includeInEvaluation: evIncludeEval,
+          nonMembersWelcome: evNonMember,
         },
         ...prev,
       ]);
@@ -908,6 +914,24 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
         )}
       </Dialog>
 
+      <Dialog
+        open={Boolean(collabTarget)}
+        onClose={() => setCollabTarget(null)}
+        title={collabTarget ? `「${collabTarget.title}」找合作` : ''}
+        description="標出這場缺什麼，系統會列出能提供的社團和原因。"
+        className="max-w-2xl"
+      >
+        {collabTarget && (
+          <CollabNeedPanel
+            club={{ id: data.club.id, slug: data.club.slug, name: data.club.name }}
+            targetType="event"
+            targetId={collabTarget.id}
+            targetTitle={collabTarget.title}
+            allowOpenCall={Boolean(eventsList.find((e) => e.id === collabTarget.id)?.nonMembersWelcome)}
+          />
+        )}
+      </Dialog>
+
       {isReadOnlyAlumni && (
         <Notice tone="info">
           您目前為歷屆幹部／校友（只讀檢視權限）：可查閱私密評鑑歸檔、匯出年度成果報告與歷屆避雷便條，無法異動現任活動或成員權限。
@@ -934,6 +958,9 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
           { id: 'questions', label: '問答', icon: <HelpCircle className="h-4 w-4" aria-hidden="true" /> },
           { id: 'evaluation', label: '評鑑', icon: <Archive className="h-4 w-4" aria-hidden="true" /> },
           { id: 'handover', label: '換屆交接', icon: <ArrowRightLeft className="h-4 w-4" aria-hidden="true" /> },
+          ...(isOfficer
+            ? [{ id: 'collab' as const, label: '合作', icon: <Handshake className="h-4 w-4" aria-hidden="true" /> }]
+            : []),
         ]}
       />
 
@@ -954,6 +981,15 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                   先不用
                 </Button>
               </div>
+              {isOfficer && (
+                <Button
+                  variant="secondary"
+                  icon={<Handshake className="h-4 w-4" aria-hidden="true" />}
+                  onClick={() => setCollabTarget(justCreated)}
+                >
+                  這場還缺什麼？找能幫忙的社團
+                </Button>
+              )}
               <PublishPanel
                 shortCode={justCreated.shortCode}
                 clubId={data.club.id}
@@ -1356,6 +1392,16 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                       onClick={() => setPublishTarget({ id: ev.id, shortCode: ev.shortCode, title: ev.title })}
                     >
                       發布到各平台
+                    </Button>
+                  )}
+                  {isOfficer && ev.status !== 'cancelled' && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      icon={<Handshake className="h-3.5 w-3.5" aria-hidden="true" />}
+                      onClick={() => setCollabTarget({ id: ev.id, shortCode: ev.shortCode, title: ev.title })}
+                    >
+                      找合作
                     </Button>
                   )}
                   <Link
@@ -2158,6 +2204,10 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
             </form>
           )}
 
+          <Notice tone="info">
+            「合作過的社團」與合作名片綁在社團上，交接後新社長會直接看到，並收到確認合作名片的提醒。可以在「合作」分頁查看。
+          </Notice>
+
           <Card className="space-y-3">
             <h2 className="font-display text-base font-bold text-fg">歷屆交接避雷便條（僅幹部／校友可見）</h2>
             {data.handoverNotes.length === 0 ? (
@@ -2177,6 +2227,15 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
             )}
           </Card>
         </div>
+      )}
+
+      {tab === 'collab' && isOfficer && (
+        <CollabManagePanel
+          club={{ id: data.club.id, slug: data.club.slug, name: data.club.name }}
+          isOwner={isOwner}
+          posts={data.posts}
+          events={data.events.filter((e) => e.status !== 'cancelled')}
+        />
       )}
     </div>
   );

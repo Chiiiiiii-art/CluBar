@@ -147,6 +147,7 @@ export default async function ClubManagePage({
       startsAt: e.startsAt ? e.startsAt.toISOString() : null,
       status: e.status,
       includeInEvaluation: e.includeInEvaluation,
+      nonMembersWelcome: e.nonMembersWelcome,
     })),
     members: memberRows.map((m) => ({
       userId: m.userId,

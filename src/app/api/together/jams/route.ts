@@ -6,6 +6,9 @@ import { clubs, interestDomains, togetherJams, universities } from '@/db/schema'
 import { requireClubOfficer } from '@/lib/auth/guards';
 import { AppError, handleApiError } from '@/lib/errors';
 import { isSafeWorkUrl } from '@/lib/services/jams';
+import { collabTagLabel } from '@/lib/collab';
+import { collabTagSchema } from '@/lib/collab-schemas';
+import { saveNeed } from '@/lib/services/collab';
 
 const createJamSchema = z.object({
   host_club_id: z.string().uuid(),
@@ -13,7 +16,10 @@ const createJamSchema = z.object({
   title: z.string().trim().min(3, '企劃主題至少 3 字').max(120),
   summary: z.string().trim().min(10, '企劃說明至少 10 字').max(800),
   target_schools_count: z.number().int().min(2).max(20).default(2),
-  needed_roles: z.array(z.string().trim().min(1).max(30)).min(1).max(6),
+  // SRS-COL-010: the gap is picked from fixed tags; needed_roles stays as their labels for old readers.
+  need_tags: z.array(collabTagSchema).max(5, '這次缺什麼最多選 5 個').default([]),
+  need_note: z.string().trim().max(80, '說明最多 80 字').default(''),
+  needed_roles: z.array(z.string().trim().min(1).max(30)).max(6).optional(),
   collab_format: z.string().trim().min(2).max(40),
   deadline_at: z.string().datetime(),
   brief_md: z.string().trim().max(5000, '題目說明最多 5000 字').optional(),
@@ -113,7 +119,9 @@ export async function POST(req: Request) {
         title: parsed.title,
         summary: parsed.summary,
         targetSchoolsCount: parsed.target_schools_count,
-        neededRoles: parsed.needed_roles,
+        neededRoles: parsed.need_tags.length
+          ? parsed.need_tags.map(collabTagLabel)
+          : (parsed.needed_roles ?? []),
         collabFormat: parsed.collab_format,
         deadlineAt,
         briefMd: parsed.brief_md ?? '',
@@ -124,8 +132,23 @@ export async function POST(req: Request) {
       })
       .returning();
 
+    let candidates: Awaited<ReturnType<typeof saveNeed>>['candidates'] = [];
+    if (parsed.need_tags.length > 0) {
+      candidates = (
+        await saveNeed({
+          clubId: club.id,
+          userId: user.id,
+          targetType: 'together_jam',
+          targetId: created.id,
+          tags: parsed.need_tags,
+          note: parsed.need_note,
+        })
+      ).candidates;
+    }
+
     return NextResponse.json(
       {
+        candidates,
         jam: {
           id: created.id,
           title: created.title,

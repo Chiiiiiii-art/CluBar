@@ -9,6 +9,8 @@ import {
   coClubLinks,
   notifications,
   posts,
+  togetherItems,
+  togetherJams,
 } from '@/db/schema';
 import { requireClubOfficer, requireVerifiedStudent } from '@/lib/auth/guards';
 import { AppError, handleApiError } from '@/lib/errors';
@@ -16,7 +18,7 @@ import { AppError, handleApiError } from '@/lib/errors';
 const inviteSchema = z.object({
   host_club_id: z.string().uuid(),
   partner_club_slug: z.string().trim().min(2).max(60),
-  target_type: z.enum(['event', 'post']),
+  target_type: z.enum(['event', 'post', 'together_item', 'together_jam']),
   target_id: z.string().uuid(),
 });
 
@@ -139,13 +141,27 @@ export async function POST(req: Request) {
         .where(and(eq(clubEvents.id, parsed.target_id), eq(clubEvents.clubId, hostClub.id)))
         .limit(1);
       if (!ev) throw new AppError(404, 'TARGET_EVENT_NOT_FOUND', '活動不屬於此主辦社團。');
-    } else {
+    } else if (parsed.target_type === 'post') {
       const [p] = await db
         .select({ id: posts.id, clubId: posts.clubId })
         .from(posts)
         .where(and(eq(posts.id, parsed.target_id), eq(posts.clubId, hostClub.id)))
         .limit(1);
       if (!p) throw new AppError(404, 'TARGET_POST_NOT_FOUND', '貼文不屬於此主辦社團。');
+    } else if (parsed.target_type === 'together_item') {
+      const [ti] = await db
+        .select({ id: togetherItems.id })
+        .from(togetherItems)
+        .where(and(eq(togetherItems.id, parsed.target_id), eq(togetherItems.clubId, hostClub.id)))
+        .limit(1);
+      if (!ti) throw new AppError(404, 'TARGET_ITEM_NOT_FOUND', '作品不屬於此主辦社團。');
+    } else {
+      const [jam] = await db
+        .select({ id: togetherJams.id })
+        .from(togetherJams)
+        .where(and(eq(togetherJams.id, parsed.target_id), eq(togetherJams.hostClubId, hostClub.id)))
+        .limit(1);
+      if (!jam) throw new AppError(404, 'TARGET_JAM_NOT_FOUND', '共作企劃不屬於此主辦社團。');
     }
 
     const [created] = await db.transaction(async (tx) => {

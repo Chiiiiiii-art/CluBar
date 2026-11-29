@@ -15,6 +15,7 @@ const reportSchema = z.object({
     'club_question',
     'together_item',
     'club',
+    'collab_proposal',
   ]),
   target_id: z.string().uuid('無效的檢舉目標識別碼。'),
   reason: z.enum([

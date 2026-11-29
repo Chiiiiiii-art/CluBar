@@ -1,5 +1,7 @@
 'use client';
 
+import { IntroRequestToggle } from '@/components/collab/IntroRequestToggle';
+import { COLLAB_TARGET_LABELS } from '@/lib/collab';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -72,7 +74,7 @@ export interface MePageData {
   }[];
   pendingCoClubInvitations: {
     id: string;
-    targetType: 'event' | 'post';
+    targetType: 'event' | 'post' | 'together_item' | 'together_jam';
     hostClubName: string;
   }[];
   notifications: {
@@ -118,6 +120,14 @@ const NOTIFICATION_GROUPS: { label: string; types: string[] }[] = [
   { label: '活動', types: ['event_broadcast'] },
   { label: '社團與入社', types: ['member_request_approved', 'application_result', 'directory_claim', 'handover_invite', 'handover_resolved'] },
   { label: '問答與交流', types: ['question_replied', 'alumni_ping', 'coclub_invite', 'coclub_responded'] },
+  {
+    label: '社團合作',
+    types: [
+      'collab_proposal', 'collab_proposal_interested', 'collab_proposal_declined', 'collab_proposal_expired',
+      'collab_open_call', 'collab_open_call_joined', 'collab_intro_request', 'collab_need_match',
+      'collab_push', 'collab_profile_expired', 'collab_profile_handover', 'collab_review_invite',
+    ],
+  },
 ];
 
 function groupNotifications<T extends { type: string }>(items: T[]): [string, T[]][] {
@@ -538,7 +548,7 @@ export function MeClient({
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-soft p-4 text-sm"
               >
                 <span className="font-bold text-fg">
-                  「{inv.hostClubName}」邀請貴社掛名共辦（{inv.targetType === 'event' ? '體驗活動' : '作品貼文'}）
+                  「{inv.hostClubName}」邀請貴社掛名共辦（{COLLAB_TARGET_LABELS[inv.targetType] ?? '合作'}）
                 </span>
                 <div className="flex flex-wrap gap-2">
                   <Button
@@ -1003,6 +1013,7 @@ export function MeClient({
                   />
                   授權將這份歷練納入未來實習、產學合作的人才推薦（預設關閉）
                 </label>
+                <IntroRequestToggle />
               </div>
 
               {portMsg && <p className="font-bold text-success-fg">{portMsg}</p>}
