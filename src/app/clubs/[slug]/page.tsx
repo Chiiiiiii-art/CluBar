@@ -215,7 +215,6 @@ export default async function ClubPublicPage({
                   <span>{categoryMeta.label}</span>
                   {publicClub.verification_status === 'verified' ? (
                     <>
-                      <span aria-hidden="true">·</span>
                       <span className="inline-flex items-center gap-1 font-semibold text-brand-soft-fg">
                         <BadgeCheck className="h-4 w-4" aria-hidden="true" />
                         官方認證

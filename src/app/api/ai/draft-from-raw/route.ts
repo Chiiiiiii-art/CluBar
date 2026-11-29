@@ -10,7 +10,9 @@ import { assertRateLimit } from '@/lib/rate-limit';
 
 export async function POST(req: Request) {
   try {
-    const formData = await req.formData();
+    const formData = await req.formData().catch(() => {
+      throw new AppError(400, 'INVALID_FORM', '請用表單格式送出素材。');
+    });
     const clubId = z.string().uuid('請提供有效的社團識別碼。').parse(formData.get('club_id'));
     const rawText = formData.get('raw_text');
     const fileEntry = formData.get('file');

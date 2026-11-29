@@ -94,7 +94,7 @@ export function ReportModal({
         }
       >
         {done ? (
-          <Notice tone="success">已收到您的檢舉回報，平台管理員將會儘速檢視並依法規與社群守則處置。</Notice>
+          <Notice tone="success">已收到你的檢舉回報，平台管理員將會儘速檢視並依法規與社群守則處置。</Notice>
         ) : (
           <form id={formId} onSubmit={handleSubmit} className="space-y-4">
             <Field label="檢舉原因">

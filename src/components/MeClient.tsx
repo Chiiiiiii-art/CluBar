@@ -596,7 +596,7 @@ export function MeClient({
               >
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-fg">
-                    「{h.clubName}」現任社長 {h.fromUserName} 邀請您接任新任社長
+                    「{h.clubName}」現任社長 {h.fromUserName} 邀請你接任新任社長
                   </p>
                   {h.note && <p className="text-sm text-fg-muted">備註：{h.note}</p>}
                   <p className="text-xs text-fg-muted">

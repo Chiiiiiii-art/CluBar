@@ -63,7 +63,7 @@ export default async function ClubManagePage({
     return (
       <div className="mx-auto max-w-lg">
         <EmptyState
-          title="您沒有此社團的管理後台權限"
+          title="你沒有此社團的管理後台權限"
           description="僅現任社長、現任幹部或歷屆校友（只讀檢視評鑑檔案）可進入社團管理後台。"
           action={
             <ButtonLink href={`/clubs/${slug}`} variant="secondary">

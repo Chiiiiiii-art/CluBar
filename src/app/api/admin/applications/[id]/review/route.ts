@@ -78,7 +78,7 @@ export async function POST(
           title: '社團申請審核未通過',
           body: parsed.review_note
             ? `審核說明：${parsed.review_note}`
-            : '您的社團申請未通過，請補充佐證資料後重新提交。',
+            : '你的社團申請未通過，請補充佐證資料後重新提交。',
           linkUrl: '/clubs/apply',
         });
 
@@ -232,7 +232,7 @@ export async function POST(
             userId: prevOwner.userId,
             type: 'moderation_notice',
             title: `社團社長權限已由平台核准接管：${club.name}`,
-            body: `平台管理員已依接管申訴將「${club.name}」社長權限移交給新任幹部，您的身分已轉為歷屆校友。`,
+            body: `平台管理員已依接管申訴將「${club.name}」社長權限移交給新任幹部，你的身分已轉為歷屆校友。`,
             linkUrl: `/clubs/${club.slug}`,
           });
         }
@@ -289,7 +289,7 @@ export async function POST(
         userId: app.applicant_user_id,
         type: 'application_result',
         title: `社團申請已核准：${clubName}`,
-        body: `恭喜！您已取得「${clubName}」社長管理權限，現在可前往管理後台發布社團成果。`,
+        body: `恭喜！你已取得「${clubName}」社長管理權限，現在可前往管理後台發布社團成果。`,
         linkUrl: `/clubs/${clubSlug}/manage`,
       });
 

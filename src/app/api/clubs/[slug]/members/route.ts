@@ -148,8 +148,8 @@ export async function POST(
         title: `已加入${club.name}（${parsed.role === 'editor' ? '幹部' : '認證社員'}）`,
         body:
           parsed.role === 'editor'
-            ? `您已被現任社長指派為「${club.name}」幹部，可管理活動與社團專頁。`
-            : `您已成為「${club.name}」認證社員，可於「我的社團」記錄社員日常與作品。`,
+            ? `你已被現任社長指派為「${club.name}」幹部，可管理活動與社團專頁。`
+            : `你已成為「${club.name}」認證社員，可於「我的社團」記錄社員日常與作品。`,
         linkUrl: parsed.role === 'editor' ? `/clubs/${club.slug}/manage` : '/my-clubs',
       });
 

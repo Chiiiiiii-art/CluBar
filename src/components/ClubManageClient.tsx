@@ -877,7 +877,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
     <div className="space-y-6">
       <PageHeader
         title={`${data.club.name} 管理後台`}
-        description={`${data.club.universityName} · 您的權限：${ROLE_LABEL[data.myRole] ?? data.myRole}`}
+        description={`${data.club.universityName} · 你的權限：${ROLE_LABEL[data.myRole] ?? data.myRole}`}
         action={
           <div className="flex flex-wrap gap-2">
             {isOfficer && latestPublishable && (
@@ -936,7 +936,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
 
       {isReadOnlyAlumni && (
         <Notice tone="info">
-          您目前為歷屆幹部／校友（只讀檢視權限）：可查閱私密評鑑歸檔、匯出年度成果報告與歷屆避雷便條，無法異動現任活動或成員權限。
+          你目前為歷屆幹部／校友（只讀檢視權限）：可查閱私密評鑑歸檔、匯出年度成果報告與歷屆避雷便條，無法異動現任活動或成員權限。
         </Notice>
       )}
 
@@ -2149,7 +2149,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                 發起 3 步換屆交接 ＆ 撰寫下屆避雷便條
               </h2>
               <p className="text-sm text-fg-muted">
-                只有接任社長的信箱是必填。三則備忘都可以先空著，之後再補；對方確認後，系統會自動把您轉為歷屆校友並保留歸檔權限。
+                只有接任社長的信箱是必填。三則備忘都可以先空著，之後再補；對方確認後，系統會自動把你轉為歷屆校友並保留歸檔權限。
               </p>
               <div className="min-w-0 flex-1 space-y-1.5 *:w-full">
                 <label htmlFor="club-manage-handoveremail" className="block text-sm font-medium text-fg-body">
