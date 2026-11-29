@@ -89,9 +89,12 @@ export function Notice({
   title,
   children,
   action,
+  icon,
   className,
 }: {
   tone?: 'info' | 'warning' | 'danger' | 'success';
+  /** Replaces the tone icon, e.g. when a warning-coloured notice is an invitation, not a problem. */
+  icon?: ReactNode;
   title?: ReactNode;
   children?: ReactNode;
   action?: ReactNode;
@@ -113,7 +116,7 @@ export function Notice({
         className
       )}
     >
-      <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      {icon ?? <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />}
       <div className="min-w-0 flex-1">
         {title && <p className="font-semibold">{title}</p>}
         {children && <div className={title ? 'mt-0.5' : undefined}>{children}</div>}

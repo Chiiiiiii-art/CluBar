@@ -10,7 +10,6 @@ import {
   Download,
   ExternalLink,
   ImagePlus,
-  Lock,
   MapPin,
   MessageSquare,
   Pencil,
@@ -903,34 +902,6 @@ export function EventPageClient({
               </div>
             ) : (
               <div className="mt-4 space-y-4">
-                {/* Public or anonymous; the shown name is edited on the profile, not here. */}
-                <fieldset className="flex gap-2">
-                  <legend className="sr-only">在同場名單上</legend>
-                  {(
-                    [
-                      { id: 'public_to_attendees', label: '公開' },
-                      { id: 'private_count_only', label: '匿名' },
-                    ] as const
-                  ).map((o) => (
-                    <label
-                      key={o.id}
-                      className={`tactile-press flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-border-ink font-display text-sm font-bold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand ${
-                        privacyMode === o.id ? 'bg-fg text-spark' : 'bg-surface text-fg'
-                      }`}
-                    >
-                      <input
-                        type="radio"
-                        name="privacy_mode"
-                        className="sr-only"
-                        checked={privacyMode === o.id}
-                        onChange={() => setPrivacyMode(o.id)}
-                      />
-                      {o.id === 'private_count_only' && <Lock className="h-3.5 w-3.5" aria-hidden="true" />}
-                      {o.label}
-                    </label>
-                  ))}
-                </fieldset>
-
                 <div className="flex flex-wrap gap-2">
                   <Button
                     variant={viewer_rsvp?.status === 'going' ? 'secondary' : 'primary'}
@@ -948,6 +919,16 @@ export function EventPageClient({
                     有興趣
                   </Button>
                 </div>
+
+                {/* Anonymous is opt-in; the shown name is edited on the profile, not here. */}
+                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-fg-secondary">
+                  <input
+                    type="checkbox"
+                    checked={privacyMode === 'private_count_only'}
+                    onChange={(e) => setPrivacyMode(e.target.checked ? 'private_count_only' : 'public_to_attendees')}
+                  />
+                  不要在參加名單上顯示我的名字
+                </label>
 
                 {viewer_rsvp?.status === 'going' && (
                   <div className="space-y-3">

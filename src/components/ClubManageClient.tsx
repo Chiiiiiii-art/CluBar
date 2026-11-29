@@ -143,7 +143,7 @@ const ROLE_LABEL: Record<string, string> = {
 const SCHEDULE_MODE_LABEL: Record<string, string> = {
   scheduled: '已定時間',
   tbd: '時間待定',
-  voting: '投票喬時間中',
+  voting: '喬時間',
 };
 const JOIN_STATUS_LABEL: Record<string, string> = {
   pending: '待審',
@@ -889,7 +889,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
               </Button>
             )}
             <ButtonLink href={`/clubs/${data.club.slug}`} variant="secondary">
-              查看公開門面
+              查看公開檔案
             </ButtonLink>
           </div>
         }
@@ -948,15 +948,16 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
 
       {isOfficer && !data.collabOpen && data.club.verificationStatus === 'verified' && tab !== 'collab' && (
         <Notice
-          tone="info"
-          title="讓別的社團知道你們能幫什麼"
+          tone="warning"
+          icon={<Handshake className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />}
+          title="開合作名片，讓缺幫手的社團找上你們"
           action={
-            <Button size="sm" variant="secondary" onClick={() => void switchTab('collab')}>
+            <Button size="sm" variant="primary" onClick={() => void switchTab('collab')}>
               開合作名片
             </Button>
           }
         >
-          花一分鐘勾選「能提供」和「在找」。別的社團辦活動缺這些時，就會看到你們；預設只給其他社團幹部看。
+          選好你們能提供的場地、技能或人力。別社辦活動缺這些時，會看到你們。
         </Notice>
       )}
 
@@ -1314,7 +1315,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                       rows={3}
                       value={evDesc}
                       onChange={(e) => setEvDesc(e.target.value)}
-                      placeholder="完整活動介紹 Markdown（也可用「AI 海報辨識」一鍵帶入）"
+                      placeholder="活動流程、要帶什麼、適合誰"
                       className={`${controlClasses} min-h-24 py-2.5 leading-relaxed w-full`}
                     />
                   </div>
@@ -1669,7 +1670,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                     rows={3}
                     value={postContentMd}
                     onChange={(e) => setPostContentMd(e.target.value)}
-                    placeholder="內容 Markdown..."
+                    placeholder="寫點這次的內容"
                     className={`${controlClasses} min-h-24 py-2.5 leading-relaxed w-full`}
                   />
                 </div>
