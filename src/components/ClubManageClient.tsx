@@ -71,6 +71,7 @@ export interface ManageClubData {
     universityName: string;
   };
   myRole: ClubMemberRole | 'platform_admin';
+  collabOpen: boolean;
   posts: {
     id: string;
     postKind: PostKind;
@@ -943,6 +944,20 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
       )}
       {bannerErr && (
         <Notice tone="danger">{bannerErr}</Notice>
+      )}
+
+      {isOfficer && !data.collabOpen && data.club.verificationStatus === 'verified' && tab !== 'collab' && (
+        <Notice
+          tone="info"
+          title="讓別的社團知道你們能幫什麼"
+          action={
+            <Button size="sm" variant="secondary" onClick={() => void switchTab('collab')}>
+              開合作名片
+            </Button>
+          }
+        >
+          花一分鐘勾選「能提供」和「在找」。別的社團辦活動缺這些時，就會看到你們；預設只給其他社團幹部看。
+        </Notice>
       )}
 
       <Tabs
