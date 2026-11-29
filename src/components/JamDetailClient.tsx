@@ -9,6 +9,7 @@ import type { JamDetail } from '@/lib/services/jams';
 import { MarkdownView } from '@/components/MarkdownView';
 import { ShareButton } from '@/components/ShareButton';
 import { Badge, Button, ButtonLink, Card, Notice, controlClasses } from '@/components/ui';
+import { CollabNeedPanel } from '@/components/collab/CollabShared';
 
 interface Viewer {
   isLoggedIn: boolean;
@@ -298,6 +299,19 @@ export function JamDetailClient({ jam, viewer }: { jam: JamDetail; viewer: Viewe
           </ul>
         )}
       </section>
+
+      {viewer.isHostOfficer && (
+        <Card className="space-y-3">
+          <h2 className="font-display text-lg font-bold text-fg">找合作夥伴</h2>
+          <CollabNeedPanel
+            club={{ id: jam.host_club.id, slug: jam.host_club.slug, name: jam.host_club.name }}
+            targetType="together_jam"
+            targetId={jam.id}
+            targetTitle={jam.title}
+            allowOpenCall
+          />
+        </Card>
+      )}
 
       {viewer.isHostOfficer && jam.sponsor && (
         <Card className="space-y-2">

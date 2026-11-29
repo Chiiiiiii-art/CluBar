@@ -1,11 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   BookOpen,
   Compass,
   HandHeart,
+  Handshake,
   Link2,
   Plus,
   Send,
@@ -14,6 +15,9 @@ import {
 } from 'lucide-react';
 import { TOGETHER_ITEM_TYPE_LABELS } from '@/lib/constants';
 import type { PublicTogetherItemDTO } from '@/lib/serializers';
+import { COLLAB_LIMITS, collabTagLabel } from '@/lib/collab';
+import { CollabNeedPanel, TagPicker } from '@/components/collab/CollabShared';
+import { FindCollabTab } from '@/components/collab/FindCollabTab';
 
 import {
   Badge,
@@ -90,7 +94,10 @@ export function TogetherClient({
   myMemberships: { clubId: string; slug: string; name: string; role: string }[];
   isCampusVerified: boolean;
 }) {
-  const [subTab, setSubTab] = useState<'stage' | 'jam' | 'mentors'>('stage');
+  const [subTab, setSubTab] = useState<'stage' | 'jam' | 'collab' | 'mentors'>('stage');
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('tab') === 'collab') setSubTab('collab');
+  }, []);
   const [selectedDomain, setSelectedDomain] = useState('');
   const [items, setItems] = useState(initialItems);
   const [jams, setJams] = useState(initialJams);
@@ -121,7 +128,9 @@ export function TogetherClient({
   const [jamTitle, setJamTitle] = useState('');
   const [jamSummary, setJamSummary] = useState('');
   const [jamFormat, setJamFormat] = useState('跨校線上週會＋實體合展');
-  const [jamRoles, setJamRoles] = useState('美術設計, 音效配樂');
+  const [jamNeedTags, setJamNeedTags] = useState<string[]>([]);
+  const [jamNeedNote, setJamNeedNote] = useState('');
+  const [createdJam, setCreatedJam] = useState<{ id: string; title: string; clubId: string } | null>(null);
   const [jamSponsorName, setJamSponsorName] = useState('');
   const [jamSponsorUrl, setJamSponsorUrl] = useState('');
   const [jamPrizeNote, setJamPrizeNote] = useState('');
@@ -207,10 +216,8 @@ export function TogetherClient({
           title: jamTitle.trim(),
           summary: jamSummary.trim(),
           target_schools_count: 2,
-          needed_roles: jamRoles
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean),
+          need_tags: jamNeedTags,
+          need_note: jamNeedNote.trim(),
           collab_format: jamFormat.trim(),
           deadline_at: deadline,
           sponsor_name: jamSponsorName.trim() || null,
@@ -221,6 +228,9 @@ export function TogetherClient({
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error?.message || '建立共作企劃失敗');
       setShowJamForm(false);
+      setCreatedJam({ id: json.jam.id, title: json.jam.title, clubId: jamClubId });
+      setJamNeedTags([]);
+      setJamNeedNote('');
       setJamTitle('');
       setJamSummary('');
       setJamSponsorName('');
@@ -312,9 +322,11 @@ export function TogetherClient({
           items={[
             { id: 'stage', label: '作品與接力', icon: <Compass className="h-4 w-4" aria-hidden="true" /> },
             { id: 'jam', label: `跨校合作（${jams.length}）`, icon: <Sparkles className="h-4 w-4" aria-hidden="true" /> },
+            { id: 'collab', label: '找合作', icon: <Handshake className="h-4 w-4" aria-hidden="true" /> },
             { id: 'mentors', label: '請益與筆記', icon: <BookOpen className="h-4 w-4" aria-hidden="true" /> },
           ]}
         />
+        {subTab !== 'collab' && (
         <ChipRow aria-label="興趣領域">
           <FilterChip selected={!selectedDomain} onClick={() => setSelectedDomain('')}>
             全部
@@ -331,6 +343,7 @@ export function TogetherClient({
             </FilterChip>
           ))}
         </ChipRow>
+        )}
       </div>
 
       {msg && (
@@ -575,17 +588,6 @@ export function TogetherClient({
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="min-w-0 flex-1 space-y-1.5 *:w-full">
-                  <label htmlFor="together-jamroles" className="block text-sm font-medium text-fg-body">
-                    招募專長
-                  </label>
-                  <input id="together-jamroles"
-                    value={jamRoles}
-                    onChange={(e) => setJamRoles(e.target.value)}
-                    placeholder="招募友社專長（逗號分隔，如 美術, 配樂, 現場場控）"
-                    className={`${controlClasses} min-h-11`}
-                  />
-                </div>
-                <div className="min-w-0 flex-1 space-y-1.5 *:w-full">
                   <label htmlFor="together-jamformat" className="block text-sm font-medium text-fg-body">
                     合作方式
                   </label>
@@ -596,6 +598,24 @@ export function TogetherClient({
                     className={`${controlClasses} min-h-11`}
                   />
                 </div>
+              </div>
+              <TagPicker
+                label="這次缺什麼（選填）"
+                value={jamNeedTags}
+                onChange={setJamNeedTags}
+                max={COLLAB_LIMITS.needTags}
+                hint="發布後會列出能提供這些的社團，也能一鍵邀請同領域的他校社團。"
+              />
+              <div className="min-w-0 space-y-1.5 *:w-full">
+                <label htmlFor="together-jamneednote" className="block text-sm font-medium text-fg-body">
+                  補一句說明（選填，最多 80 字）
+                </label>
+                <input id="together-jamneednote"
+                  value={jamNeedNote}
+                  maxLength={COLLAB_LIMITS.needNote}
+                  onChange={(e) => setJamNeedNote(e.target.value)}
+                  className={`${controlClasses} min-h-11`}
+                />
               </div>
               <details className="rounded-xl border-2 border-line p-3">
                 <summary className="flex min-h-11 cursor-pointer items-center text-sm font-semibold text-fg">
@@ -647,6 +667,28 @@ export function TogetherClient({
             </form>
           )}
 
+          {createdJam && (
+            <div className="space-y-3 rounded-2xl border-2 border-line bg-surface p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="font-display text-base font-bold text-fg">「{createdJam.title}」找合作夥伴</h2>
+                <Button variant="ghost" size="sm" onClick={() => setCreatedJam(null)}>
+                  先不用
+                </Button>
+              </div>
+              <CollabNeedPanel
+                club={{
+                  id: createdJam.clubId,
+                  slug: officerClubs.find((c) => c.clubId === createdJam.clubId)?.slug ?? '',
+                  name: officerClubs.find((c) => c.clubId === createdJam.clubId)?.name ?? '',
+                }}
+                targetType="together_jam"
+                targetId={createdJam.id}
+                targetTitle={createdJam.title}
+                allowOpenCall
+              />
+            </div>
+          )}
+
           {filteredJams.length === 0 ? (
             <EmptyState
               title="此領域目前沒有開放中的跨校共創徵集"
@@ -678,7 +720,7 @@ export function TogetherClient({
                   <p className="text-sm text-fg-muted">{jam.summary}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {jam.needed_roles.map((r) => (
-                      <Badge key={r}>徵求：{r}</Badge>
+                      <Badge key={r}>徵求：{collabTagLabel(r)}</Badge>
                     ))}
                   </div>
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t-2 border-line pt-3 text-sm">
@@ -704,6 +746,8 @@ export function TogetherClient({
           )}
         </div>
       )}
+
+      {subTab === 'collab' && <FindCollabTab />}
 
       {/* SUBTAB 3: ALUMNI MENTORS & PRACTICAL RESOURCES */}
       {subTab === 'mentors' && (

@@ -14,6 +14,7 @@ import {
   posts,
   reports,
   togetherItems,
+  collabProposals,
 } from '@/db/schema';
 import { requirePlatformAdmin } from '@/lib/auth/guards';
 import { AppError, handleApiError } from '@/lib/errors';
@@ -147,6 +148,19 @@ export async function POST(
             .update(togetherItems)
             .set({ status: 'removed_by_admin' })
             .where(eq(togetherItems.id, ti.id));
+        }
+      } else if (report.target_type === 'collab_proposal') {
+        const [cp] = await tx
+          .select({ id: collabProposals.id, clubId: collabProposals.fromClubId })
+          .from(collabProposals)
+          .where(eq(collabProposals.id, report.target_id))
+          .limit(1);
+        affectedClubId = cp?.clubId ?? null;
+        if (parsed.resolution === 'takedown' && cp) {
+          await tx
+            .update(collabProposals)
+            .set({ status: 'removed_by_admin' })
+            .where(eq(collabProposals.id, cp.id));
         }
       }
 

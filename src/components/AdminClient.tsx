@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminCollabPanel } from '@/components/collab/AdminCollabPanel';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BarChart3, CheckCircle2, Download, ShieldAlert, XCircle } from 'lucide-react';
@@ -56,12 +57,13 @@ const REPORT_TARGET_LABELS: Record<string, string> = {
   club_question: '社團公開問答',
   together_item: '一起聚跨校貼文',
   club: '社團專頁',
+  collab_proposal: '合作提案',
 };
 
 export function AdminClient({ data }: { data: AdminPageData }) {
   const router = useRouter();
   const confirm = useConfirm();
-  const [tab, setTab] = useState<'applications' | 'reports' | 'restore' | 'analytics'>(
+  const [tab, setTab] = useState<'applications' | 'reports' | 'restore' | 'analytics' | 'collab'>(
     'applications'
   );
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -220,6 +222,7 @@ export function AdminClient({ data }: { data: AdminPageData }) {
           { id: 'reports', label: `檢舉（${data.reports.length}）` },
           { id: 'restore', label: '停權與復原' },
           { id: 'analytics', label: '匿名指標', icon: <BarChart3 className="h-4 w-4" aria-hidden="true" /> },
+          { id: 'collab', label: '合作媒合' },
         ]}
       />
 
@@ -432,6 +435,8 @@ export function AdminClient({ data }: { data: AdminPageData }) {
           </section>
         </div>
       )}
+
+      {tab === 'collab' && <AdminCollabPanel />}
 
       {tab === 'analytics' && (
         <section className="space-y-5 rounded-xl border border-border-strong bg-surface p-6">

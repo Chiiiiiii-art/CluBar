@@ -295,6 +295,15 @@ export async function respondHandover(params: {
       .set({ lastHandoverAt: now, updatedAt: now })
       .where(eq(clubs.id, club.id));
 
+    // SRS-COL-007 / 062: partner clubs stay with the club; ask the new owner to confirm the collab card.
+    await tx.insert(notifications).values({
+      userId: handover.to_user_id,
+      type: 'collab_profile_handover',
+      title: `確認 ${club.name} 的合作名片`,
+      body: '合作名片和「合作過的社團」都會留給新一屆。看一下要沿用、修改還是先關閉。',
+      linkUrl: `/clubs/${club.slug}/manage?tab=collab`,
+    });
+
     const note = handover.pending_note_json;
     if (
       note &&

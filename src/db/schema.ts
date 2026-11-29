@@ -156,6 +156,8 @@ export const clubQuestionStatusEnum = pgEnum('club_question_status', [
 export const coClubTargetTypeEnum = pgEnum('co_club_target_type', [
   'event',
   'post',
+  'together_item',
+  'together_jam',
 ]);
 
 export const coClubStatusEnum = pgEnum('co_club_status', [
@@ -219,6 +221,7 @@ export const reportTargetTypeEnum = pgEnum('report_target_type', [
   'club_question',
   'together_item',
   'club',
+  'collab_proposal',
 ]);
 
 export const reportReasonEnum = pgEnum('report_reason', [
@@ -300,6 +303,7 @@ export const users = pgTable(
       .default('campus_only'),
     talentDiscoveryOptIn: boolean('talent_discovery_opt_in').notNull().default(false),
     alumniPingEnabled: boolean('alumni_ping_enabled').notNull().default(false),
+    allowIntroRequests: boolean('allow_intro_requests').notNull().default(false),
     alumniExpertiseTags: text('alumni_expertise_tags')
       .array()
       .notNull()
@@ -771,6 +775,8 @@ export const coClubLinks = pgTable(
       .references(() => users.id),
     respondedBy: uuid('responded_by').references(() => users.id),
     respondedAt: timestamp('responded_at', { withTimezone: true }),
+    caseHiddenAt: timestamp('case_hidden_at', { withTimezone: true }),
+    reviewInvitedAt: timestamp('review_invited_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
@@ -1187,6 +1193,179 @@ export const analyticsEvents = pgTable(
 // ── Exported Types ─────────────────────────────────────────────────────────────
 
 export type ClubCategory = (typeof clubCategoryEnum.enumValues)[number];
+// ── 7. 一起聚合作媒合（docs/clubar-srs-together-collab.md）────────────────
+// Tag columns hold slugs from src/lib/collab.ts COLLAB_TAGS.
+
+export const collabVisibilityEnum = pgEnum('collab_visibility', ['officers_only', 'public']);
+
+export const collabProposalStatusEnum = pgEnum('collab_proposal_status', [
+  'pending',
+  'interested',
+  'declined',
+  'expired',
+  'realized',
+  'withdrawn',
+  'removed_by_admin',
+]);
+
+export const platformFlags = pgTable('platform_flags', {
+  key: text('key').primaryKey(),
+  enabled: boolean('enabled').notNull().default(false),
+  updatedBy: uuid('updated_by').references(() => users.id),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export interface CollabShowcaseRef {
+  type: 'post' | 'event' | 'together_item';
+  id: string;
+}
+
+export const clubCollabProfiles = pgTable('club_collab_profiles', {
+  clubId: uuid('club_id')
+    .primaryKey()
+    .references(() => clubs.id, { onDelete: 'cascade' }),
+  isOpen: boolean('is_open').notNull().default(false),
+  visibility: collabVisibilityEnum('visibility').notNull().default('officers_only'),
+  offerTags: text('offer_tags').array().notNull().default(sql`'{}'::text[]`),
+  seekTags: text('seek_tags').array().notNull().default(sql`'{}'::text[]`),
+  formats: text('formats').array().notNull().default(sql`'{}'::text[]`),
+  availableFrom: date('available_from'),
+  availableUntil: date('available_until'),
+  pitch: text('pitch').notNull().default(''),
+  showcaseRefs: jsonb('showcase_refs').$type<CollabShowcaseRef[]>().notNull().default([]),
+  pushEnabled: boolean('push_enabled').notNull().default(true),
+  updatedBy: uuid('updated_by').references(() => users.id),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const collabNeeds = pgTable(
+  'collab_needs',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    clubId: uuid('club_id')
+      .notNull()
+      .references(() => clubs.id, { onDelete: 'cascade' }),
+    targetType: text('target_type').$type<'event' | 'together_jam'>().notNull(),
+    targetId: uuid('target_id').notNull(),
+    tags: text('tags').array().notNull().default(sql`'{}'::text[]`),
+    note: text('note').notNull().default(''),
+    createdBy: uuid('created_by').references(() => users.id),
+    waitingSince: timestamp('waiting_since', { withTimezone: true }),
+    waitingNotifiedAt: timestamp('waiting_notified_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique('uq_collab_need_target').on(t.targetType, t.targetId)]
+);
+
+export const collabProposals = pgTable(
+  'collab_proposals',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    fromClubId: uuid('from_club_id')
+      .notNull()
+      .references(() => clubs.id, { onDelete: 'cascade' }),
+    toClubId: uuid('to_club_id')
+      .notNull()
+      .references(() => clubs.id, { onDelete: 'cascade' }),
+    kind: text('kind').$type<'proposal' | 'open_call'>().notNull(),
+    batchId: uuid('batch_id'),
+    what: text('what').notNull(),
+    needTags: text('need_tags').array().notNull().default(sql`'{}'::text[]`),
+    plannedPeriod: text('planned_period'),
+    refType: text('ref_type').$type<'event' | 'together_jam'>(),
+    refId: uuid('ref_id'),
+    status: collabProposalStatusEnum('status').notNull().default('pending'),
+    sentBy: uuid('sent_by')
+      .notNull()
+      .references(() => users.id),
+    respondedBy: uuid('responded_by').references(() => users.id),
+    respondedAt: timestamp('responded_at', { withTimezone: true }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('idx_collab_proposals_to').on(t.toClubId, t.status),
+    index('idx_collab_proposals_from').on(t.fromClubId, t.createdAt),
+  ]
+);
+
+export const clubRelations = pgTable(
+  'club_relations',
+  {
+    clubAId: uuid('club_a_id')
+      .notNull()
+      .references(() => clubs.id, { onDelete: 'cascade' }),
+    clubBId: uuid('club_b_id')
+      .notNull()
+      .references(() => clubs.id, { onDelete: 'cascade' }),
+    collabCount: integer('collab_count').notNull().default(0),
+    lastCollabAt: timestamp('last_collab_at', { withTimezone: true }),
+    lastTargetType: text('last_target_type'),
+    lastTargetId: uuid('last_target_id'),
+    contactRoleA: text('contact_role_a'),
+    contactRoleB: text('contact_role_b'),
+  },
+  (t) => [primaryKey({ columns: [t.clubAId, t.clubBId] })]
+);
+
+export const collabIntroRequests = pgTable('collab_intro_requests', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  requesterUserId: uuid('requester_user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  fromClubId: uuid('from_club_id')
+    .notNull()
+    .references(() => clubs.id, { onDelete: 'cascade' }),
+  toClubId: uuid('to_club_id')
+    .notNull()
+    .references(() => clubs.id, { onDelete: 'cascade' }),
+  memberUserId: uuid('member_user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  note: text('note').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const collabPushLog = pgTable(
+  'collab_push_log',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    toClubId: uuid('to_club_id')
+      .notNull()
+      .references(() => clubs.id, { onDelete: 'cascade' }),
+    needId: uuid('need_id')
+      .notNull()
+      .references(() => collabNeeds.id, { onDelete: 'cascade' }),
+    reason: text('reason').notNull(),
+    linkUrl: text('link_url').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique('uq_collab_push_need').on(t.toClubId, t.needId)]
+);
+
+export const collabReviews = pgTable(
+  'collab_reviews',
+  {
+    linkId: uuid('link_id')
+      .notNull()
+      .references(() => coClubLinks.id, { onDelete: 'cascade' }),
+    clubId: uuid('club_id')
+      .notNull()
+      .references(() => clubs.id, { onDelete: 'cascade' }),
+    authorUserId: uuid('author_user_id')
+      .notNull()
+      .references(() => users.id),
+    body: text('body').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.linkId, t.clubId] })]
+);
+
+export type CollabProposalStatus = (typeof collabProposalStatusEnum.enumValues)[number];
+export type CollabVisibility = (typeof collabVisibilityEnum.enumValues)[number];
+
 export type PlatformRole = (typeof platformRoleEnum.enumValues)[number];
 export type ClubVerificationStatus = (typeof clubVerificationStatusEnum.enumValues)[number];
 export type ClubMemberRole = (typeof clubMemberRoleEnum.enumValues)[number];

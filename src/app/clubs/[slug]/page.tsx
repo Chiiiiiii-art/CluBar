@@ -36,6 +36,7 @@ import { FollowButton } from '@/components/BookmarkFollowButtons';
 import { ClubDetailClient } from '@/components/ClubDetailClient';
 import { ClubOfficialLinks, ClubPageViewTracker } from '@/components/ClubExternalLinks';
 import { ReportModal } from '@/components/ReportModal';
+import { ClubCollabCard } from '@/components/collab/ClubCollabCard';
 import { ShareButton } from '@/components/ShareButton';
 
 export const dynamic = 'force-dynamic';
@@ -460,6 +461,10 @@ export default async function ClubPublicPage({
         )}
       </section>
 
+
+      {publicClub.verification_status === 'verified' && (
+        <ClubCollabCard slug={publicClub.slug} clubName={publicClub.name} />
+      )}
 
       <ClubDetailClient
         clubSlug={publicClub.slug}
