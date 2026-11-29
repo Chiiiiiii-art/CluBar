@@ -104,8 +104,8 @@ export const COLLAB_LIMITS = {
   waitNotifyDays: 30,
   caseHideDays: 7,
   reviewPublishDays: 14,
-  pushMinOpenProfiles: 150,
-  pushMinSchools: 5,
+  // Pushes start field by field: enough open cards in one field is enough to be useful there.
+  pushMinDomainProfiles: 5,
   reviewMinRealized: 100,
 } as const;
 
@@ -243,17 +243,9 @@ export function canReceivePush(recentPushCount: number): boolean {
   return recentPushCount < COLLAB_LIMITS.pushesPerWeek;
 }
 
-/** SRS-COL-070: active pushes only after the admin switch is on and the network is big enough. */
-export function isPushNetworkReady(params: {
-  flagEnabled: boolean;
-  openProfiles: number;
-  schools: number;
-}): boolean {
-  return (
-    params.flagEnabled &&
-    params.openProfiles >= COLLAB_LIMITS.pushMinOpenProfiles &&
-    params.schools >= COLLAB_LIMITS.pushMinSchools
-  );
+/** SRS-COL-070: active pushes need the admin switch and enough open cards in the need's field. */
+export function isPushNetworkReady(params: { flagEnabled: boolean; domainOpenProfiles: number }): boolean {
+  return params.flagEnabled && params.domainOpenProfiles >= COLLAB_LIMITS.pushMinDomainProfiles;
 }
 
 /** SRS-COL-081: reviews go public together, when both clubs wrote or after the window. */

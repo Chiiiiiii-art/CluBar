@@ -87,8 +87,8 @@ export function AdminCollabPanel() {
         <div>
           <h2 className="font-display text-lg font-bold text-fg">主動推播</h2>
           <p className="text-sm text-fg-muted">
-            開放名片的社團達 {COLLAB_LIMITS.pushMinOpenProfiles} 個、分布 {COLLAB_LIMITS.pushMinSchools} 校以上，而且這裡打開，才會主動通知。
-            目前{m.push_ready ? '已在運作' : m.flags.collab_push ? '已打開，但還沒達到門檻' : '關閉'}。
+            這裡打開後，同一領域有 {COLLAB_LIMITS.pushMinDomainProfiles} 個以上社團開名片，該領域就開始主動通知。
+            目前{m.push_ready ? '已在部分領域運作' : m.flags.collab_push ? '已打開，還沒有領域達到門檻' : '關閉'}。
           </p>
         </div>
         <Button

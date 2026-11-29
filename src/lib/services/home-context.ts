@@ -9,6 +9,7 @@ import {
   userFollows,
   userOnboardingProfiles,
 } from '@/db/schema';
+import { needsSeekingClub } from '@/lib/services/collab';
 
 /** One-line role hint shown above the home tabs. Never carries counts. */
 export interface RoleStrip {
@@ -32,6 +33,14 @@ export interface OfficerClubSignal {
   hasUpcomingEvent: boolean;
 }
 
+/** Another club's open need that one of my clubs' collab cards can answer. */
+export interface SeekingNeedSignal {
+  clubName: string;
+  title: string;
+  matched: string[];
+  url: string;
+}
+
 export interface FollowedEventSignal {
   clubName: string;
   shortCode: string;
@@ -40,13 +49,20 @@ export interface FollowedEventSignal {
 /** Officer to-dos beat the student hint; at most one strip. */
 export function pickRoleStrip(
   officerClubs: OfficerClubSignal[],
-  followedEvent: FollowedEventSignal | null
+  followedEvent: FollowedEventSignal | null,
+  seekingNeed: SeekingNeedSignal | null = null
 ): RoleStrip | null {
   const manage = (c: OfficerClubSignal) => `/clubs/${c.slug}/manage`;
   const asked = officerClubs.find((c) => c.hasPendingQuestion);
   if (asked) return { text: `${asked.name}有新提問待回覆 · 去回覆`, href: `${manage(asked)}?tab=questions` };
   const photo = officerClubs.find((c) => c.hasPendingPhoto);
   if (photo) return { text: `${photo.name}有新照片待審 · 去看看`, href: manage(photo) };
+  if (seekingNeed) {
+    return {
+      text: `請求支援！${seekingNeed.clubName}／${seekingNeed.title}需要你們的${seekingNeed.matched.join('、')}`,
+      href: seekingNeed.url,
+    };
+  }
   // Several idle clubs share one strip that opens the club switcher, never one strip per club.
   const idle = officerClubs.filter((c) => !c.hasUpcomingEvent);
   if (idle.length === 1) return { text: `替${idle[0].name}發下一場活動`, href: `${manage(idle[0])}?new=event` };
@@ -130,6 +146,13 @@ export async function getHomeContext(userId: string): Promise<HomeContext> {
       : [],
   ]);
 
+  // One random need across my clubs, so the strip rotates between visits.
+  const seekingPool = (await Promise.all(officerIds.map((id) => needsSeekingClub(id, 3)))).flat();
+  const pick = seekingPool.length ? seekingPool[Math.floor(Math.random() * seekingPool.length)] : null;
+  const seekingNeed = pick
+    ? { clubName: pick.club.name, title: pick.target.title, matched: pick.matched, url: pick.target.url }
+    : null;
+
   const has = (rows: { clubId: string }[], id: string) => rows.some((r) => r.clubId === id);
   const strip = pickRoleStrip(
     officers.map((m) => ({
@@ -139,7 +162,8 @@ export async function getHomeContext(userId: string): Promise<HomeContext> {
       hasPendingPhoto: has(photoRows, m.clubId),
       hasUpcomingEvent: has(upcomingRows, m.clubId),
     })),
-    followedRows[0] ?? null
+    followedRows[0] ?? null,
+    seekingNeed
   );
 
   return { known, savedDomainIds, strip };

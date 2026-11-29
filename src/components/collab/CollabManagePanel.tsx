@@ -57,6 +57,13 @@ interface CaseDTO {
   hidden: boolean;
 }
 
+interface SeekingDTO {
+  need_id: string;
+  club: { id: string; slug: string; name: string };
+  target: { title: string; url: string };
+  matched: string[];
+}
+
 interface RelationDTO {
   other_club: { id: string; slug: string; name: string; university_short_name: string };
   collab_count: number;
@@ -109,6 +116,7 @@ export function CollabManagePanel({
   const [cases, setCases] = useState<CaseDTO[]>([]);
   const [pushes, setPushes] = useState<{ id: string; reason: string; link_url: string; expires_at: string }[]>([]);
   const [relations, setRelations] = useState<RelationDTO[]>([]);
+  const [seeking, setSeeking] = useState<SeekingDTO[]>([]);
   const [roleDrafts, setRoleDrafts] = useState<Record<string, string>>({});
   const [proposeTo, setProposeTo] = useState<{ id: string; name: string } | null>(null);
   const [reviewDrafts, setReviewDrafts] = useState<Record<string, string>>({});
@@ -120,7 +128,7 @@ export function CollabManagePanel({
   const load = useCallback(async () => {
     const [p, inbox, rel] = await Promise.all([
       apiJson<{ profile: CollabProfileDTO; needs_handover_review: boolean; tag_order: string[] | null }>(`/api/clubs/${club.slug}/collab-profile`),
-      apiJson<{ proposals: ProposalDTO[]; cases: CaseDTO[]; pushes: typeof pushes }>(`/api/clubs/${club.slug}/collab/inbox`),
+      apiJson<{ proposals: ProposalDTO[]; cases: CaseDTO[]; pushes: typeof pushes; seeking: SeekingDTO[] }>(`/api/clubs/${club.slug}/collab/inbox`),
       apiJson<{ relations: RelationDTO[] }>(`/api/clubs/${club.slug}/relations`),
     ]);
     setForm(toForm(p.profile));
@@ -129,6 +137,7 @@ export function CollabManagePanel({
     setProposals(inbox.proposals);
     setCases(inbox.cases);
     setPushes(inbox.pushes);
+    setSeeking(inbox.seeking ?? []);
     setRelations(rel.relations);
   }, [club.slug]);
 
@@ -164,6 +173,7 @@ export function CollabManagePanel({
     if (ok) {
       setUndo(null);
       setMsg(wasOpen ? '已儲存。' : '合作名片已開啟。');
+      void load();
     }
   }
 
@@ -403,6 +413,28 @@ export function CollabManagePanel({
           </Button>
         </form>
       </Card>
+
+      {form.is_open && seeking.length > 0 && (
+        <Card className="space-y-3">
+          <h2 className="font-display text-lg font-bold text-fg">這些社團在找你</h2>
+          <ul className="space-y-2">
+            {seeking.map((n) => (
+              <li key={n.need_id}>
+                <Link
+                  href={n.target.url}
+                  className="tactile-press flex min-h-11 items-center gap-3 rounded-xl border-2 border-border-ink bg-surface px-4 py-3"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold text-fg">{n.club.name}／{n.target.title}</span>
+                    <span className="block text-sm text-fg-secondary">需要你們的{n.matched.join('、')}</span>
+                  </span>
+                  <span aria-hidden="true" className="text-fg">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <Card className="space-y-4">
         <h2 className="font-display text-lg font-bold text-fg">收到的邀請</h2>

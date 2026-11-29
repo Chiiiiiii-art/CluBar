@@ -26,6 +26,11 @@ test('officer question beats photo, idle and student hint', () => {
 
 test('officer with nothing pending but no upcoming event gets the publish hint', () => {
   assert.equal(pickRoleStrip([club({ hasUpcomingEvent: false })], null)?.href, '/clubs/game/manage?new=event');
+  const seeking = { clubName: '清大創客社', title: '冬季 Jam', matched: ['程式'], url: '/together/jams/x' };
+  assert.deepEqual(pickRoleStrip([club({ hasUpcomingEvent: false })], null, seeking), {
+    text: '請求支援！清大創客社／冬季 Jam需要你們的程式',
+    href: '/together/jams/x',
+  });
   const many = pickRoleStrip([club({ hasUpcomingEvent: false }), club({ slug: 'b', name: '乙社', hasUpcomingEvent: false })], null);
   assert.equal(many?.href, '/my-clubs');
 });

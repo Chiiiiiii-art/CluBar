@@ -115,10 +115,9 @@ test('SRS-COL-006 / 012: period checks', () => {
 });
 
 test('SRS-COL-070 / 072: pushes need the switch plus 150 clubs in 5 schools, max 2 per week', () => {
-  assert.equal(isPushNetworkReady({ flagEnabled: true, openProfiles: 149, schools: 9 }), false);
-  assert.equal(isPushNetworkReady({ flagEnabled: true, openProfiles: 150, schools: 4 }), false);
-  assert.equal(isPushNetworkReady({ flagEnabled: false, openProfiles: 500, schools: 9 }), false);
-  assert.equal(isPushNetworkReady({ flagEnabled: true, openProfiles: 150, schools: 5 }), true);
+  assert.equal(isPushNetworkReady({ flagEnabled: true, domainOpenProfiles: 4 }), false);
+  assert.equal(isPushNetworkReady({ flagEnabled: false, domainOpenProfiles: 50 }), false);
+  assert.equal(isPushNetworkReady({ flagEnabled: true, domainOpenProfiles: 5 }), true);
   assert.equal(canReceivePush(1), true);
   assert.equal(canReceivePush(2), false);
 });
@@ -270,6 +269,9 @@ test('Live DB: card visibility, candidates with reasons, proposals, open call an
       note: '想借天文望遠鏡',
     });
     assert.ok(byNote.candidates.some((c) => c.club.id === clubB.id && c.reasons.includes('能提供：天文望遠鏡')));
+    // 「這些社團在找你」: club B sees club A's need.
+    const seeking = await svc.needsSeekingClub(clubB.id);
+    assert.ok(seeking.some((n) => n.club.id === clubA.id && n.matched.includes('天文望遠鏡')));
 
     // P3: only the opted-in shared member is named.
     const shared = await svc.sharedMembers(clubA.id, clubB.id);
