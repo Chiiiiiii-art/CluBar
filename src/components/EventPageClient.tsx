@@ -202,7 +202,7 @@ export function EventPageClient({
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('edit') !== '1') return;
     setOfficerTab('edit');
-    setTimeout(() => document.getElementById('officer-tools')?.scrollIntoView({ behavior: 'smooth' }), 100);
+    setTimeout(() => document.getElementById('event-edit-start')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
   }, []);
 
   // Back from login with ?rsvp=1: bring the RSVP card into view; the user still confirms.
@@ -671,6 +671,17 @@ export function EventPageClient({
                 targetId={detail.id}
                 surface="event_page_story"
               />
+              {permissions.is_officer && detail.status !== 'cancelled' && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setOfficerTab('edit');
+                    setTimeout(() => document.getElementById('event-edit-start')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+                  }}
+                >
+                  改時間地點
+                </Button>
+              )}
             </div>
           </div>
         </div>
