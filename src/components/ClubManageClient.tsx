@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Archive,
+  ArrowRight,
   ArrowRightLeft,
   Calendar,
   Check,
@@ -143,7 +144,7 @@ const ROLE_LABEL: Record<string, string> = {
 const SCHEDULE_MODE_LABEL: Record<string, string> = {
   scheduled: '已定時間',
   tbd: '時間待定',
-  voting: '投票喬時間中',
+  voting: '喬時間',
 };
 const JOIN_STATUS_LABEL: Record<string, string> = {
   pending: '待審',
@@ -889,7 +890,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
               </Button>
             )}
             <ButtonLink href={`/clubs/${data.club.slug}`} variant="secondary">
-              查看公開門面
+              查看公開檔案
             </ButtonLink>
           </div>
         }
@@ -947,17 +948,20 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
       )}
 
       {isOfficer && !data.collabOpen && data.club.verificationStatus === 'verified' && tab !== 'collab' && (
-        <Notice
-          tone="info"
-          title="讓別的社團知道你們能幫什麼"
-          action={
-            <Button size="sm" variant="secondary" onClick={() => void switchTab('collab')}>
-              開合作名片
-            </Button>
-          }
+        <button
+          type="button"
+          onClick={() => void switchTab('collab')}
+          className="tactile-press tactile-shadow-sm flex w-full items-center gap-3 rounded-xl border-2 border-border-ink bg-warning-soft px-4 py-3 text-left"
         >
-          花一分鐘勾選「能提供」和「在找」。別的社團辦活動缺這些時，就會看到你們；預設只給其他社團幹部看。
-        </Notice>
+          <Handshake className="h-5 w-5 shrink-0 text-fg" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display font-bold text-fg">嘿！好像有社團正在找你 ~</span>
+            <span className="mt-0.5 block text-sm text-fg-body">
+              你的社團有許多你沒想過的機會，快來一起與其他社團辦活動、換資源或來場跨領域的碰撞，只要一分鐘就能發現彼此
+            </span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-fg" aria-hidden="true" />
+        </button>
       )}
 
       <Tabs
@@ -1314,7 +1318,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                       rows={3}
                       value={evDesc}
                       onChange={(e) => setEvDesc(e.target.value)}
-                      placeholder="完整活動介紹 Markdown（也可用「AI 海報辨識」一鍵帶入）"
+                      placeholder="活動流程、要帶什麼、適合誰"
                       className={`${controlClasses} min-h-24 py-2.5 leading-relaxed w-full`}
                     />
                   </div>
@@ -1669,7 +1673,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                     rows={3}
                     value={postContentMd}
                     onChange={(e) => setPostContentMd(e.target.value)}
-                    placeholder="內容 Markdown..."
+                    placeholder="寫點這次的內容"
                     className={`${controlClasses} min-h-24 py-2.5 leading-relaxed w-full`}
                   />
                 </div>

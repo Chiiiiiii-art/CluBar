@@ -43,9 +43,12 @@ import {
   areReviewsPublic,
   canReceivePush,
   canViewCollabProfile,
+  collabTagLabel,
   collabTagLabels,
   isPeriodCovering,
   isPushNetworkReady,
+  matchCustomOffers,
+  orderTagsByUse,
   rankCandidates,
   relationPair,
   taipeiDay,
@@ -298,6 +301,7 @@ export interface CollabProfileDTO {
   is_open: boolean;
   visibility: 'officers_only' | 'public';
   offer_tags: string[];
+  offer_custom: string[];
   seek_tags: string[];
   formats: string[];
   available_from: string | null;
@@ -352,6 +356,7 @@ async function toProfileDTO(
     is_open: profile.isOpen,
     visibility: profile.visibility,
     offer_tags: profile.offerTags,
+    offer_custom: profile.offerCustom,
     seek_tags: profile.seekTags,
     formats: profile.formats,
     available_from: profile.availableFrom,
@@ -424,6 +429,7 @@ export async function readProfileForViewer(params: {
           isOpen: false,
           visibility: 'officers_only',
           offerTags: [],
+          offerCustom: [],
           seekTags: [],
           formats: [],
           availableFrom: null,
@@ -465,10 +471,25 @@ export async function readProfileForViewer(params: {
   };
 }
 
+/** Offer-picker order from what open clubs in the same field offer. Only an order leaves; no counts. */
+export async function offerTagOrder(clubId: string): Promise<string[]> {
+  const rows = await db.execute<{ tag: string; n: number }>(sql`
+    SELECT t.tag, count(*)::int AS n
+    FROM club_collab_profiles p
+    JOIN clubs c ON c.id = p.club_id
+    JOIN clubs me ON me.id = ${clubId}::uuid
+    CROSS JOIN LATERAL unnest(p.offer_tags) AS t(tag)
+    WHERE p.is_open AND c.id <> me.id AND c.domain_ids && me.domain_ids
+    GROUP BY t.tag
+  `);
+  return orderTagsByUse(new Map(rows.map((r) => [r.tag, Number(r.n)])));
+}
+
 export interface ProfileInput {
   is_open: boolean;
   visibility: 'officers_only' | 'public';
   offer_tags: string[];
+  offer_custom: string[];
   seek_tags: string[];
   formats: string[];
   available_from: string | null;
@@ -491,6 +512,7 @@ export async function saveProfile(params: {
     isOpen: input.is_open,
     visibility: input.visibility,
     offerTags: Array.from(new Set(input.offer_tags)),
+    offerCustom: Array.from(new Set(input.offer_custom.map((c) => c.trim()).filter(Boolean))),
     seekTags: Array.from(new Set(input.seek_tags)),
     formats: Array.from(new Set(input.formats)),
     availableFrom: input.available_from,
@@ -548,6 +570,57 @@ async function notifyWaitingNeeds(openedClubId: string, offerTags: string[]) {
       target.url
     );
   }
+}
+
+export interface SeekingNeedDTO {
+  need_id: string;
+  club: { id: string; slug: string; name: string };
+  target: { type: CollabTargetType; id: string; title: string; url: string };
+  matched: string[];
+}
+
+/** Open needs from other clubs that this club's card can answer: 「這些社團在找你」. */
+export async function needsSeekingClub(clubId: string, limit = 10): Promise<SeekingNeedDTO[]> {
+  const [profile] = await db
+    .select({ isOpen: clubCollabProfiles.isOpen, tags: clubCollabProfiles.offerTags, custom: clubCollabProfiles.offerCustom })
+    .from(clubCollabProfiles)
+    .where(eq(clubCollabProfiles.clubId, clubId))
+    .limit(1);
+  if (!profile?.isOpen || profile.tags.length + profile.custom.length === 0) return [];
+  const rows = await db
+    .select({ need: collabNeeds, club: { id: clubs.id, slug: clubs.slug, name: clubs.name } })
+    .from(collabNeeds)
+    .innerJoin(clubs, eq(collabNeeds.clubId, clubs.id))
+    .where(
+      and(
+        ne(collabNeeds.clubId, clubId),
+        eq(clubs.verificationStatus, 'verified'),
+        or(
+          profile.tags.length > 0 ? arrayOverlaps(collabNeeds.tags, profile.tags) : undefined,
+          profile.custom.length > 0 ? sql`${collabNeeds.note} <> ''` : undefined
+        )
+      )
+    )
+    .orderBy(desc(collabNeeds.updatedAt))
+    .limit(50);
+  const out: SeekingNeedDTO[] = [];
+  for (const r of rows) {
+    const matched = [
+      ...r.need.tags.filter((t) => profile.tags.includes(t)).map(collabTagLabel),
+      ...matchCustomOffers(profile.custom, r.need.note),
+    ];
+    if (matched.length === 0) continue;
+    const target = await getTargetInfo(r.need.targetType, r.need.targetId);
+    if (!target || target.ended) continue;
+    out.push({
+      need_id: r.need.id,
+      club: r.club,
+      target: { type: target.type, id: target.id, title: target.title, url: target.url },
+      matched,
+    });
+    if (out.length >= limit) break;
+  }
+  return out;
 }
 
 // ── 共同社員（SRS-COL-040–043）───────────────────────────────────────────────
@@ -652,9 +725,12 @@ export interface CandidateDTO {
 export async function findCandidates(params: {
   clubId: string;
   tags: string[];
+  /** The need's note; matched against clubs' self-written offers. */
+  note?: string;
   day: string | null;
 }): Promise<CandidateDTO[]> {
-  if (params.tags.length === 0) return [];
+  const note = params.note?.trim() ?? '';
+  if (params.tags.length === 0 && !note) return [];
   const [self] = await db
     .select({ universityId: clubs.universityId })
     .from(clubs)
@@ -676,7 +752,10 @@ export async function findCandidates(params: {
         eq(clubCollabProfiles.isOpen, true),
         eq(clubs.verificationStatus, 'verified'),
         ne(clubs.id, params.clubId),
-        arrayOverlaps(clubCollabProfiles.offerTags, params.tags)
+        or(
+          params.tags.length > 0 ? arrayOverlaps(clubCollabProfiles.offerTags, params.tags) : undefined,
+          note ? sql`cardinality(${clubCollabProfiles.offerCustom}) > 0` : undefined
+        )
       )
     )
     .limit(300);
@@ -716,6 +795,7 @@ export async function findCandidates(params: {
     eligible.map((r) => ({
       clubId: r.club.id,
       offerTags: r.profile.offerTags,
+      customHits: matchCustomOffers(r.profile.offerCustom, note),
       sharedMembers: shared.get(r.club.id) ?? 0,
       collabBefore: related.has(r.club.id),
       sameSchool: r.club.universityId === self.universityId,
@@ -781,7 +861,7 @@ export async function saveNeed(params: {
     })
     .returning();
 
-  const candidates = await findCandidates({ clubId: params.clubId, tags, day: target.day });
+  const candidates = await findCandidates({ clubId: params.clubId, tags, note: params.note, day: target.day });
   await db
     .update(collabNeeds)
     .set(
@@ -809,12 +889,34 @@ export async function pushNetworkStatus() {
   const flagEnabled = await getFlag(FLAG_COLLAB_PUSH);
   const openProfiles = Number(row?.open ?? 0);
   const schools = Number(row?.schools ?? 0);
+  const [best] = await db.execute<{ n: number }>(sql`
+    SELECT count(*)::int AS n
+    FROM club_collab_profiles p
+    JOIN clubs c ON c.id = p.club_id
+    CROSS JOIN LATERAL unnest(c.domain_ids) AS d(id)
+    WHERE p.is_open AND c.verification_status = 'verified'
+    GROUP BY d.id ORDER BY n DESC LIMIT 1
+  `);
   return {
     flagEnabled,
     openProfiles,
     schools,
-    ready: isPushNetworkReady({ flagEnabled, openProfiles, schools }),
+    /** True once at least one field has enough open cards; pushes then run in those fields only. */
+    ready: isPushNetworkReady({ flagEnabled, domainOpenProfiles: Number(best?.n ?? 0) }),
   };
+}
+
+/** Open, verified cards in clubs sharing any of these fields. */
+async function domainOpenProfiles(domainIds: string[]): Promise<number> {
+  if (domainIds.length === 0) return 0;
+  const [row] = await db.execute<{ n: number }>(sql`
+    SELECT count(*)::int AS n
+    FROM club_collab_profiles p
+    JOIN clubs c ON c.id = p.club_id
+    WHERE p.is_open AND c.verification_status = 'verified'
+      AND c.domain_ids && ${sql`ARRAY[${sql.join(domainIds.map((id) => sql`${id}::uuid`), sql`, `)}]`}
+  `);
+  return Number(row?.n ?? 0);
 }
 
 /**
@@ -822,9 +924,13 @@ export async function pushNetworkStatus() {
  * No model is used: ranking and reasons come from rankCandidates (SRS-COL-074).
  */
 async function maybeActivePush(need: typeof collabNeeds.$inferSelect, target: TargetInfo) {
-  const status = await pushNetworkStatus();
-  if (!status.ready || target.ended) return;
-  const candidates = await findCandidates({ clubId: need.clubId, tags: need.tags, day: target.day });
+  if (target.ended || !(await getFlag(FLAG_COLLAB_PUSH))) return;
+  const ready = isPushNetworkReady({
+    flagEnabled: true,
+    domainOpenProfiles: await domainOpenProfiles(target.domainIds),
+  });
+  if (!ready) return;
+  const candidates = await findCandidates({ clubId: need.clubId, tags: need.tags, note: need.note, day: target.day });
   const since = new Date(Date.now() - 7 * DAY_MS);
   const [fromClub] = await db
     .select({ name: clubs.name })
@@ -1651,6 +1757,12 @@ export async function adminCollabMetrics() {
       GROUP BY j.id
     ) s
   `);
+  // Self-written offers, to decide which deserve a fixed tag.
+  const customOffers = await db.execute<{ text: string; n: number }>(sql`
+    SELECT lower(trim(t)) AS text, count(*)::int AS n
+    FROM club_collab_profiles, unnest(offer_custom) AS t
+    GROUP BY 1 ORDER BY n DESC, 1 LIMIT 50
+  `);
   const verifiedCount = Number(verified?.n ?? 0);
   const total = Number(crossDomain?.total ?? 0);
   return {
@@ -1671,6 +1783,7 @@ export async function adminCollabMetrics() {
     },
     push_ready: network.ready,
     reviews_threshold_met: Number(proposalStats?.realized ?? 0) >= COLLAB_LIMITS.reviewMinRealized,
+    custom_offers: customOffers.map((r) => ({ text: r.text, clubs: Number(r.n) })),
   };
 }
 

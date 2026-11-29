@@ -208,6 +208,43 @@
     outline-offset: 2px;
   }
 
+  /* 品牌勾選框：取代瀏覽器原生樣式，全站一致。 */
+  input[type="checkbox"] {
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border: 2px solid var(--color-border-ink);
+    border-radius: 0.375rem;
+    background: var(--color-surface);
+    display: inline-grid;
+    place-content: center;
+  }
+
+  input[type="checkbox"]::after {
+    content: "";
+    width: 0.4rem;
+    height: 0.7rem;
+    border: solid var(--color-spark);
+    border-width: 0 3px 3px 0;
+    transform: translateY(-1px) rotate(45deg) scale(0);
+    transition: transform 120ms ease-out;
+  }
+
+  input[type="checkbox"]:checked {
+    background: var(--color-fg);
+  }
+
+  input[type="checkbox"]:checked::after {
+    transform: translateY(-1px) rotate(45deg) scale(1);
+  }
+
+  input[type="checkbox"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   dialog::backdrop {
     background: rgb(14 20 30 / 0.5);
   }

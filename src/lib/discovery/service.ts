@@ -250,17 +250,10 @@ export async function getDiscoverStream(params: {
 
     for (const ev of evRows) {
       if (!eventMap.has(ev.clubId)) {
-        const prefix =
-          ev.scheduleMode === 'voting'
-            ? '投票喬時間：'
-            : ev.beginnerFriendly
-              ? '開放零基礎體驗：'
-              : '近期活動：';
-        const rawLabel = `${prefix}${ev.title}`;
         eventMap.set(ev.clubId, {
           shortCode: ev.shortCode,
           title: ev.title,
-          label: rawLabel.length > 23 ? `${rawLabel.slice(0, 22)}…` : rawLabel,
+          label: ev.title,
         });
       }
     }

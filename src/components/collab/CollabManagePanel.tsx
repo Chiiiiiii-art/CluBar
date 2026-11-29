@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Handshake } from 'lucide-react';
 import {
-  COLLAB_FORMATS,
   COLLAB_LIMITS,
   PROPOSAL_STATUS_LABELS,
   VISIBILITY_LABELS,
@@ -58,6 +57,13 @@ interface CaseDTO {
   hidden: boolean;
 }
 
+interface SeekingDTO {
+  need_id: string;
+  club: { id: string; slug: string; name: string };
+  target: { title: string; url: string };
+  matched: string[];
+}
+
 interface RelationDTO {
   other_club: { id: string; slug: string; name: string; university_short_name: string };
   collab_count: number;
@@ -76,6 +82,7 @@ function toForm(p: CollabProfileDTO): ProfileForm {
     is_open: p.is_open,
     visibility: p.visibility,
     offer_tags: p.offer_tags,
+    offer_custom: p.offer_custom ?? [],
     seek_tags: p.seek_tags,
     formats: p.formats,
     available_from: p.available_from,
@@ -104,10 +111,12 @@ export function CollabManagePanel({
   const confirm = useConfirm();
   const [form, setForm] = useState<ProfileForm | null>(null);
   const [handoverReview, setHandoverReview] = useState(false);
+  const [tagOrder, setTagOrder] = useState<string[] | null>(null);
   const [proposals, setProposals] = useState<ProposalDTO[]>([]);
   const [cases, setCases] = useState<CaseDTO[]>([]);
   const [pushes, setPushes] = useState<{ id: string; reason: string; link_url: string; expires_at: string }[]>([]);
   const [relations, setRelations] = useState<RelationDTO[]>([]);
+  const [seeking, setSeeking] = useState<SeekingDTO[]>([]);
   const [roleDrafts, setRoleDrafts] = useState<Record<string, string>>({});
   const [proposeTo, setProposeTo] = useState<{ id: string; name: string } | null>(null);
   const [reviewDrafts, setReviewDrafts] = useState<Record<string, string>>({});
@@ -118,15 +127,17 @@ export function CollabManagePanel({
 
   const load = useCallback(async () => {
     const [p, inbox, rel] = await Promise.all([
-      apiJson<{ profile: CollabProfileDTO; needs_handover_review: boolean }>(`/api/clubs/${club.slug}/collab-profile`),
-      apiJson<{ proposals: ProposalDTO[]; cases: CaseDTO[]; pushes: typeof pushes }>(`/api/clubs/${club.slug}/collab/inbox`),
+      apiJson<{ profile: CollabProfileDTO; needs_handover_review: boolean; tag_order: string[] | null }>(`/api/clubs/${club.slug}/collab-profile`),
+      apiJson<{ proposals: ProposalDTO[]; cases: CaseDTO[]; pushes: typeof pushes; seeking: SeekingDTO[] }>(`/api/clubs/${club.slug}/collab/inbox`),
       apiJson<{ relations: RelationDTO[] }>(`/api/clubs/${club.slug}/relations`),
     ]);
     setForm(toForm(p.profile));
     setHandoverReview(p.needs_handover_review);
+    setTagOrder(p.tag_order);
     setProposals(inbox.proposals);
     setCases(inbox.cases);
     setPushes(inbox.pushes);
+    setSeeking(inbox.seeking ?? []);
     setRelations(rel.relations);
   }, [club.slug]);
 
@@ -158,21 +169,26 @@ export function CollabManagePanel({
     e.preventDefault();
     if (!form) return;
     const wasOpen = form.is_open;
-    const ok = await saveProfile(form);
-    if (!ok) return;
-    if (!form.is_open) {
-      // SRS-COL-UI-06: closing the card is reversible, so offer 復原 instead of a confirm.
-      setMsg(null);
-      setUndo({
-        label: '合作名片已關閉，其他社團暫時看不到。',
-        run: async () => {
-          if (await saveProfile({ ...form, is_open: true }, true)) setMsg('已重新開放合作名片。');
-        },
-      });
-    } else {
+    const ok = await saveProfile({ ...form, is_open: true });
+    if (ok) {
       setUndo(null);
-      setMsg(wasOpen ? '合作名片已儲存。' : '已儲存。');
+      setMsg(wasOpen ? '已儲存。' : '合作名片已開啟。');
+      void load();
     }
+  }
+
+  async function closeProfile() {
+    if (!form) return;
+    const ok = await saveProfile({ ...form, is_open: false });
+    if (!ok) return;
+    // SRS-COL-UI-06: closing the card is reversible, so offer 復原 instead of a confirm.
+    setMsg(null);
+    setUndo({
+      label: '合作名片已暫停。',
+      run: async () => {
+        if (await saveProfile({ ...form, is_open: true }, true)) setMsg('合作名片已開啟。');
+      },
+    });
   }
 
   async function respond(p: ProposalDTO, action: 'interested' | 'declined' | 'withdraw' | 'restore') {
@@ -284,132 +300,141 @@ export function CollabManagePanel({
         <form onSubmit={onSaveProfile} className="space-y-5">
           <div>
             <h2 className="font-display text-lg font-bold text-fg">合作名片</h2>
-            <p className="text-sm text-fg-muted">寫下你們能提供什麼、在找什麼。別的社團缺這些時，就會看到你們。</p>
+            {form.is_open && <p className="text-sm text-fg-muted">已開啟，其他社團的幹部看得到。</p>}
           </div>
 
-          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-bold text-fg">
-            <input
-              type="checkbox"
-              checked={form.is_open}
-              onChange={(e) => setForm({ ...form, is_open: e.target.checked })}
-              className="h-4 w-4 rounded accent-brand"
-            />
-            開放合作
-          </label>
+          <TagPicker
+            label="你們能提供什麼？"
+            value={form.offer_tags}
+            onChange={(v) => setForm({ ...form, offer_tags: v })}
+            max={COLLAB_LIMITS.profileTags}
+            order={tagOrder}
+            custom={{ value: form.offer_custom, onChange: (v) => setForm({ ...form, offer_custom: v }) }}
+          />
 
-          <Field label="誰看得到" hint="預設只給其他社團的幹部。改成所有人，社團頁訪客也看得到。">
-            {(p) => (
-              <Select
-                {...p}
-                value={form.visibility}
-                onChange={(e) => setForm({ ...form, visibility: e.target.value as ProfileForm['visibility'] })}
-              >
-                {(Object.keys(VISIBILITY_LABELS) as ProfileForm['visibility'][]).map((v) => (
-                  <option key={v} value={v}>
-                    {VISIBILITY_LABELS[v]}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
+          <details className="group rounded-xl border-2 border-border-strong">
+            <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-bold text-fg-secondary">
+              更多設定（選填）
+            </summary>
+            <div className="space-y-4 px-4 pb-4">
+              <Field label="一句話介紹">
+                {(p) => (
+                  <Input
+                    {...p}
+                    value={form.pitch}
+                    maxLength={COLLAB_LIMITS.pitch}
+                    placeholder="例：有錄音室，想和動畫社一起做 MV"
+                    onChange={(e) => setForm({ ...form, pitch: e.target.value })}
+                  />
+                )}
+              </Field>
 
-          <TagPicker label="能提供" value={form.offer_tags} onChange={(v) => setForm({ ...form, offer_tags: v })} max={COLLAB_LIMITS.profileTags} />
-          <TagPicker label="在找" value={form.seek_tags} onChange={(v) => setForm({ ...form, seek_tags: v })} max={COLLAB_LIMITS.profileTags} />
-
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-bold text-fg-body">可以怎麼合作</legend>
-            <div className="flex flex-wrap gap-2">
-              {COLLAB_FORMATS.map((f) => {
-                const selected = form.formats.includes(f.slug);
-                return (
-                  <FilterChip
-                    key={f.slug}
-                    selected={selected}
-                    onClick={() =>
-                      setForm({
-                        ...form,
-                        formats: selected ? form.formats.filter((x) => x !== f.slug) : [...form.formats, f.slug],
-                      })
-                    }
-                  >
-                    {f.label}
-                  </FilterChip>
-                );
-              })}
-            </div>
-          </fieldset>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="可合作期間：從（選填）">
-              {(p) => (
-                <Input {...p} type="date" value={day(form.available_from)} onChange={(e) => setForm({ ...form, available_from: e.target.value || null })} />
-              )}
-            </Field>
-            <Field label="到（選填）" hint="過了這天，名片會自動暫停。">
-              {(p) => (
-                <Input {...p} type="date" value={day(form.available_until)} onChange={(e) => setForm({ ...form, available_until: e.target.value || null })} />
-              )}
-            </Field>
-          </div>
-
-          <Field label="一句話說明（最多 80 字）">
-            {(p) => (
-              <Input
-                {...p}
-                value={form.pitch}
-                maxLength={COLLAB_LIMITS.pitch}
-                placeholder="例：有錄音室，想找會做動畫的社團一起做 MV"
-                onChange={(e) => setForm({ ...form, pitch: e.target.value })}
-              />
-            )}
-          </Field>
-
-          {showcaseOptions.length > 0 && (
-            <fieldset className="space-y-2">
-              <legend className="text-sm font-bold text-fg-body">
-                代表作品（最多 {COLLAB_LIMITS.showcase} 件）
-              </legend>
-              <div className="flex flex-wrap gap-2">
-                {showcaseOptions.slice(0, 20).map((o) => {
-                  const selected = form.showcase.some((s) => s.id === o.id);
-                  return (
-                    <FilterChip
-                      key={o.id}
-                      selected={selected}
-                      disabled={!selected && form.showcase.length >= COLLAB_LIMITS.showcase}
-                      onClick={() =>
-                        setForm({
-                          ...form,
-                          showcase: selected
-                            ? form.showcase.filter((s) => s.id !== o.id)
-                            : [...form.showcase, { type: o.type, id: o.id }],
-                        })
-                      }
-                    >
-                      {o.title}
-                    </FilterChip>
-                  );
-                })}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="開放合作：從">
+                  {(p) => (
+                    <Input {...p} type="date" value={day(form.available_from)} onChange={(e) => setForm({ ...form, available_from: e.target.value || null })} />
+                  )}
+                </Field>
+                <Field label="到" hint="過了這天自動暫停。">
+                  {(p) => (
+                    <Input {...p} type="date" value={day(form.available_until)} onChange={(e) => setForm({ ...form, available_until: e.target.value || null })} />
+                  )}
+                </Field>
               </div>
-            </fieldset>
-          )}
 
-          <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-fg-secondary">
-            <input
-              type="checkbox"
-              checked={form.push_enabled}
-              disabled={!isOwner}
-              onChange={(e) => setForm({ ...form, push_enabled: e.target.checked })}
-              className="h-4 w-4 rounded accent-brand"
-            />
-            有社團缺我們能提供的項目時，主動通知我們（每週最多 2 則；只有社長能改）
-          </label>
+              <Field label="誰看得到">
+                {(p) => (
+                  <Select
+                    {...p}
+                    value={form.visibility}
+                    onChange={(e) => setForm({ ...form, visibility: e.target.value as ProfileForm['visibility'] })}
+                  >
+                    {(Object.keys(VISIBILITY_LABELS) as ProfileForm['visibility'][]).map((v) => (
+                      <option key={v} value={v}>
+                        {VISIBILITY_LABELS[v]}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
 
-          <Button type="submit" loading={busy === 'profile'}>
-            儲存合作名片
+              {showcaseOptions.length > 0 && (
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-bold text-fg-body">代表作品（最多 {COLLAB_LIMITS.showcase} 件）</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {showcaseOptions.slice(0, 20).map((o) => {
+                      const selected = form.showcase.some((s) => s.id === o.id);
+                      return (
+                        <FilterChip
+                          key={o.id}
+                          selected={selected}
+                          disabled={!selected && form.showcase.length >= COLLAB_LIMITS.showcase}
+                          onClick={() =>
+                            setForm({
+                              ...form,
+                              showcase: selected
+                                ? form.showcase.filter((s) => s.id !== o.id)
+                                : [...form.showcase, { type: o.type, id: o.id }],
+                            })
+                          }
+                        >
+                          {o.title}
+                        </FilterChip>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              )}
+
+              <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-fg-secondary">
+                <input
+                  type="checkbox"
+                  checked={form.push_enabled}
+                  disabled={!isOwner}
+                  onChange={(e) => setForm({ ...form, push_enabled: e.target.checked })}
+                />
+                有社團需要時通知我們（只有社長能改）
+              </label>
+
+              {form.is_open && (
+                <Button type="button" variant="secondary" onClick={() => void closeProfile()}>
+                  暫停合作名片
+                </Button>
+              )}
+            </div>
+          </details>
+
+          <Button
+            type="submit"
+            loading={busy === 'profile'}
+            disabled={form.offer_tags.length + form.offer_custom.length === 0}
+          >
+            {form.is_open ? '儲存' : '開啟合作名片'}
           </Button>
         </form>
       </Card>
+
+      {form.is_open && seeking.length > 0 && (
+        <Card className="space-y-3">
+          <h2 className="font-display text-lg font-bold text-fg">這些社團在找你</h2>
+          <ul className="space-y-2">
+            {seeking.map((n) => (
+              <li key={n.need_id}>
+                <Link
+                  href={n.target.url}
+                  className="tactile-press flex min-h-11 items-center gap-3 rounded-xl border-2 border-border-ink bg-surface px-4 py-3"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-bold text-fg">{n.club.name}／{n.target.title}</span>
+                    <span className="block text-sm text-fg-secondary">需要你們的{n.matched.join('、')}</span>
+                  </span>
+                  <span aria-hidden="true" className="text-fg">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       <Card className="space-y-4">
         <h2 className="font-display text-lg font-bold text-fg">收到的邀請</h2>

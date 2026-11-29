@@ -83,6 +83,8 @@ export function collabFormatLabel(slug: string): string {
 
 export const COLLAB_LIMITS = {
   profileTags: 8,
+  offerCustom: 5,
+  offerCustomLength: 12,
   needTags: 5,
   proposalTags: 5,
   pitch: 80,
@@ -102,8 +104,8 @@ export const COLLAB_LIMITS = {
   waitNotifyDays: 30,
   caseHideDays: 7,
   reviewPublishDays: 14,
-  pushMinOpenProfiles: 150,
-  pushMinSchools: 5,
+  // Pushes start field by field: enough open cards in one field is enough to be useful there.
+  pushMinDomainProfiles: 5,
   reviewMinRealized: 100,
 } as const;
 
@@ -169,6 +171,8 @@ export function taipeiDay(d: Date = new Date()): string {
 export interface CandidateSignal {
   clubId: string;
   offerTags: string[];
+  /** Self-written offers found in the need's note; matched as plain text. */
+  customHits?: string[];
   sharedMembers: number;
   collabBefore: boolean;
   sameSchool: boolean;
@@ -192,7 +196,7 @@ export function rankCandidates(
 ): RankedCandidate[] {
   const need = new Set(needTags);
   return signals
-    .map((s) => ({ ...s, matchedTags: s.offerTags.filter((t) => need.has(t)) }))
+    .map((s) => ({ ...s, matchedTags: [...s.offerTags.filter((t) => need.has(t)), ...(s.customHits ?? [])] }))
     .filter((s) => s.matchedTags.length > 0)
     .sort(
       (a, b) =>
@@ -215,6 +219,20 @@ export function candidateReasons(s: CandidateSignal & { matchedTags: string[] })
   return reasons;
 }
 
+/** Self-written offers that appear in a need's note (case-insensitive substring). */
+export function matchCustomOffers(offerCustom: string[], note: string): string[] {
+  const text = note.toLowerCase();
+  if (!text) return [];
+  return offerCustom.filter((c) => c.trim() && text.includes(c.trim().toLowerCase()));
+}
+
+/** Tag order for the offer picker: tags more same-field clubs offer come first; ties keep list order. */
+export function orderTagsByUse(useCounts: Map<string, number>): string[] {
+  return COLLAB_TAGS.map((t, i) => ({ slug: t.slug, n: useCounts.get(t.slug) ?? 0, i }))
+    .sort((a, b) => b.n - a.n || a.i - b.i)
+    .map((t) => t.slug);
+}
+
 /** club_relations stores each pair once with club_a_id < club_b_id. */
 export function relationPair(x: string, y: string): { a: string; b: string; selfIsA: boolean } {
   return x < y ? { a: x, b: y, selfIsA: true } : { a: y, b: x, selfIsA: false };
@@ -225,17 +243,9 @@ export function canReceivePush(recentPushCount: number): boolean {
   return recentPushCount < COLLAB_LIMITS.pushesPerWeek;
 }
 
-/** SRS-COL-070: active pushes only after the admin switch is on and the network is big enough. */
-export function isPushNetworkReady(params: {
-  flagEnabled: boolean;
-  openProfiles: number;
-  schools: number;
-}): boolean {
-  return (
-    params.flagEnabled &&
-    params.openProfiles >= COLLAB_LIMITS.pushMinOpenProfiles &&
-    params.schools >= COLLAB_LIMITS.pushMinSchools
-  );
+/** SRS-COL-070: active pushes need the admin switch and enough open cards in the need's field. */
+export function isPushNetworkReady(params: { flagEnabled: boolean; domainOpenProfiles: number }): boolean {
+  return params.flagEnabled && params.domainOpenProfiles >= COLLAB_LIMITS.pushMinDomainProfiles;
 }
 
 /** SRS-COL-081: reviews go public together, when both clubs wrote or after the window. */

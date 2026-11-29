@@ -108,7 +108,7 @@ export function JamDetailClient({ jam, viewer }: { jam: JamDetail; viewer: Viewe
             </div>
           )}
         </dl>
-        <ShareButton label="分享這場 Jam" url={here} title={jam.title} text={jam.summary} variant="secondary" />
+        <ShareButton label="分享這個企劃" url={here} title={jam.title} text={jam.summary} variant="secondary" />
       </header>
 
       {jam.sponsor && (

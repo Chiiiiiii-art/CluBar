@@ -646,7 +646,7 @@ export function MeClient({
           },
           { id: 'saved', label: '收藏與追蹤' },
           { id: 'clubs', label: '我的社團' },
-          { id: 'settings', label: '足跡與訂閱' },
+          { id: 'settings', label: '關於我' },
         ]}
       />
 

@@ -19,9 +19,9 @@ async function load(id: string, viewerId: string | null): Promise<JamDetail | nu
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const jam = await load(id, null);
-  if (!jam) return { title: '找不到這場 Jam｜CluBar' };
+  if (!jam) return { title: '找不到這個企劃｜CluBar' };
   return {
-    title: `${jam.title}｜跨校 Jam｜CluBar`,
+    title: `${jam.title}｜跨校共作｜CluBar`,
     description: `${jam.host_club.university_short_name} ${jam.host_club.name}主辦：${jam.summary}`.slice(0, 160),
   };
 }

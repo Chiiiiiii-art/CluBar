@@ -77,7 +77,7 @@
 | :--- | :--- |
 | `EmptyState` | 1 張非圓形摺角便條貼紙＋星芒插圖（`EmptyStickerIllustration`）＋1 句說明＋1 個主要行動。 |
 | `Skeleton` | 1 秒內不顯示；1–10 秒用骨架，形狀要對應真實版面；超過 10 秒用進度條（NN/g）。 |
-| `Notice` | 頁面層級的提示：`info`／`success`／`warning`／`danger`；搭配圖示或文字，不只靠顏色。 |
+| `Notice` | 頁面層級的提示：`info`／`success`／`warning`／`danger`；搭配圖示或文字，不只靠顏色。邀請性質的提示（例如「開合作名片」）用 `icon` 換掉警告圖示，避免看起來像出錯。 |
 
 ## 導覽：`Navbar`
 
