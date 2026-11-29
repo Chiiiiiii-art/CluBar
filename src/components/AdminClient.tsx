@@ -49,7 +49,7 @@ export interface AdminPageData {
 }
 
 const REPORT_TARGET_LABELS: Record<string, string> = {
-  post: '現場流／日常貼文',
+  post: '社團動態貼文',
   event: '社團體驗活動',
   event_comment: '活動留言',
   album_photo: '活動共編相簿照片',
@@ -161,7 +161,7 @@ export function AdminClient({ data }: { data: AdminPageData }) {
   const restorePost = async (id: string) => {
     const ok = await confirm({
       title: '把這則貼文復原為公開？',
-      description: '貼文會重新出現在社團主頁與探索現場流。',
+      description: '貼文會重新出現在社團主頁與社團動態。',
       confirmLabel: '復原公開',
       tone: 'primary',
     });

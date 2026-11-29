@@ -156,7 +156,7 @@ export function MyClubsClient({
       setContentMd('');
       setMediaItems([]);
       setOriginalityConfirmed(false);
-      setPostMsg('微動態已發布登上「別的聚」現場流！');
+      setPostMsg('已發布到社團動態！');
       setPostedId(json.post?.id ?? null);
       fetch('/api/events', {
         method: 'POST',
@@ -415,7 +415,7 @@ export function MyClubsClient({
             {postErr && <p className="text-sm font-semibold text-danger-fg">{postErr}</p>}
 
             <Button type="submit" variant="primary" loading={postBusy} disabled={!headline.trim()}>
-              {postBusy ? '發布中...' : '發布到社團日常與現場流'}
+              {postBusy ? '發布中...' : '發布到社團動態'}
             </Button>
           </form>
         </Card>

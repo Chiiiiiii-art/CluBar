@@ -16,6 +16,7 @@ import {
   HelpCircle,
   KeyRound,
   Megaphone,
+  Pencil,
   Pin,
   Printer,
   Sparkles,
@@ -1339,6 +1340,15 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                     </label>
                   )}
                   {isOfficer && ev.status !== 'cancelled' && (
+                    <Link
+                      href={`/e/${ev.shortCode}?edit=1`}
+                      className={buttonClasses({ variant: 'soft', size: 'sm' })}
+                    >
+                      <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      編輯活動
+                    </Link>
+                  )}
+                  {isOfficer && ev.status !== 'cancelled' && (
                     <Button
                       variant="secondary"
                       size="sm"
@@ -1347,14 +1357,6 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                     >
                       發布到各平台
                     </Button>
-                  )}
-                  {isOfficer && ev.status !== 'cancelled' && (
-                    <Link
-                      href={`/e/${ev.shortCode}?edit=1`}
-                      className={buttonClasses({ variant: 'secondary', size: 'sm' })}
-                    >
-                      改時間地點
-                    </Link>
                   )}
                   <Link
                     href={`/e/${ev.shortCode}`}
@@ -1923,7 +1925,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                                 }))
                               }
                             />
-                            同步推文至現場流
+                            同步到社團動態
                           </label>
                         </div>
                         <Button
