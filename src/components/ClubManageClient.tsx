@@ -1348,6 +1348,14 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                       發布到各平台
                     </Button>
                   )}
+                  {isOfficer && ev.status !== 'cancelled' && (
+                    <Link
+                      href={`/e/${ev.shortCode}?edit=1`}
+                      className={buttonClasses({ variant: 'secondary', size: 'sm' })}
+                    >
+                      改時間地點
+                    </Link>
+                  )}
                   <Link
                     href={`/e/${ev.shortCode}`}
                     className={buttonClasses({ variant: 'secondary', size: 'sm' })}

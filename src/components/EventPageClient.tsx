@@ -198,6 +198,13 @@ export function EventPageClient({
     startFlow('student_rsvp', 'event_page');
   }, []);
 
+  // From the manage page's 「改時間地點」 link: open the officer edit tab and scroll to it.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('edit') !== '1') return;
+    setOfficerTab('edit');
+    setTimeout(() => document.getElementById('officer-tools')?.scrollIntoView({ behavior: 'smooth' }), 100);
+  }, []);
+
   // Back from login with ?rsvp=1: bring the RSVP card into view; the user still confirms.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -1051,7 +1058,7 @@ export function EventPageClient({
 
       {/* Officer Management Bar (workspace strength: flat panel, no ink frame) */}
       {permissions.is_officer && (
-        <section className="rounded-2xl bg-surface-subtle p-5 sm:p-6">
+        <section id="officer-tools" className="scroll-mt-20 rounded-2xl bg-surface-subtle p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 font-display text-base font-bold text-fg">
