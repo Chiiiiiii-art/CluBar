@@ -1103,7 +1103,7 @@ export function EventPageClient({
             <div {...tabPanelProps('officer', 'curation')} className="mt-5 space-y-4 rounded-xl bg-surface p-4">
               <div className="flex items-center justify-between">
                 <h3 className="font-display text-sm font-bold text-fg">
-                  待審核與精選上限（現場流精選 {featuredCount} / 3 張）
+                  待審核與精選（社團動態最多精選 3 張，已選 {featuredCount} 張）
                 </h3>
               </div>
               {pending_album_photos.length === 0 ? (
@@ -1134,7 +1134,7 @@ export function EventPageClient({
                           onClick={() => handleCuratePhoto(photo.id, 'feature')}
                           className={buttonClasses({ variant: 'secondary', size: 'sm' })}
                         >
-                          精選上現場流
+                          精選到社團動態
                         </button>
                         <button
                           type="button"
@@ -1360,7 +1360,7 @@ export function EventPageClient({
               活動共享相簿
             </h2>
             <p className="text-sm text-fg-muted">
-              可下載原檔；精選照片會登上現場流
+              可下載原檔；精選照片會出現在社團動態
             </p>
           </div>
         </div>
@@ -1423,16 +1423,12 @@ export function EventPageClient({
                   loading="lazy"
                   className="block h-auto w-full"
                 />
-                <figcaption className="flex items-center justify-between gap-2 p-3 text-sm">
-                  <span className="line-clamp-1 font-medium text-fg-secondary">
-                    {photo.status === 'featured_stream' && (
-                      <Badge tone="accent" className="mr-1.5">
-                        精選現場流
-                      </Badge>
-                    )}
-                    {photo.caption || '活動記錄'}
-                  </span>
-                  <div className="flex shrink-0 items-center gap-2">
+                <figcaption className="space-y-2 p-3 text-sm">
+                  <p className="flex flex-wrap items-center gap-1.5 font-medium text-fg-secondary">
+                    {photo.status === 'featured_stream' && <Badge tone="accent">已精選</Badge>}
+                    <span className="break-words">{photo.caption || '活動記錄'}</span>
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
                     <a
                       href={photo.original_url}
                       download
@@ -1444,18 +1440,20 @@ export function EventPageClient({
                       原圖
                     </a>
                     {permissions.is_officer && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        loading={busyAction === `curate-${photo.id}`}
+                        disabled={busyAction !== null}
                         onClick={() =>
                           handleCuratePhoto(
                             photo.id,
                             photo.status === 'featured_stream' ? 'approve' : 'feature'
                           )
                         }
-                        className={buttonClasses({ variant: 'ghost', size: 'sm' })}
                       >
-                        {photo.status === 'featured_stream' ? '取消精選' : '推上現場流'}
-                      </button>
+                        {photo.status === 'featured_stream' ? '取消精選' : '精選到社團動態'}
+                      </Button>
                     )}
                   </div>
                 </figcaption>

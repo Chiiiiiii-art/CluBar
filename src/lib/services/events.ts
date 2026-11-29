@@ -709,7 +709,7 @@ export async function curateAlbumPhoto(params: {
         throw new AppError(
           409,
           'MAX_FEATURED_PHOTOS_REACHED',
-          '單場活動最多精選 3 張照片登上探索現場流。'
+          '每場活動最多精選 3 張照片到社團動態。'
         );
       }
 

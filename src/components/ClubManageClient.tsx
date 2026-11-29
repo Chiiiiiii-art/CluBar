@@ -1923,7 +1923,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                                 }))
                               }
                             />
-                            同步推文至現場流
+                            同步到社團動態
                           </label>
                         </div>
                         <Button

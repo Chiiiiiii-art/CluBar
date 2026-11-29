@@ -148,7 +148,7 @@ export function DiscoverClient({
       const res = await fetch(`/api/discover/stream?${sp.toString()}`);
       const json = await res.json();
       if (!res.ok) {
-        setError(json?.error?.message || '載入現場流失敗。');
+        setError(json?.error?.message || '載入社團動態失敗。');
         return;
       }
       setStreamItems(json.items ?? []);
