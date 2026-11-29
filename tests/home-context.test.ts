@@ -26,6 +26,8 @@ test('officer question beats photo, idle and student hint', () => {
 
 test('officer with nothing pending but no upcoming event gets the publish hint', () => {
   assert.equal(pickRoleStrip([club({ hasUpcomingEvent: false })], null)?.href, '/clubs/game/manage?new=event');
+  const many = pickRoleStrip([club({ hasUpcomingEvent: false }), club({ slug: 'b', name: '乙社', hasUpcomingEvent: false })], null);
+  assert.equal(many?.href, '/my-clubs');
 });
 
 test('officer with everything in order falls through to the followed event', () => {

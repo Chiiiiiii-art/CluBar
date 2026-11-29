@@ -950,14 +950,14 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
         <Notice
           tone="warning"
           icon={<Handshake className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />}
-          title="開合作名片，讓缺幫手的社團找上你們"
+          title="讓其他社團找你們合作"
           action={
             <Button size="sm" variant="primary" onClick={() => void switchTab('collab')}>
-              開合作名片
+              開啟合作名片
             </Button>
           }
         >
-          選好你們能提供的場地、技能或人力。別社辦活動缺這些時，會看到你們。
+          互借場地、互請講師、一起辦活動。
         </Notice>
       )}
 

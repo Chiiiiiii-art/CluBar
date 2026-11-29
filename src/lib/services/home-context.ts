@@ -47,8 +47,10 @@ export function pickRoleStrip(
   if (asked) return { text: `${asked.name}有新提問待回覆 · 去回覆`, href: `${manage(asked)}?tab=questions` };
   const photo = officerClubs.find((c) => c.hasPendingPhoto);
   if (photo) return { text: `${photo.name}有新照片待審 · 去看看`, href: manage(photo) };
-  const idle = officerClubs.find((c) => !c.hasUpcomingEvent);
-  if (idle) return { text: `${idle.name}：發下一場活動`, href: `${manage(idle)}?new=event` };
+  // Several idle clubs share one strip that opens the club switcher, never one strip per club.
+  const idle = officerClubs.filter((c) => !c.hasUpcomingEvent);
+  if (idle.length === 1) return { text: `替${idle[0].name}發下一場活動`, href: `${manage(idle[0])}?new=event` };
+  if (idle.length > 1) return { text: `替${idle[0].name}等社團發下一場活動`, href: '/my-clubs' };
   if (followedEvent) {
     return { text: `你追蹤的${followedEvent.clubName}本週有活動`, href: `/e/${followedEvent.shortCode}` };
   }

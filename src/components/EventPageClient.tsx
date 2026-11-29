@@ -927,7 +927,7 @@ export function EventPageClient({
                     checked={privacyMode === 'private_count_only'}
                     onChange={(e) => setPrivacyMode(e.target.checked ? 'private_count_only' : 'public_to_attendees')}
                   />
-                  不要在參加名單上顯示我的名字
+                  匿名參加
                 </label>
 
                 {viewer_rsvp?.status === 'going' && (
