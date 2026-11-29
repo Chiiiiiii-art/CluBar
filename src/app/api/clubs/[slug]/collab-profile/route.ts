@@ -5,6 +5,7 @@ import { profileSchema } from '@/lib/collab-schemas';
 import {
   clubPartnerships,
   getClubBySlug,
+  offerTagOrder,
   readProfileForViewer,
   saveProfile,
   sharedMemberCounts,
@@ -47,6 +48,7 @@ export async function GET(_req: Request, context: { params: Promise<{ slug: stri
       profile: result.profile,
       is_own_officer: result.isOwnOfficer,
       needs_handover_review: result.needsHandoverReview,
+      tag_order: result.isOwnOfficer ? await offerTagOrder(row.club.id) : null,
       ...extra,
     });
   } catch (err) {

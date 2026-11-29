@@ -15,6 +15,8 @@ import {
   isPushNetworkReady,
   mapRolesToTags,
   rankCandidates,
+  matchCustomOffers,
+  orderTagsByUse,
   relationPair,
 } from '../src/lib/collab';
 import { closeDb, db, isDatabaseConfigured } from '../src/db';
@@ -77,6 +79,21 @@ test('SRS-COL-012–014: candidates need a matching tag and follow the fixed ord
   assert.equal(rankCandidates(['music'], Array.from({ length: 12 }, (_, i) => ({
     clubId: String(i), offerTags: ['music'], sharedMembers: 0, collabBefore: false, sameSchool: false, recentWorkTitle: null,
   }))).length, COLLAB_LIMITS.candidates);
+});
+
+test('self-written offers match by text in the need note; tag order follows same-field use', () => {
+  assert.deepEqual(matchCustomOffers(['天文望遠鏡', 'VR 頭盔'], '想借天文望遠鏡辦觀星'), ['天文望遠鏡']);
+  assert.deepEqual(matchCustomOffers(['VR 頭盔'], '需要 vr 頭盔'), ['VR 頭盔']);
+  assert.deepEqual(matchCustomOffers(['天文望遠鏡'], ''), []);
+  const ranked = rankCandidates([], [
+    { clubId: 'astro', offerTags: [], customHits: ['天文望遠鏡'], sharedMembers: 0, collabBefore: false, sameSchool: false, recentWorkTitle: null },
+    { clubId: 'none', offerTags: ['music'], sharedMembers: 0, collabBefore: false, sameSchool: false, recentWorkTitle: null },
+  ]);
+  assert.deepEqual(ranked.map((r) => r.clubId), ['astro']);
+  assert.deepEqual(ranked[0].reasons, ['能提供：天文望遠鏡']);
+  const order = orderTagsByUse(new Map([['photography', 3], ['photo_gear', 5]]));
+  assert.deepEqual(order.slice(0, 3), ['photo_gear', 'photography', 'venue']);
+  assert.equal(order.length, COLLAB_TAGS.length);
 });
 
 test('SRS-COL-011: free-text roles map to tags and unmatched text is kept', () => {
@@ -199,6 +216,7 @@ test('Live DB: card visibility, candidates with reasons, proposals, open call an
         is_open: true,
         visibility: 'officers_only',
         offer_tags: ['music'],
+        offer_custom: ['天文望遠鏡'],
         seek_tags: ['art'],
         formats: ['joint_event'],
         available_from: null,
@@ -241,6 +259,17 @@ test('Live DB: card visibility, candidates with reasons, proposals, open call an
     assert.ok(cand, 'club B should be a candidate');
     assert.ok(cand.reasons.includes('能提供：配樂'));
     assert.ok(cand.reasons.includes('你們有 2 位共同社員'));
+
+    // A note naming a self-written offer finds the club even with no tag.
+    const byNote = await svc.saveNeed({
+      clubId: clubA.id,
+      userId: officerA.id,
+      targetType: 'together_jam',
+      targetId: jam.id,
+      tags: [],
+      note: '想借天文望遠鏡',
+    });
+    assert.ok(byNote.candidates.some((c) => c.club.id === clubB.id && c.reasons.includes('能提供：天文望遠鏡')));
 
     // P3: only the opted-in shared member is named.
     const shared = await svc.sharedMembers(clubA.id, clubB.id);

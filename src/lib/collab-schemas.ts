@@ -10,8 +10,12 @@ export const profileSchema = z
     is_open: z.boolean(),
     visibility: z.enum(['officers_only', 'public']).default('officers_only'),
     offer_tags: z.array(collabTagSchema).max(COLLAB_LIMITS.profileTags, '能提供最多 8 個'),
-    seek_tags: z.array(collabTagSchema).max(COLLAB_LIMITS.profileTags, '在找最多 8 個'),
-    formats: z.array(z.enum(COLLAB_FORMAT_SLUGS)).max(6),
+    offer_custom: z
+      .array(z.string().trim().min(1).max(COLLAB_LIMITS.offerCustomLength, '自填項目每個最多 12 字'))
+      .max(COLLAB_LIMITS.offerCustom, '自填項目最多 5 個')
+      .default([]),
+    seek_tags: z.array(collabTagSchema).max(COLLAB_LIMITS.profileTags, '在找最多 8 個').default([]),
+    formats: z.array(z.enum(COLLAB_FORMAT_SLUGS)).max(6).default([]),
     available_from: day.nullable().default(null),
     available_until: day.nullable().default(null),
     pitch: z.string().trim().max(COLLAB_LIMITS.pitch, '一句話說明最多 80 字').default(''),

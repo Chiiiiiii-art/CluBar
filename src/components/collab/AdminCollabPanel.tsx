@@ -20,6 +20,7 @@ interface Metrics {
   flags: { collab_push: boolean; collab_reviews: boolean };
   push_ready: boolean;
   reviews_threshold_met: boolean;
+  custom_offers: { text: string; clubs: number }[];
 }
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -114,6 +115,25 @@ export function AdminCollabPanel() {
         >
           {m.flags.collab_reviews ? '關閉合作回顧' : '開放合作回顧'}
         </Button>
+      </Card>
+
+      <Card className="space-y-3">
+        <div>
+          <h2 className="font-display text-lg font-bold text-fg">社團自己寫的能提供項目</h2>
+          <p className="text-sm text-fg-muted">很多社團寫同一項時，考慮加成固定標籤。</p>
+        </div>
+        {m.custom_offers.length === 0 ? (
+          <p className="text-sm text-fg-muted">還沒有社團自己寫。</p>
+        ) : (
+          <ul className="divide-y divide-line text-sm">
+            {m.custom_offers.map((c) => (
+              <li key={c.text} className="flex justify-between py-2">
+                <span className="text-fg">{c.text}</span>
+                <span className="text-fg-muted">{c.clubs} 個社團</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </Card>
     </div>
   );

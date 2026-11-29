@@ -1227,6 +1227,7 @@ export const clubCollabProfiles = pgTable('club_collab_profiles', {
   isOpen: boolean('is_open').notNull().default(false),
   visibility: collabVisibilityEnum('visibility').notNull().default('officers_only'),
   offerTags: text('offer_tags').array().notNull().default(sql`'{}'::text[]`),
+  offerCustom: text('offer_custom').array().notNull().default(sql`'{}'::text[]`),
   seekTags: text('seek_tags').array().notNull().default(sql`'{}'::text[]`),
   formats: text('formats').array().notNull().default(sql`'{}'::text[]`),
   availableFrom: date('available_from'),

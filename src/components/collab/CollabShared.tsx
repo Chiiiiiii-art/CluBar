@@ -35,6 +35,7 @@ export interface CollabProfileDTO {
   is_open: boolean;
   visibility: 'officers_only' | 'public';
   offer_tags: string[];
+  offer_custom: string[];
   seek_tags: string[];
   formats: string[];
   available_from: string | null;
@@ -74,52 +75,119 @@ export async function apiJson<T>(url: string, init?: RequestInit): Promise<T> {
 
 const CATEGORIES = Object.keys(COLLAB_TAG_CATEGORY_LABELS) as CollabTagCategory[];
 
-/** Multi-select over the fixed collab tag list (SRS-COL-002). */
+/**
+ * Multi-select over the fixed collab tag list (SRS-COL-002).
+ * Shows the 6 categories first and opens one at a time, so no one faces 24 chips at once.
+ * `custom` adds a free-text box for offers the list does not cover.
+ */
 export function TagPicker({
   label,
   value,
   onChange,
   max,
   hint,
+  order,
+  custom,
 }: {
   label: string;
   value: string[];
   onChange: (next: string[]) => void;
   max: number;
   hint?: string;
+  /** Tag slugs in display order; categories follow their first tag. */
+  order?: string[] | null;
+  custom?: { value: string[]; onChange: (next: string[]) => void };
 }) {
+  const [openCat, setOpenCat] = useState<CollabTagCategory | null>(null);
+  const [draft, setDraft] = useState('');
   const full = value.length >= max;
+  const rank = new Map((order ?? COLLAB_TAGS.map((t) => t.slug)).map((slug, i) => [slug, i]));
+  const tagsOf = (cat: CollabTagCategory) =>
+    COLLAB_TAGS.filter((t) => t.category === cat).sort(
+      (a, b) => (rank.get(a.slug) ?? 99) - (rank.get(b.slug) ?? 99)
+    );
+  const cats = [...CATEGORIES].sort(
+    (a, b) => (rank.get(tagsOf(a)[0].slug) ?? 99) - (rank.get(tagsOf(b)[0].slug) ?? 99)
+  );
+  const customFull = (custom?.value.length ?? 0) >= COLLAB_LIMITS.offerCustom;
+
+  function addCustom() {
+    const text = draft.trim().slice(0, COLLAB_LIMITS.offerCustomLength);
+    if (!custom || !text || customFull || custom.value.includes(text)) return;
+    custom.onChange([...custom.value, text]);
+    setDraft('');
+  }
+
   return (
-    <fieldset className="space-y-2">
-      <legend className="text-sm font-bold text-fg-body">
-        {label}
-        <span className="ml-1.5 font-normal text-fg-muted">
-          （已選 {value.length}／最多 {max}）
-        </span>
-      </legend>
+    <fieldset className="space-y-3">
+      <legend className="font-bold text-fg">{label}</legend>
       {hint && <p className="text-sm text-fg-muted">{hint}</p>}
-      {CATEGORIES.map((cat) => (
-        <div key={cat} className="space-y-1.5">
-          <p className="text-xs font-bold text-fg-subtle">{COLLAB_TAG_CATEGORY_LABELS[cat]}</p>
-          <div className="flex flex-wrap gap-2">
-            {COLLAB_TAGS.filter((t) => t.category === cat).map((t) => {
-              const selected = value.includes(t.slug);
-              return (
-                <FilterChip
-                  key={t.slug}
-                  selected={selected}
-                  disabled={!selected && full}
-                  onClick={() =>
-                    onChange(selected ? value.filter((v) => v !== t.slug) : [...value, t.slug])
-                  }
-                >
-                  {t.label}
-                </FilterChip>
-              );
-            })}
-          </div>
+
+      {(value.length > 0 || (custom?.value.length ?? 0) > 0) && (
+        <div className="flex flex-wrap gap-2">
+          {value.map((slug) => (
+            <FilterChip key={slug} selected onClick={() => onChange(value.filter((v) => v !== slug))}>
+              {collabTagLabel(slug)} ✕
+            </FilterChip>
+          ))}
+          {custom?.value.map((c) => (
+            <FilterChip key={c} selected onClick={() => custom.onChange(custom.value.filter((v) => v !== c))}>
+              {c} ✕
+            </FilterChip>
+          ))}
         </div>
-      ))}
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        {cats.map((cat) => (
+          <FilterChip
+            key={cat}
+            selected={false}
+            aria-pressed={undefined}
+            aria-expanded={openCat === cat}
+            tintClass={openCat === cat ? 'bg-surface-sunken' : undefined}
+            onClick={() => setOpenCat(openCat === cat ? null : cat)}
+          >
+            {COLLAB_TAG_CATEGORY_LABELS[cat]}
+          </FilterChip>
+        ))}
+      </div>
+
+      {openCat && (
+        <div className="space-y-3 rounded-xl bg-surface-subtle p-3">
+          <div className="flex flex-wrap gap-2">
+            {tagsOf(openCat)
+              .filter((t) => !value.includes(t.slug))
+              .map((t) => (
+                <FilterChip key={t.slug} selected={false} disabled={full} onClick={() => onChange([...value, t.slug])}>
+                  ＋ {t.label}
+                </FilterChip>
+              ))}
+          </div>
+          {custom && (
+            <div className="flex gap-2">
+              <Input
+                aria-label="其他，自己寫"
+                placeholder="其他，自己寫"
+                value={draft}
+                maxLength={COLLAB_LIMITS.offerCustomLength}
+                disabled={customFull}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addCustom();
+                  }
+                }}
+              />
+              <Button type="button" variant="secondary" disabled={!draft.trim() || customFull} onClick={addCustom}>
+                加入
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+      {full && <p className="text-sm text-fg-muted">最多選 {max} 個。</p>}
     </fieldset>
   );
 }
@@ -538,17 +606,16 @@ export function CollabNeedPanel({
           value={tags}
           onChange={setTags}
           max={COLLAB_LIMITS.needTags}
-          hint="選好後會列出名片上「能提供」相符的社團。"
         />
-        <Field label="補一句說明（選填，最多 80 字）">
+        <Field label="列表沒有的，寫在這裡（選填）" hint="例：天文望遠鏡。也會拿來找社團。">
           {(p) => <Input {...p} value={note} maxLength={COLLAB_LIMITS.needNote} onChange={(e) => setNote(e.target.value)} />}
         </Field>
         <Button variant="secondary" loading={busy === 'need'} onClick={saveNeed}>
-          {tags.length ? '儲存並找能提供的社團' : '儲存'}
+          {tags.length || note.trim() ? '找能提供的社團' : '儲存'}
         </Button>
       </div>
 
-      {candidates && tags.length > 0 && (
+      {candidates && (tags.length > 0 || note.trim()) && (
         <div className="space-y-2">
           <h3 className="font-display text-base font-bold text-fg">能提供的社團</h3>
           <CandidateList

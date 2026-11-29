@@ -83,6 +83,8 @@ export function collabFormatLabel(slug: string): string {
 
 export const COLLAB_LIMITS = {
   profileTags: 8,
+  offerCustom: 5,
+  offerCustomLength: 12,
   needTags: 5,
   proposalTags: 5,
   pitch: 80,
@@ -169,6 +171,8 @@ export function taipeiDay(d: Date = new Date()): string {
 export interface CandidateSignal {
   clubId: string;
   offerTags: string[];
+  /** Self-written offers found in the need's note; matched as plain text. */
+  customHits?: string[];
   sharedMembers: number;
   collabBefore: boolean;
   sameSchool: boolean;
@@ -192,7 +196,7 @@ export function rankCandidates(
 ): RankedCandidate[] {
   const need = new Set(needTags);
   return signals
-    .map((s) => ({ ...s, matchedTags: s.offerTags.filter((t) => need.has(t)) }))
+    .map((s) => ({ ...s, matchedTags: [...s.offerTags.filter((t) => need.has(t)), ...(s.customHits ?? [])] }))
     .filter((s) => s.matchedTags.length > 0)
     .sort(
       (a, b) =>
@@ -213,6 +217,20 @@ export function candidateReasons(s: CandidateSignal & { matchedTags: string[] })
   if (s.sameSchool) reasons.push('同一所學校');
   if (s.recentWorkTitle) reasons.push(`近期發布過「${s.recentWorkTitle}」`);
   return reasons;
+}
+
+/** Self-written offers that appear in a need's note (case-insensitive substring). */
+export function matchCustomOffers(offerCustom: string[], note: string): string[] {
+  const text = note.toLowerCase();
+  if (!text) return [];
+  return offerCustom.filter((c) => c.trim() && text.includes(c.trim().toLowerCase()));
+}
+
+/** Tag order for the offer picker: tags more same-field clubs offer come first; ties keep list order. */
+export function orderTagsByUse(useCounts: Map<string, number>): string[] {
+  return COLLAB_TAGS.map((t, i) => ({ slug: t.slug, n: useCounts.get(t.slug) ?? 0, i }))
+    .sort((a, b) => b.n - a.n || a.i - b.i)
+    .map((t) => t.slug);
 }
 
 /** club_relations stores each pair once with club_a_id < club_b_id. */

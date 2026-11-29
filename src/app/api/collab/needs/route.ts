@@ -18,7 +18,7 @@ export async function GET(req: Request) {
     const target = await assertTargetOwnedBy(q.target_type, q.target_id, q.club_id);
     const need = await getNeed(q.target_type, q.target_id);
     const candidates = need
-      ? await findCandidates({ clubId: q.club_id, tags: need.tags, day: target.day })
+      ? await findCandidates({ clubId: q.club_id, tags: need.tags, note: need.note, day: target.day })
       : [];
     return NextResponse.json({
       need: need ? { id: need.id, tag_ids: need.tags, note: need.note } : null,

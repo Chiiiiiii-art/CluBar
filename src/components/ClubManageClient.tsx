@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Archive,
+  ArrowRight,
   ArrowRightLeft,
   Calendar,
   Check,
@@ -947,16 +948,20 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
       )}
 
       {isOfficer && !data.collabOpen && data.club.verificationStatus === 'verified' && tab !== 'collab' && (
-        <Notice
-          tone="warning"
-          icon={<Handshake className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />}
-          title="找別的社團一起辦活動"
-          action={
-            <Button size="sm" variant="primary" onClick={() => void switchTab('collab')}>
-              開啟合作名片
-            </Button>
-          }
-        />
+        <button
+          type="button"
+          onClick={() => void switchTab('collab')}
+          className="tactile-press tactile-shadow-sm flex w-full items-center gap-3 rounded-xl border-2 border-border-ink bg-warning-soft px-4 py-3 text-left"
+        >
+          <Handshake className="h-5 w-5 shrink-0 text-fg" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display font-bold text-fg">嘿！好像有社團正在找你 ~</span>
+            <span className="mt-0.5 block text-sm text-fg-body">
+              你的社團有許多你沒想過的機會，快來一起與其他社團辦活動、換資源或來場跨領域的碰撞，只要一分鐘就能發現彼此
+            </span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-fg" aria-hidden="true" />
+        </button>
       )}
 
       <Tabs
