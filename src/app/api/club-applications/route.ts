@@ -176,7 +176,7 @@ export async function POST(req: Request) {
           throw new AppError(
             409,
             'APPLICATION_CONFLICT',
-            '您已有重複的待審核申請，或此社團代碼正待審核中。'
+            '你已有重複的待審核申請，或此社團代碼正待審核中。'
           );
         }
         throw err;

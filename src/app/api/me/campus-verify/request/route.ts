@@ -84,8 +84,8 @@ export async function POST(req: Request) {
     await sendEmail({
       to: campusEmail,
       subject: '【社團聚 CluBar】校園信箱驗證碼（10 分鐘內有效）',
-      text: `您好，您正在驗證 ${matchedUni.name} 校園身分。\n您的 6 位數驗證碼為：${code}\n此驗證碼將於 10 分鐘後失效，請勿轉傳他人。`,
-      html: `<p>您好，您正在驗證 <strong>${matchedUni.name}</strong> 校園身分。</p><p>您的 6 位數驗證碼為：<strong style="font-size:20px;letter-spacing:2px;">${code}</strong></p><p>此驗證碼將於 10 分鐘後失效。</p>`,
+      text: `你好，你正在驗證 ${matchedUni.name} 校園身分。\n你的 6 位數驗證碼為：${code}\n此驗證碼將於 10 分鐘後失效，請勿轉傳他人。`,
+      html: `<p>你好，你正在驗證 <strong>${matchedUni.name}</strong> 校園身分。</p><p>你的 6 位數驗證碼為：<strong style="font-size:20px;letter-spacing:2px;">${code}</strong></p><p>此驗證碼將於 10 分鐘後失效。</p>`,
     });
 
     return NextResponse.json({

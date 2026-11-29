@@ -86,7 +86,7 @@ export async function createHandover(params: {
         userId: target.id,
         type: 'handover_invite',
         title: `社團社長交接邀請：${club.name}`,
-        body: `現任社長邀請您接任「${club.name}」社長。請於 7 天內前往個人中心確認接受或婉拒。`,
+        body: `現任社長邀請你接任「${club.name}」社長。請於 7 天內前往個人中心確認接受或婉拒。`,
         linkUrl: '/me',
       });
 
@@ -213,7 +213,7 @@ export async function respondHandover(params: {
         userId: handover.from_user_id,
         type: 'handover_resolved',
         title: `社長交接邀請已被婉拒：${club.name}`,
-        body: `受邀人已婉拒「${club.name}」的社長交接邀請，您的社長權限不受影響。`,
+        body: `受邀人已婉拒「${club.name}」的社長交接邀請，你的社長權限不受影響。`,
         linkUrl: `/clubs/${club.slug}/manage`,
       });
 
@@ -355,13 +355,13 @@ export async function respondHandover(params: {
         userId: handover.from_user_id,
         type: 'handover_resolved',
         title: `已完成換屆交接：${club.name}`,
-        body: `新任社長已接受「${club.name}」交接邀請，您的身分已轉為歷屆校友。`,
+        body: `新任社長已接受「${club.name}」交接邀請，你的身分已轉為歷屆校友。`,
         linkUrl: `/clubs/${club.slug}`,
       },
       {
         userId: handover.to_user_id,
         type: 'handover_resolved',
-        title: `您已成為「${club.name}」新任社長`,
+        title: `你已成為「${club.name}」新任社長`,
         body: `交接已完成，現在可檢視交接避雷便條並管理社團活動與評鑑檔案。`,
         linkUrl: `/clubs/${club.slug}/manage`,
       },
