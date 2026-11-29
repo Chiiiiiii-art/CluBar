@@ -13,6 +13,7 @@ import {
   Lock,
   MapPin,
   MessageSquare,
+  Pencil,
   Send,
   ShieldCheck,
   Sparkles,
@@ -650,6 +651,18 @@ export function EventPageClient({
             <h1 className="font-display text-2xl font-black leading-snug text-fg sm:text-3xl">{detail.title}</h1>
             {detail.summary && <p className="text-base text-fg-muted">{detail.summary}</p>}
             <div className="flex flex-wrap gap-2">
+              {permissions.is_officer && detail.status !== 'cancelled' && (
+                <Button
+                  variant="soft"
+                  onClick={() => {
+                    setOfficerTab('edit');
+                    setTimeout(() => document.getElementById('event-edit-start')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+                  }}
+                >
+                  <Pencil className="h-4 w-4" aria-hidden="true" />
+                  編輯活動
+                </Button>
+              )}
               <ShareButton
                 label="分享邀請"
                 url={`/e/${detail.short_code}`}
@@ -662,7 +675,7 @@ export function EventPageClient({
               <ShareButton
                 mode="image"
                 preload
-                variant="ghost"
+                variant="secondary"
                 label="存限動圖"
                 title={detail.title}
                 imageUrl={`/api/og/events/${detail.short_code}?format=story`}
@@ -671,17 +684,6 @@ export function EventPageClient({
                 targetId={detail.id}
                 surface="event_page_story"
               />
-              {permissions.is_officer && detail.status !== 'cancelled' && (
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    setOfficerTab('edit');
-                    setTimeout(() => document.getElementById('event-edit-start')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
-                  }}
-                >
-                  改時間地點
-                </Button>
-              )}
             </div>
           </div>
         </div>
