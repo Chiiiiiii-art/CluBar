@@ -5,7 +5,7 @@ import { db, isDatabaseConfigured } from '@/db';
 import { clubs } from '@/db/schema';
 import { getCurrentUser, requireClubArchiveAccess } from '@/lib/auth/guards';
 import { ARCHIVE_CATEGORY_LABELS, LEARNING_HOURS_LABELS, POST_KIND_LABELS } from '@/lib/constants';
-import { buildClubEvaluationPack } from '@/lib/services/evaluation';
+import { buildClubEvaluationPack, buildEvaluationOutline } from '@/lib/services/evaluation';
 import { PrintTriggerButton } from '@/components/PrintTriggerButton';
 
 export const dynamic = 'force-dynamic';
@@ -48,6 +48,7 @@ export default async function ClubEvaluationPrintPage({
     fromDate: sp.from && dateRe.test(sp.from) ? sp.from : undefined,
     toDate: sp.to && dateRe.test(sp.to) ? sp.to : undefined,
   });
+  const outline = buildEvaluationOutline(pack);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 bg-surface p-6 sm:p-10 print:p-0">
@@ -165,6 +166,39 @@ export default async function ClubEvaluationPrintPage({
           <p>關鍵聯絡窗口：{pack.latest_pitfall_note.contacts_and_vendors || '無'}</p>
         </section>
       )}
+
+      <section className="space-y-3 rounded-xl border border-line p-4 text-sm">
+        <h2 className="text-lg font-bold text-fg">五、報告摘要草稿（依平台紀錄自動產生，請再修改）</h2>
+        {outline.summary.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+        {outline.missing.length > 0 && (
+          <div className="print:hidden">
+            <h3 className="font-bold text-fg">送出前還缺</h3>
+            <ul className="list-disc space-y-1 pl-5 text-fg-secondary">
+              {outline.missing.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-3 rounded-xl border border-line p-4 text-sm">
+        <h2 className="text-lg font-bold text-fg">六、10 分鐘簡報大綱</h2>
+        <ol className="list-decimal space-y-2 pl-5">
+          {outline.slides.map((slide) => (
+            <li key={slide.title}>
+              <p className="font-bold text-fg">{slide.title}</p>
+              <ul className="list-disc pl-5 text-fg-secondary">
+                {slide.bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }

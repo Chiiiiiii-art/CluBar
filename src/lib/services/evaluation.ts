@@ -13,7 +13,7 @@ import {
   universities,
   users,
 } from '@/db/schema';
-import { ARCHIVE_CATEGORY_LABELS, LEARNING_HOURS_LABELS, POST_KIND_LABELS } from '@/lib/constants';
+import { ARCHIVE_CATEGORY_LABELS, CLUB_CATEGORIES, LEARNING_HOURS_LABELS, POST_KIND_LABELS } from '@/lib/constants';
 import { AppError } from '@/lib/errors';
 
 export function getDefaultEvaluationWindow(now = new Date()): {
@@ -449,5 +449,85 @@ export function renderEvaluationMarkdown(pack: EvaluationPack): string {
     );
   }
 
+  const outline = buildEvaluationOutline(pack);
+  lines.push('', '## 五、報告摘要草稿（依平台紀錄自動產生，請再修改）', '', ...outline.summary);
+  if (outline.missing.length) lines.push('', '### 送出前還缺', '', ...outline.missing.map((m) => `- ${m}`));
+  lines.push('', '## 六、10 分鐘簡報大綱', '');
+  outline.slides.forEach((sl, i) => {
+    lines.push(`${i + 1}. **${sl.title}**`, ...sl.bullets.map((b) => `   - ${b}`));
+  });
+
   return lines.join('\n');
+}
+
+export interface EvaluationOutline {
+  summary: string[];
+  missing: string[];
+  slides: { title: string; bullets: string[] }[];
+}
+
+const REQUIRED_ARCHIVE: Record<string, string> = {
+  meeting_minutes: '會議記錄',
+  finance_ledger: '經費收支核銷',
+  equipment_inventory: '財產器材清冊',
+};
+
+/**
+ * Draft report summary, a list of missing evidence and a 10-minute slide outline, built only from
+ * records already in the pack (no AI), so officers edit instead of writing from scratch.
+ */
+export function buildEvaluationOutline(pack: EvaluationPack, now = new Date()): EvaluationOutline {
+  const ev = pack.events;
+  const attended = ev.reduce((n, e) => n + e.attended_count, 0);
+  const coHosted = ev.filter((e) => e.is_co_hosted);
+  const hourEvents = ev.filter((e) => e.learning_hours_category !== 'none' && e.learning_hours_count > 0);
+  const totalHours = hourEvents.reduce((n, e) => n + e.learning_hours_count, 0);
+  const works = pack.posts.filter((p) => p.post_kind === 'wip_work');
+  const kinds = new Set(pack.archive_files.map((f) => f.category));
+
+  const summary = [
+    `${pack.period.from_date} 至 ${pack.period.to_date}，${pack.club.name}共辦理 ${ev.length} 場活動，累計出席 ${attended} 人次。`,
+    coHosted.length
+      ? `其中 ${coHosted.length} 場與${[...new Set(coHosted.map((e) => e.partner_or_host_club).filter(Boolean))].join('、')}共同辦理。`
+      : null,
+    hourEvents.length ? `${hourEvents.length} 場活動提供學習時數，合計 ${totalHours} 小時。` : null,
+    pack.posts.length ? `對外發表 ${pack.posts.length} 篇紀錄，其中 ${works.length} 篇為社員作品。` : null,
+    pack.active_officers.length
+      ? `現任幹部 ${pack.active_officers.length} 人：${pack.active_officers.map((o) => o.title || o.display_name).join('、')}。`
+      : null,
+  ].filter((s): s is string => Boolean(s));
+
+  const missing = [
+    ...Object.entries(REQUIRED_ARCHIVE)
+      .filter(([k]) => !kinds.has(k))
+      .map(([, label]) => `尚未上傳「${label}」`),
+    ev.length === 0 ? '評鑑期間沒有任何活動紀錄' : null,
+    ev.some((e) => e.attended_count === 0 && e.going_count > 0 && e.starts_at !== null && new Date(e.starts_at) < now) ? '有活動已報名但沒有簽到紀錄，請補簽到或說明' : null,
+    pack.album_photos.length === 0 ? '沒有活動照片可放進簡報' : null,
+    !pack.latest_pitfall_note ? '沒有交接備忘錄（組織運作項目常會問）' : null,
+  ].filter((s): s is string => Boolean(s));
+
+  const top = [...ev].sort((a, b) => b.attended_count - a.attended_count).slice(0, 3);
+  const slides = [
+    { title: `${pack.club.name}：一年在做什麼（1 分鐘）`, bullets: [`${CLUB_CATEGORIES[pack.club.category as keyof typeof CLUB_CATEGORIES]?.label ?? ''}性社團`, summary[0]] },
+    { title: '組織與幹部（1 分鐘）', bullets: pack.active_officers.map((o) => `${o.title || (o.role === 'owner' ? '社長' : '幹部')}：${o.display_name}`) },
+    {
+      title: '代表活動（4 分鐘）',
+      bullets: top.map((e) => `${e.title}（${(e.starts_at ?? '').slice(0, 10)}，出席 ${e.attended_count} 人）`),
+    },
+    {
+      title: '成果與作品（2 分鐘）',
+      bullets: works.slice(0, 4).map((p) => p.headline).concat(coHosted.length ? [`跨社合作 ${coHosted.length} 場`] : []),
+    },
+    {
+      title: '資源管理與傳承（1 分鐘）',
+      bullets: [
+        `已歸檔：${[...kinds].map((k) => ARCHIVE_CATEGORY_LABELS[k] ?? k).join('、') || '無'}`,
+        pack.latest_pitfall_note ? '已留交接備忘錄（場地、時數、廠商窗口）' : '交接備忘錄待補',
+      ],
+    },
+    { title: '下一年度目標（1 分鐘）', bullets: ['（請幹部填寫 2–3 項具體目標）'] },
+  ].map((s) => ({ ...s, bullets: s.bullets.filter(Boolean).length ? s.bullets.filter(Boolean) : ['（待補）'] }));
+
+  return { summary, missing, slides };
 }
