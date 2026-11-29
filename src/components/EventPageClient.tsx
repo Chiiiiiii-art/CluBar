@@ -130,6 +130,13 @@ export function EventPageClient({
   // null until the officer opens the publish tab.
   const [discordConfigured, setDiscordConfigured] = useState<boolean | null>(null);
   const [broadcastMessage, setBroadcastMessage] = useState('');
+  const toLocalInput = (iso: string | null) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+  };
+  const [editStart, setEditStart] = useState(toLocalInput(initialData.detail.starts_at));
+  const [editLocation, setEditLocation] = useState(initialData.detail.location_text);
   const [attendanceList, setAttendanceList] = useState<
     {
       user_id: string;
@@ -510,6 +517,42 @@ export function EventPageClient({
         await refreshEvent();
         setStatusMessage('活動單圖封面已更新。');
       }
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleReschedule(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editStart || !editLocation.trim()) return;
+    setErrorMessage(null);
+    setBusyAction('reschedule');
+    try {
+      const start = new Date(editStart);
+      // Keep the original duration when the event had an end time.
+      const end =
+        detail.starts_at && detail.ends_at
+          ? new Date(start.getTime() + (new Date(detail.ends_at).getTime() - new Date(detail.starts_at).getTime()))
+          : null;
+      const res = await fetch(`/api/events/${detail.short_code}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          starts_at: start.toISOString(),
+          ...(end ? { ends_at: end.toISOString() } : {}),
+          location_text: editLocation.trim(),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error?.message || '更新失敗');
+      await refreshEvent();
+      setStatusMessage(
+        json.attendees_notified
+          ? `已更新並通知已報名的人：${json.attendees_notified}${json.discord_updated ? 'Discord 原訊息也已更新。' : ''}活動頁、行事曆和分享預覽會自動顯示新資訊；已貼到 LINE、IG 的內容請再轉貼一次。`
+          : '沒有變更。'
+      );
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : '更新失敗');
     } finally {
       setBusyAction(null);
     }
@@ -1033,7 +1076,7 @@ export function EventPageClient({
               { id: 'promo', label: '發到各平台' },
               { id: 'broadcast', label: '發送通知推播' },
               { id: 'attendance', label: '現場簽到名單' },
-              { id: 'edit', label: '封面更換／取消活動' },
+              { id: 'edit', label: '改時間地點／封面／取消' },
             ]}
           />
           {officerTab === 'curation' && (
@@ -1180,6 +1223,43 @@ export function EventPageClient({
                   purpose="club_cover"
                 />
               </div>
+              {detail.status !== 'cancelled' && (
+                <form onSubmit={handleReschedule} className="space-y-3 border-t-2 border-line pt-3">
+                  <p className="font-bold text-fg">改時間或地點</p>
+                  <p className="text-fg-muted">改完會自動通知已報名的人，也會更新活動頁、行事曆和已發到 Discord 的訊息。</p>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <label htmlFor="event-edit-start" className="block font-medium text-fg-body">
+                        開始時間
+                      </label>
+                      <input
+                        id="event-edit-start"
+                        type="datetime-local"
+                        required
+                        value={editStart}
+                        onChange={(e) => setEditStart(e.target.value)}
+                        className={`${controlClasses} min-h-11 w-full`}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="event-edit-location" className="block font-medium text-fg-body">
+                        地點
+                      </label>
+                      <input
+                        id="event-edit-location"
+                        required
+                        maxLength={120}
+                        value={editLocation}
+                        onChange={(e) => setEditLocation(e.target.value)}
+                        className={`${controlClasses} min-h-11 w-full`}
+                      />
+                    </div>
+                  </div>
+                  <Button type="submit" variant="secondary" loading={busyAction === 'reschedule'}>
+                    儲存並通知
+                  </Button>
+                </form>
+              )}
               {detail.status !== 'cancelled' && (
                 <div className="border-t-2 border-line pt-3">
                   <button

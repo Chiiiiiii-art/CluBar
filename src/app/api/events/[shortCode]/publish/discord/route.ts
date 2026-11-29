@@ -3,9 +3,12 @@ import { z } from 'zod';
 import { requireClubOfficer } from '@/lib/auth/guards';
 import { AppError, handleApiError } from '@/lib/errors';
 import { assertRateLimit } from '@/lib/rate-limit';
-import { buildEventPromoPack, getEventRowByShortCode } from '@/lib/services/events';
+import { eq } from 'drizzle-orm';
+import { db } from '@/db';
+import { clubEvents } from '@/db/schema';
+import { getEventRowByShortCode } from '@/lib/services/events';
 import {
-  buildDiscordPayload,
+  buildEventDiscordPayload,
   decryptSecret,
   sendDiscordWebhook,
 } from '@/lib/services/publish-channels';
@@ -31,22 +34,11 @@ export async function POST(req: Request, context: { params: Promise<{ shortCode:
     const parsed = bodySchema.parse(raw ? JSON.parse(raw) : {});
 
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || new URL(req.url).origin;
-    const pack = buildEventPromoPack({ event, club, universityShortName: university.shortName, baseUrl });
-
-    const payload = buildDiscordPayload(parsed.content ?? pack.discord_markdown, {
-      title: `${club.name}｜${event.title}`,
-      url: pack.event_url,
-      description: [
-        event.summary || null,
-        `時間：${pack.time_text}`,
-        pack.location_text ? `地點：${pack.location_text}` : null,
-      ]
-        .filter(Boolean)
-        .join('\n'),
-      imageUrl: pack.og_landscape_image_url,
-    });
-
-    await sendDiscordWebhook(decryptSecret(club.discordWebhookEnc), payload);
+    const payload = buildEventDiscordPayload({ event, club, university }, baseUrl, parsed.content);
+    const messageId = await sendDiscordWebhook(decryptSecret(club.discordWebhookEnc), payload);
+    if (messageId) {
+      await db.update(clubEvents).set({ discordMessageId: messageId }).where(eq(clubEvents.id, event.id));
+    }
     return NextResponse.json({ ok: true });
   } catch (err) {
     return handleApiError(err);

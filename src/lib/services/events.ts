@@ -873,3 +873,17 @@ export function buildEventPromoPack(params: {
     ig_caption: igCaption,
   };
 }
+
+/** Attendee-facing summary of what changed (time, place, cancelled); null when nothing they act on changed. */
+export function describeEventChange(
+  before: { startsAt: Date | null; locationText: string; status: string },
+  after: { startsAt: Date | null; locationText: string; status: string }
+): string | null {
+  if (after.status === 'cancelled' && before.status !== 'cancelled') return '活動取消了。';
+  const parts: string[] = [];
+  if (before.startsAt?.getTime() !== after.startsAt?.getTime()) {
+    parts.push(after.startsAt ? `時間改為 ${formatTaipeiDateTime(after.startsAt)}` : '時間改為待定');
+  }
+  if (before.locationText !== after.locationText) parts.push(`地點改為 ${after.locationText}`);
+  return parts.length ? `${parts.join('，')}。` : null;
+}

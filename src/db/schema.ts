@@ -572,6 +572,7 @@ export const clubEvents = pgTable(
     status: eventStatusEnum('status').notNull().default('open'),
     icsSequence: integer('ics_sequence').notNull().default(0),
     includeInEvaluation: boolean('include_in_evaluation').notNull().default(true),
+    discordMessageId: text('discord_message_id'),
     embedding: vector('embedding', { dimensions: 1536 }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),

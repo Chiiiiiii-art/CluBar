@@ -84,6 +84,22 @@ test('Discord payload blocks mentions; send maps errors without leaking the URL'
   }) as unknown as typeof fetch);
   assert.equal(calledWith, `${secretUrl}?wait=true`);
 
+  // Posting returns the message id; passing it back edits that message in place.
+  let method = '';
+  const id = await sendDiscordWebhook(secretUrl, payload, (async (u: string, init: RequestInit) => {
+    calledWith = u;
+    method = String(init.method);
+    return new Response('{"id":"123456"}', { status: 200 });
+  }) as unknown as typeof fetch);
+  assert.equal(id, '123456');
+  await sendDiscordWebhook(secretUrl, payload, (async (u: string, init: RequestInit) => {
+    calledWith = u;
+    method = String(init.method);
+    return new Response('{"id":"123456"}', { status: 200 });
+  }) as unknown as typeof fetch, '123456');
+  assert.equal(calledWith, `${secretUrl}/messages/123456`);
+  assert.equal(method, 'PATCH');
+
   await assert.rejects(
     sendDiscordWebhook(secretUrl, payload, (async () => new Response('', { status: 404 })) as unknown as typeof fetch),
     (err: unknown) => err instanceof AppError && err.code === 'DISCORD_WEBHOOK_INVALID' && !err.message.includes(TOKEN)

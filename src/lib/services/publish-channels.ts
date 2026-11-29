@@ -1,3 +1,4 @@
+import { buildEventPromoPack, type getEventRowByShortCode } from '@/lib/services/events';
 import crypto from 'node:crypto';
 import { AppError } from '@/lib/errors';
 
@@ -82,18 +83,23 @@ export function buildDiscordPayload(content: string, embed: DiscordEmbedInput) {
   };
 }
 
-/** Posts to a Discord webhook with a 10s timeout; maps failures to Chinese AppErrors without exposing the URL. */
+/**
+ * Posts (or, with messageId, edits) a Discord webhook message with a 10s timeout; maps failures to
+ * Chinese AppErrors without exposing the URL. Returns the Discord message id when Discord gives one.
+ */
 export async function sendDiscordWebhook(
   webhookUrl: string,
   payload: ReturnType<typeof buildDiscordPayload>,
-  fetchImpl: typeof fetch = fetch
-): Promise<void> {
+  fetchImpl: typeof fetch = fetch,
+  messageId?: string
+): Promise<string | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10_000);
   let res: Response;
   try {
-    res = await fetchImpl(`${webhookUrl}?wait=true`, {
-      method: 'POST',
+    const target = messageId ? `${webhookUrl}/messages/${encodeURIComponent(messageId)}` : `${webhookUrl}?wait=true`;
+    res = await fetchImpl(target, {
+      method: messageId ? 'PATCH' : 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
       signal: controller.signal,
@@ -106,7 +112,10 @@ export async function sendDiscordWebhook(
   } finally {
     clearTimeout(timer);
   }
-  if (res.ok) return;
+  if (res.ok) {
+    const body = (await res.json().catch(() => null)) as { id?: unknown } | null;
+    return typeof body?.id === 'string' ? body.id : null;
+  }
   if (res.status === 401 || res.status === 403 || res.status === 404) {
     throw new AppError(
       409,
@@ -121,4 +130,20 @@ export async function sendDiscordWebhook(
     throw new AppError(400, 'DISCORD_REJECTED', 'Discord 不接受這則訊息，請縮短文字或移除特殊格式後再試。');
   }
   throw new AppError(502, 'DISCORD_ERROR', 'Discord 暫時出問題，請稍後再試。');
+}
+
+type EventRow = Awaited<ReturnType<typeof getEventRowByShortCode>>;
+
+/** One Discord message per event; used for the first post and for in-place edits after a change. */
+export function buildEventDiscordPayload(row: EventRow, baseUrl: string, content?: string) {
+  const { event, club, university } = row;
+  const pack = buildEventPromoPack({ event, club, universityShortName: university.shortName, baseUrl });
+  return buildDiscordPayload(content ?? pack.discord_markdown, {
+    title: `${club.name}｜${event.title}`,
+    url: pack.event_url,
+    description: [event.summary || null, `時間：${pack.time_text}`, pack.location_text ? `地點：${pack.location_text}` : null]
+      .filter(Boolean)
+      .join(String.fromCharCode(10)),
+    imageUrl: pack.og_landscape_image_url,
+  });
 }
