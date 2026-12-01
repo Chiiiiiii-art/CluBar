@@ -1,0 +1,43 @@
+{
+  "ms": 10699,
+  "status": 200,
+  "degraded": false,
+  "warnings": [],
+  "draft": {
+    "title": "(暫定) 中央美術社115-1行事曆",
+    "summary": "中央美術社115-1學期行事曆公布，涵蓋期初社大、素描、壓克力及水墨課程，社課地點於據德樓B1美術社辦。",
+    "content_md": "# (暫定) 中央美術社115-1行事曆\n\n歡迎加入中央美術社！本學期行事曆如下：\n\n### 📅 社課行程\n- **09/15** 期初社大\n- **09/22** 素描\n- **09/29** 素描\n- **10/06** 壓克力\n- **10/13** 壓克力\n- **11/03** 彈性\n- **11/10** 水墨\n- **11/17** 水墨\n- **11/24** 水墨\n- **12/01** 水墨\n- **12/08** 水墨\n\n### ⏰ 社課時間\n- **水墨課程**：18:30～20:30\n- **其他課程**：19:00～21:00\n\n### 📍 社課地點\n- 據德樓B1 美術社辦\n\n### 💰 費用\n- 一學期社費：350 NTD\n\n*(海報附有 FB 粉絲專頁與意見調查表單 QR Code)*",
+    "post_kind": "nrc_moment",
+    "extracted_event": {
+      "starts_at_hint": "09/15",
+      "location_text": "據德樓B1 美術社辦",
+      "fee_ntd": 350,
+      "beginner_friendly": null,
+      "non_members_welcome": null,
+      "learning_hours_hint": null
+    },
+    "missing_beginner_fields": [
+      "零基礎可否",
+      "非社員可否",
+      "時數"
+    ],
+    "poster_text_heavy": false
+  }
+}
+{
+  "club-manage-ev-airawtext": "",
+  "club-manage-evtitle": "(暫定) 中央美術社115-1行事曆",
+  "club-manage-evtheme": "warm_paper",
+  "club-manage-evsummary": "中央美術社115-1學期行事曆公布，涵蓋期初社大、素描、壓克力及水墨課程，社課地點於據德樓B1美術社辦。",
+  "club-manage-evmode": "scheduled",
+  "club-manage-evstart": "",
+  "club-manage-evend": "",
+  "club-manage-evlocation": "據德樓B1 美術社辦",
+  "club-manage-evfee": "350",
+  "club-manage-evhourscat": "none",
+  "club-manage-evhourscount": "0",
+  "club-manage-evprenotes": "",
+  "club-manage-evdesc": "# (暫定) 中央美術社115-1行事曆\n\n歡迎加入中央美術社！本學期行事曆如下：\n\n### 📅 社課行程\n- **09/15** 期初社大\n- **09/2",
+  "club-manage-evexturl": "",
+  "_r_0_": ""
+}

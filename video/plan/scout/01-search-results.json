@@ -1,0 +1,254 @@
+[
+  {
+    "q": "不用經驗、想學畫畫的活動",
+    "tab": "stream",
+    "ms": 3603,
+    "status": 200,
+    "degraded": false,
+    "items": [
+      "ncu-art | 9/15 美術社期初社團大會：廣告顏料天空繪畫與社長備課現場 | 美術社期初大會，有廣告顏料繪畫活動，歡迎有興趣同學參加，適合無經驗想學畫畫者。"
+    ],
+    "keys": [
+      "id",
+      "post_kind",
+      "headline",
+      "cover_media",
+      "pulse_label",
+      "published_at",
+      "contextual_event",
+      "club",
+      "reason"
+    ]
+  },
+  {
+    "q": "不用經驗、想學畫畫的活動",
+    "tab": "events",
+    "ms": 1144,
+    "status": 200,
+    "degraded": false,
+    "items": [
+      "ncu-coffee | 咖啡社期初社大：手沖／賽風體驗 × DIY 濾掛咖啡 | ",
+      "ncu-ieee | 2026 資電系友論壇：資訊科技業工作者的 AI 日常 | ",
+      "ncu-intl | 異國料理與語言交換之夜：手包水餃 × 印度香料奶茶 | ",
+      "ncu-astronomy | 第五次社課《望遠鏡載台》：赤道儀與經緯儀操作實務 | "
+    ],
+    "keys": [
+      "id",
+      "short_code",
+      "title",
+      "cover_media",
+      "theme_preset",
+      "schedule_mode",
+      "starts_at",
+      "location_text",
+      "beginner_friendly",
+      "non_members_welcome",
+      "campus_only",
+      "fee_ntd",
+      "learning_hours_category",
+      "learning_hours_count",
+      "going_count",
+      "club"
+    ]
+  },
+  {
+    "q": "想做遊戲但沒寫過程式",
+    "tab": "stream",
+    "ms": 4807,
+    "status": 200,
+    "degraded": false,
+    "items": [
+      "ncu-gamedev | 問答精華：完全不會寫程式只喜歡畫圖也能進創遊社嗎？ | 直接回答不會寫程式也能加入，超過四成社員是美術音樂企劃組，最貼合需求。"
+    ],
+    "keys": [
+      "id",
+      "post_kind",
+      "headline",
+      "cover_media",
+      "pulse_label",
+      "published_at",
+      "contextual_event",
+      "club",
+      "reason"
+    ]
+  },
+  {
+    "q": "想做遊戲但沒寫過程式",
+    "tab": "events",
+    "ms": 1097,
+    "status": 200,
+    "degraded": false,
+    "items": [
+      "ncu-edu-service | 桃園復興偏鄉小學週末科學營籌備說明會（地點待定） | "
+    ],
+    "keys": [
+      "id",
+      "short_code",
+      "title",
+      "cover_media",
+      "theme_preset",
+      "schedule_mode",
+      "starts_at",
+      "location_text",
+      "beginner_friendly",
+      "non_members_welcome",
+      "campus_only",
+      "fee_ntd",
+      "learning_hours_category",
+      "learning_hours_count",
+      "going_count",
+      "club"
+    ]
+  },
+  {
+    "q": "下課後想畫畫放鬆",
+    "tab": "stream",
+    "ms": 2770,
+    "status": 200,
+    "degraded": false,
+    "items": [
+      "ncu-art | 期初社課廣告顏料星空畫作分享，零基礎也能畫出漸層夜色 | 美術社課後畫畫放鬆，零基礎也能參加，符合興趣。"
+    ],
+    "keys": [
+      "id",
+      "post_kind",
+      "headline",
+      "cover_media",
+      "pulse_label",
+      "published_at",
+      "contextual_event",
+      "club",
+      "reason"
+    ]
+  },
+  {
+    "q": "下課後想畫畫放鬆",
+    "tab": "events",
+    "ms": 1351,
+    "status": 200,
+    "degraded": false,
+    "items": [
+      "ncu-art | 週四晚間自由水彩速寫＆無壓力畫室（喬時間投票中） | 課後晚間自由畫畫，無壓力又免費，新手也能輕鬆放鬆。"
+    ],
+    "keys": [
+      "id",
+      "short_code",
+      "title",
+      "cover_media",
+      "theme_preset",
+      "schedule_mode",
+      "starts_at",
+      "location_text",
+      "beginner_friendly",
+      "non_members_welcome",
+      "campus_only",
+      "fee_ntd",
+      "learning_hours_category",
+      "learning_hours_count",
+      "going_count",
+      "club",
+      "reason"
+    ]
+  },
+  {
+    "q": "零基礎做遊戲",
+    "tab": "stream",
+    "ms": 8084,
+    "status": 200,
+    "degraded": false,
+    "items": [
+      "ncu-gamedev | 問答精華：完全不會寫程式只喜歡畫圖也能進創遊社嗎？ | 直接回答零基礎做遊戲，說明不會程式也能加入，超過40%社員是美術音樂企劃。"
+    ],
+    "keys": [
+      "id",
+      "post_kind",
+      "headline",
+      "cover_media",
+      "pulse_label",
+      "published_at",
+      "contextual_event",
+      "club",
+      "reason"
+    ]
+  },
+  {
+    "q": "零基礎做遊戲",
+    "tab": "events",
+    "ms": 1042,
+    "status": 200,
+    "degraded": false,
+    "items": [
+      "ncu-photo | 黑白底片暗房體驗夜（第二梯）：手沖銀鹽明信片帶回家 | "
+    ],
+    "keys": [
+      "id",
+      "short_code",
+      "title",
+      "cover_media",
+      "theme_preset",
+      "schedule_mode",
+      "starts_at",
+      "location_text",
+      "beginner_friendly",
+      "non_members_welcome",
+      "campus_only",
+      "fee_ntd",
+      "learning_hours_category",
+      "learning_hours_count",
+      "going_count",
+      "club"
+    ]
+  },
+  {
+    "q": "想認識會畫畫的人一起做遊戲",
+    "tab": "stream",
+    "ms": 4678,
+    "status": 200,
+    "degraded": false,
+    "items": [
+      "ncu-gamedev | 中央大學遊戲創作社（創遊社）日常：今晚社課大家一起動手做超… | 程式、美術、企劃組隊做遊戲，正是認識畫畫同好一起開發的社團。",
+      "ncu-art | 中大松風美術與插畫社日常：今晚社課大家一起動手做超歡樂 | 水彩、電繪、速寫創作空間，能認識會畫畫的人，但非直接做遊戲。",
+      "ncu-gamedev | 問答精華：完全不會寫程式只喜歡畫圖也能進創遊社嗎？ | 社長說明美術組佔四成，不會寫程式也能加入，適合想畫畫的你。"
+    ],
+    "keys": [
+      "id",
+      "post_kind",
+      "headline",
+      "cover_media",
+      "pulse_label",
+      "published_at",
+      "contextual_event",
+      "club",
+      "reason"
+    ]
+  },
+  {
+    "q": "想認識會畫畫的人一起做遊戲",
+    "tab": "events",
+    "ms": 1581,
+    "status": 200,
+    "degraded": false,
+    "items": [
+      "ncu-art | 週四晚間自由水彩速寫＆無壓力畫室（喬時間投票中） | 美術與插畫社聚集會畫畫的人，可認識同好一起做遊戲美術。"
+    ],
+    "keys": [
+      "id",
+      "short_code",
+      "title",
+      "cover_media",
+      "theme_preset",
+      "schedule_mode",
+      "starts_at",
+      "location_text",
+      "beginner_friendly",
+      "non_members_welcome",
+      "campus_only",
+      "fee_ntd",
+      "learning_hours_category",
+      "learning_hours_count",
+      "going_count",
+      "club",
+      "reason"
+    ]
+  }
+]
