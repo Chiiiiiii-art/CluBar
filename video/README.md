@@ -51,6 +51,16 @@ npx remotion ffprobe out/sample-v2.mp4
 
 `--video-bitrate=1200k` 在樣片實得約 790 kb/s（x264 ABR 會低於設定）。`--color-space=bt709` 必加，否則輸出是 yuvj420p（全幅色域），不合規格。faststart 已是預設（moov 在檔頭）。
 
+## v6
+
+- 錄影 dev 站用 3100 埠（本機 3000 被占用）：`.claude/launch.json` 的 `clubar-dev-3100`，錄影指令前加 `BASE=http://localhost:3100`。
+- 錄影指令（在 `video/` 下）：
+  - 學生段：`BASE=http://localhost:3100 node scripts/rec-v6-student.mjs`（390×844；結束代碼 2 表示 AI 結果漂移，直接重跑）。
+  - 幹部段：`BASE=http://localhost:3100 node scripts/rec-v6-officer.mjs`（三段：v6-handover、v6-procedures、v6-poster；不可兩份同時跑；腳本結束會還原交接與流程進度）。
+- 預覽：`npx remotion render src/index.ts V6 out/v6-preview.mp4 --scale=0.5`
+- 正式渲染：`npx remotion render src/index.ts V6 out/clubar-demo-v6.mp4 --codec=h264 --pixel-format=yuv420p --color-space=bt709 --video-bitrate=1000k --x264-preset=slow --audio-codec=aac --audio-bitrate=128k`
+- 字幕與時間軸唯一來源：`src/v6/copy.ts`，由 `tests/video-v6-copy.test.ts` 守門。
+
 ## 尚未做
 
 - 第一幕 v2（延長約 2.9 秒）尚未套用；套用時改 `src/timeline.ts` 的 ACT，第二幕以後會跟著平移，字幕表另改。
