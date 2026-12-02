@@ -116,15 +116,15 @@
 **Interfaces:**
 - Produces：`video/src/subtitle-rules.ts` 匯出 `type Sub = { start: number; end: number; text: string }`、`charCount(s: string): number`、`minHold(s: string): number`、`checkSubtitles(subs: Sub[]): Sub[]`。
 
-- [ ] **Step 1：寫測試。**
+- [x] **Step 1：寫測試。**
   - `charCount('Dcard、IG 都翻過，') === 12（空白不算，標點算）`
   - `minHold('找社團，不如玩社團')` 約等於 `9/4.5+0.5`
   - 17 字的字幕會被 `checkSubtitles` 丟錯
   - 停留太短的字幕也會丟錯
-- [ ] **Step 2：** 執行 `npm test`，預期 FAIL：找不到模組。
-- [ ] **Step 3：** 搬移規則，`Subtitle.tsx` 改成 re-export。
-- [ ] **Step 4：** 執行 `npm test` 與 `npm run typecheck`，預期都 PASS。然後 `cd video && npx remotion render src/index.ts Sample out/_t.mp4 --frames=0-1`，確認舊片仍能渲染。
-- [ ] **Step 5：** Commit：`refactor(video): 字幕規則抽成純函式`
+- [x] **Step 2：** 執行 `npm test`，預期 FAIL：找不到模組。
+- [x] **Step 3：** 搬移規則，`Subtitle.tsx` 改成 re-export。
+- [x] **Step 4：** 執行 `npm test` 與 `npm run typecheck`，預期都 PASS。然後 `cd video && npx remotion render src/index.ts Sample out/_t.mp4 --frames=0-1`，確認舊片仍能渲染。
+- [x] **Step 5：** Commit：`refactor(video): 字幕規則抽成純函式`
 
 ### Task 2: 字幕與時間軸資料檔
 
@@ -141,16 +141,16 @@
   - `V6_TOTAL: number`
   - `DEMO_NOTE = '示範資料'`
 
-- [ ] **Step 1：寫測試。**
+- [x] **Step 1：寫測試。**
   - `checkSubtitles(V6_SUBS)` 不丟錯。
   - `Math.abs(V6_TOTAL - 82.6) < 1e-6`。
   - 每一拍的起點等於分鏡表「秒（起）」欄。
   - 字幕全文等於分鏡表字幕欄去掉「／」後相連。測試內寫死全部 15 拍的字串。
   - `s-before`、`o-before`、`s-compare` 三拍的 `note` 逐字等於 C1、C2、C3。
-- [ ] **Step 2：** 執行 `npm test`，預期 FAIL。
-- [ ] **Step 3：** 實作 `copy.ts`。
-- [ ] **Step 4：** 執行 `npm test`，預期 PASS。
-- [ ] **Step 5：** Commit：`feat(video): v6 字幕與時間軸資料`
+- [x] **Step 2：** 執行 `npm test`，預期 FAIL。
+- [x] **Step 3：** 實作 `copy.ts`。
+- [x] **Step 4：** 執行 `npm test`，預期 PASS。
+- [x] **Step 5：** Commit：`feat(video): v6 字幕與時間軸資料`
 
 ### Task 3: 學生段錄影（手機 390×844）
 
@@ -164,20 +164,20 @@
 **Interfaces:**
 - Produces：manifest 的 `marks` 含 `searchbox`、`artCard`、`aiReason`、`postBeginner`、`beginnerTag`、`rsvpButton`、`rsvpDone`，每個標記有元素的方框與時間。`log` 含 `submitAt`、`rsvpDoneAt` 兩個虛擬秒數，供 C3 計算。
 
-- [ ] **Step 1：** 先跑 `BASE=http://localhost:3100 node scripts/rec-r1.mjs`，確認沒有傳參數時舊腳本照常運作。
-- [ ] **Step 2：** 寫錄影腳本，參考 `rec-r1.mjs` 與 `rec-r3.mjs` 的寫法：
+- [x] **Step 1：** 先跑 `BASE=http://localhost:3100 node scripts/rec-r1.mjs`，確認沒有傳參數時舊腳本照常運作。
+- [x] **Step 2：** 寫錄影腳本，參考 `rec-r1.mjs` 與 `rec-r3.mjs` 的寫法：
   1. 以 `student-member@gmail.com` 登入，回到首頁。先登入，卡位時才不用中斷。
   2. 在搜尋框打「想學畫畫，但完全沒基礎」，送出。
   3. 斷言第一張卡的社團名是「中大松風美術與插畫社」，而且推薦理由含「零基礎」。不符就 `process.exit(2)`。
   4. 點卡片進入貼文，標記「不必擔心自己零基礎」所在的段落。
   5. 進相關活動 `ncu-art-01`，標記「零基礎可」，按「卡位」，等「已卡位」出現。
   6. 結束時取消卡位，做法照 `rec-r3.mjs`。
-- [ ] **Step 3：** 執行 `cd video && BASE=http://localhost:3100 node scripts/rec-v6-student.mjs`，預期結束代碼 0。連跑兩次，第二次也要是 0。
-- [ ] **Step 4：** 每段標記附近抽 1 格看圖，確認：
+- [x] **Step 3：** 執行 `cd video && BASE=http://localhost:3100 node scripts/rec-v6-student.mjs`，預期結束代碼 0。連跑兩次，第二次也要是 0。
+- [x] **Step 4：** 每段標記附近抽 1 格看圖，確認：
   - 沒有跑版
   - 沒有人氣數字
   - 只看得到美術社、創遊社
-- [ ] **Step 5：** Commit 腳本與 `rec-lib.mjs`。錄影格不進 git，照既有 `public/rec` 的慣例。
+- [x] **Step 5：** Commit 腳本與 `rec-lib.mjs`。錄影格不進 git，照既有 `public/rec` 的慣例。
 
 ### Task 4: 幹部段錄影（桌機 1280×800）
 
@@ -190,12 +190,12 @@
   - `v6-procedures` marks：`procedureHint`、`procedureCard`、`tip`
   - `v6-poster` marks：`uploadButton`、`missingFields`
 
-- [ ] **Step 1：準備交接，不入鏡。** 以前社長身分呼叫 `POST /api/clubs/ncu-art/handovers`，body 為 `{ to_campus_email: 'student-verified@ncu.edu.tw' }`，取得交接 id。
-- [ ] **Step 2：錄 `v6-handover`。** 以接任人登入，找到交接邀請並接受。這是 `POST /api/handovers/[id]/respond`，action 為 `accept`；入鏡的要是介面上的按鈕，不是直接呼叫 API。接著進 `/clubs/ncu-art/manage`，看到「你的權限：社長」與歷屆活動。
-- [ ] **Step 3：錄 `v6-procedures`。** 回首頁，看到本學期流程提示，點開後展開一項流程，看得到承辦單位、做法、「辦過的人提醒你」。如果目前沒有學長姐提醒的種子資料，先跑 `npm run db:seed-procedures`。
-- [ ] **Step 4：錄 `v6-poster`。** 在管理後台的「發文」分頁上傳 `examples/posts/美術社行事曆.jpg`，攔截 `/api/ai/draft-from-raw` 的回應。如果 `missing_beginner_fields` 不含「零基礎可否」，就 `process.exit(2)`。不要按任何發布按鈕。
-- [ ] **Step 5：還原。** 用新社長身分建立交接，交回 `ncu-photo-editor@ncu.edu.tw` 並接受。再清除這次錄影寫入的流程進度。接著連跑兩次，確認兩次都成功，而且畫面一致。
-- [ ] **Step 6：** 執行、抽幀檢查，做法同 Task 3 的 Step 3–4。然後 Commit。
+- [x] **Step 1：準備交接，不入鏡。** 以前社長身分呼叫 `POST /api/clubs/ncu-art/handovers`，body 為 `{ to_campus_email: 'student-verified@ncu.edu.tw' }`，取得交接 id。
+- [x] **Step 2：錄 `v6-handover`。** 以接任人登入，找到交接邀請並接受。這是 `POST /api/handovers/[id]/respond`，action 為 `accept`；入鏡的要是介面上的按鈕，不是直接呼叫 API。接著進 `/clubs/ncu-art/manage`，看到「你的權限：社長」與歷屆活動。
+- [x] **Step 3：錄 `v6-procedures`。** 回首頁，看到本學期流程提示，點開後展開一項流程，看得到承辦單位、做法、「辦過的人提醒你」。如果目前沒有學長姐提醒的種子資料，先跑 `npm run db:seed-procedures`。
+- [x] **Step 4：錄 `v6-poster`。** 在管理後台的「發文」分頁上傳 `examples/posts/美術社行事曆.jpg`，攔截 `/api/ai/draft-from-raw` 的回應。如果 `missing_beginner_fields` 不含「零基礎可否」，就 `process.exit(2)`。不要按任何發布按鈕。
+- [x] **Step 5：還原。** 用新社長身分建立交接，交回 `ncu-photo-editor@ncu.edu.tw` 並接受。再清除這次錄影寫入的流程進度。接著連跑兩次，確認兩次都成功，而且畫面一致。
+- [x] **Step 6：** 執行、抽幀檢查，做法同 Task 3 的 Step 3–4。然後 Commit。
 
 ### Task 5: 重演與圖卡元件
 
@@ -212,9 +212,9 @@
   - QR 圖用使用者提供的 `video/public/brand/qr-v6.png`（已進 git），內容已解碼確認為 `https://clubar-kappa.vercel.app/`。放大時用 `image-rendering: pixelated`，保持清晰。
   - 畫面上的網址文字寫 `clubar-kappa.vercel.app`。
 
-- [ ] **Step 1：** 在 `Root.tsx` 為每個元件各加一個 3 秒的預覽 composition（`Preview-ChannelHop` 等）。開 `npx remotion studio src/index.ts` 逐一看過。
-- [ ] **Step 2：** 用 `grep -rnE "#[0-9a-fA-F]{3,6}\b" video/src/components video/src/v6`，預期新檔案 0 筆。
-- [ ] **Step 3：** 抽一張預覽靜幀給使用者看，確認圖例看得懂。然後 Commit。
+- [x] **Step 1：** 在 `Root.tsx` 為每個元件各加一個 3 秒的預覽 composition（`Preview-ChannelHop` 等）。開 `npx remotion studio src/index.ts` 逐一看過。
+- [x] **Step 2：** 用 `grep -rnE "#[0-9a-fA-F]{3,6}\b" video/src/components video/src/v6`，預期新檔案 0 筆。
+- [x] **Step 3：** 抽一張預覽靜幀給使用者看，確認圖例看得懂。然後 Commit。
 
 ### Task 6: 組成 V6 composition
 
@@ -226,45 +226,45 @@
   - 配樂用 `MUSIC` 常數；畫面剪點用 `snap()`，字幕時間不吸附；片尾 1 秒淡出。
 - Modify: `video/src/Root.tsx`：新增 `V6` composition，長度 `Math.round(V6_TOTAL * 30)`，載入時呼叫 `checkSubtitles(V6_SUBS)`。
 
-- [ ] **Step 1：** 錄影只放「有在動」的部分：剪掉 AI 等待，打字可以加速，但最快 2 倍。每拍都要塞進分鏡表的秒數。
-- [ ] **Step 2：** `close` 拍：從 s-ai 與 o-box3 各取一張帶高亮的靜幀，並排，中間放 Logo。
-- [ ] **Step 3：** 依 Task 3 manifest 的 `log` 算出 C3 的 N 秒，寫進 `CompareCard` 的 `after` 字串。算法見分鏡表下方說明。
-- [ ] **Step 4：** 渲染預覽：`npx remotion render src/index.ts V6 out/v6-preview.mp4 --scale=0.5`。對照分鏡表逐拍檢查：
+- [x] **Step 1：** 錄影只放「有在動」的部分：剪掉 AI 等待，打字可以加速，但最快 2 倍。每拍都要塞進分鏡表的秒數。
+- [x] **Step 2：** `close` 拍：從 s-ai 與 o-box3 各取一張帶高亮的靜幀，並排，中間放 Logo。
+- [x] **Step 3：** 依 Task 3 manifest 的 `log` 算出 C3 的 N 秒，寫進 `CompareCard` 的 `after` 字串。算法見分鏡表下方說明。
+- [x] **Step 4：** 渲染預覽：`npx remotion render src/index.ts V6 out/v6-preview.mp4 --scale=0.5`。對照分鏡表逐拍檢查：
   - 畫面
   - 字幕
   - 標籤
   - 角落出處
   - 錄影段都有 C4「示範資料」
-- [ ] **Step 5：** Commit。
+- [x] **Step 5：** Commit。
 
 ### Task 7: 正式渲染與交件檢查
 
 **Files:**
 - Modify: `video/README.md`：補上 v6 的錄影與渲染指令，以及 3100 埠的說明。
 
-- [ ] **Step 1：** 渲染：
+- [x] **Step 1：** 渲染：
   ```bash
   npx remotion render src/index.ts V6 out/clubar-demo-v6.mp4 --codec=h264 --pixel-format=yuv420p --color-space=bt709 --video-bitrate=1000k --x264-preset=slow --audio-codec=aac --audio-bitrate=128k
   ```
-- [ ] **Step 2：** 執行 `npx remotion ffprobe out/clubar-demo-v6.mp4`，確認：
+- [x] **Step 2：** 執行 `npx remotion ffprobe out/clubar-demo-v6.mp4`，確認：
   - 1920×1080、30fps、yuv420p、bt709
   - 片長 82.6 秒
   - 檔案 ≤ 9.5 MB。超過就把 bitrate 降 100k 重渲。
-- [ ] **Step 3：驗收。** 靜音完整看一遍，逐項打勾：
-  - [ ] **Q1–Q5：** 每一題都指得出是哪一拍回答的。
-  - [ ] **前 3 秒：** 看得出這是什麼、給誰用。
-  - [ ] **兩段格式相同：** 學生段和幹部段都照「誰 → 以前 → 現在 → 對照」的順序。
-  - [ ] **重點不超過 4 個：** 看完能複述的重點，就是 tagline、學生十倍、幹部十倍、掃碼這 4 個。
-  - [ ] **AI 段看得出差別：** 「沒基礎」對上「零基礎」。
-  - [ ] **誠實：**
+- [x] **Step 3：驗收。** 靜音完整看一遍，逐項打勾：
+  - [x] **Q1–Q5：** 每一題都指得出是哪一拍回答的。
+  - [x] **前 3 秒：** 看得出這是什麼、給誰用。
+  - [x] **兩段格式相同：** 學生段和幹部段都照「誰 → 以前 → 現在 → 對照」的順序。
+  - [x] **重點不超過 4 個：** 看完能複述的重點，就是 tagline、學生十倍、幹部十倍、掃碼這 4 個。
+  - [x] **AI 段看得出差別：** 「沒基礎」對上「零基礎」。
+  - [x] **誠實：**
     - 沒有模擬訪談
     - 沒有未同意的社團
     - 沒有人氣數字
     - 錄影段都有「示範資料」
-  - [ ] **圖例：** 每個符號第一次出現就有圖例。
-  - [ ] **字幕：** 字幕逐字等於分鏡表。
-- [ ] **Step 4：** 截 1、20、45、65、80 秒五張圖，連同成片路徑交給使用者審。
-- [ ] **Step 5：** Commit README 與本計畫的勾選狀態。成片不進 git。
+  - [x] **圖例：** 每個符號第一次出現就有圖例。
+  - [x] **字幕：** 字幕逐字等於分鏡表。
+- [x] **Step 4：** 截 1、20、45、65、80 秒五張圖，連同成片路徑交給使用者審。
+- [x] **Step 5：** Commit README 與本計畫的勾選狀態。成片不進 git。
 
 ## 交件前要處理（不擋開工）
 
@@ -295,3 +295,16 @@
 - `o-who` 原本剛好等於 `minHold`，浮點誤差可能讓檢查失敗，所以延長到 5.1 秒。
 - 「零基礎可」在活動頁，不在社團頁。
 - `Subtitle.tsx` 會匯入字型與 remotion，根目錄測試不能直接匯入它，所以新增 Task 1，先把規則抽成純函式。
+
+## 執行紀錄（2026-12-03）
+
+- 成片：`video/out/clubar-demo-v6.mp4`，82.6 秒、9.02 MB、1920×1080、30fps、yuv420p、bt709、faststart。
+- 位元率：1000k 實際輸出 11.55 MB 超標，改 `--video-bitrate=750k`。
+- C3：N = round(rsvpDoneAt − resultsAt) = round(34.47 − 8.47) = 26 秒。
+- 偏離計畫的判斷：
+  - `ncu-art-01` 是喬時間活動，畫面顯示「時間待定」與「（TBD 投票中）」。保留，s-rsvp 改聚焦時間地點費用列、參加條件與卡位。
+  - 幹部段裁掉網站頁首：帳號顯示名是「王小明」，與故事人物阿哲不符。
+  - o-box1 只露出交接邀請右半段，避開前社長顯示名「陳映彤（攝影社副社）」。
+  - o-box3 停在「帶入建立活動」之前：帶入後表單會自動勾「零基礎友善」，與故事矛盾。
+  - 資料庫原本沒有「辦過的人提醒你」，錄影腳本暫時插入一則示範提醒，結束時刪除。畫面標「示範資料」。
+  - 海報抽取 4 次中有 1 次沒抓到「零基礎可否」，腳本以代碼 2 結束後重跑。
