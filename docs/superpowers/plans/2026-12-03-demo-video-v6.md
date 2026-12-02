@@ -209,8 +209,8 @@
 - Create: `CompareCard.tsx`：`({ before: string; after: string; at: number })`。左邊的字被劃掉，右邊的字浮現。
 - Create: `PersonTag.tsx`：`({ name: string; tag: string })`。顯示人物圖示與標籤（B2、B6）。
 - Create: `EndCard.tsx`：`({ url: string; qrSrc: string })`。QR 圖、網址、隊名 Chiiiiiii-art。
-  - QR 用 `python -m qrcode` 或 `npx qrcode` 預先產生，存成 `video/public/brand/qr-v6.png`，不新增 npm 依賴。
-  - 拿到正式網址前，先用占位網址 `https://clubar.example`，並在畫面上標「網址待定」。
+  - QR 圖用使用者提供的 `video/public/brand/qr-v6.png`（已進 git），內容已解碼確認為 `https://clubar-kappa.vercel.app/`。放大時用 `image-rendering: pixelated`，保持清晰。
+  - 畫面上的網址文字寫 `clubar-kappa.vercel.app`。
 
 - [ ] **Step 1：** 在 `Root.tsx` 為每個元件各加一個 3 秒的預覽 composition（`Preview-ChannelHop` 等）。開 `npx remotion studio src/index.ts` 逐一看過。
 - [ ] **Step 2：** 用 `grep -rnE "#[0-9a-fA-F]{3,6}\b" video/src/components video/src/v6`，預期新檔案 0 筆。
@@ -266,9 +266,9 @@
 - [ ] **Step 4：** 截 1、20、45、65、80 秒五張圖，連同成片路徑交給使用者審。
 - [ ] **Step 5：** Commit README 與本計畫的勾選狀態。成片不進 git。
 
-## 開工前需要使用者提供
+## 交件前要處理（不擋開工）
 
-- **正式站網址：** 用在 EndCard 的 QR 和網址。行政流程（commit `39ca93d`）要先部署上線，評審掃碼才看得到。在拿到網址前，Task 5 先用占位網址，不影響其他任務。
+- **正式站還沒有行政流程。** 2026-12-03 檢查 `https://clubar-kappa.vercel.app/api/clubs/ncu-art/procedures` 回 404，本機回 401（需要登入），表示功能只在 `feat/campus-procedures` 分支上。錄影在本機進行，不受影響。但評審掃碼後要看得到行政流程，所以交件前，使用者要決定是否合併進 `main` 並部署。這一步屬於對外操作，執行者不得自行合併或部署。
 
 ## 計畫檢核（2026-12-03，撰寫者自查）
 
@@ -277,7 +277,7 @@
 | 標準 | 結果 | 依據或風險 |
 |---|---|---|
 | Q1–Q5 | ✅ | 分鏡表最後一欄的每一拍都有對應題目 |
-| K1 前 3 秒說出是什麼、給誰用 | ⚠️ | tagline 與 B1 字標是使用者定的，屬於價值主張。「給誰用」要到 5 秒的「小安，大一」才出現。如果驗收時評審答不出，回報使用者，不要自行改字 |
+| K1 前 3 秒說出是什麼、給誰用 | ✅ | 使用者裁定：「社團」一詞已經說明對象是大學生，tagline 與 B1 不改 |
 | K2 具體的人、具體的時刻 | ✅ | 「大一，開學第二週」、「接任當天」 |
 | K3 對照的是現在的做法 | ✅ | 學生：Dcard、IG；幹部：交接箱 |
 | K4 十倍看得見 | ✅ | 兩個 CompareCard，加上交接箱的「？」變打勾 |
