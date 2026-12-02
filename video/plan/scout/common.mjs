@@ -1,6 +1,6 @@
 // Shared: cached Chromium 1248 (installed playwright expects 1255; avoid downloading).
 import { chromium } from 'playwright';
-export const BASE = 'http://localhost:3000';
+export const BASE = process.env.BASE ?? 'http://localhost:3000';
 export const OUT = new URL('../screens/', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1');
 export const launch = () => chromium.launch({
   executablePath: 'C:/Users/alexl/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe',
