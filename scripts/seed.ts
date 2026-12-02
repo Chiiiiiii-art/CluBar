@@ -3,6 +3,7 @@ import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import * as schema from '../src/db/schema';
 import { getDefaultEvaluationWindow } from '../src/lib/services/evaluation';
+import { seedCampusProcedures } from './seed-campus-procedures';
 import {
   DEFAULT_FAQ_TEMPLATES,
   INTEREST_DOMAIN_SEEDS,
@@ -2010,6 +2011,8 @@ Before we begin our night of stargazing, we’ll also be revealing more informat
           .where(eq(schema.clubs.id, c.id));
       }
     }
+
+    await seedCampusProcedures(db);
 
     console.log('Seed v2 complete (idempotent).');
   } finally {

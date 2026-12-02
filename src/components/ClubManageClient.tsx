@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Archive,
+  ClipboardList,
   ArrowRight,
   ArrowRightLeft,
   Calendar,
@@ -42,6 +43,7 @@ import { ImageUploader } from '@/components/ImageUploader';
 import { PublishPanel } from '@/components/publish/PublishPanel';
 import { EvaluationSubmitCard } from '@/components/EvaluationSubmitCard';
 import { CollabManagePanel } from '@/components/collab/CollabManagePanel';
+import { CampusProceduresPanel } from '@/components/CampusProceduresPanel';
 import { CollabNeedPanel } from '@/components/collab/CollabShared';
 import { startFlow } from '@/lib/flow';
 
@@ -157,7 +159,7 @@ const QUESTION_STATUS_LABEL: Record<string, string> = {
   published: '已公開',
   hidden: '已隱藏',
 };
-const MANAGE_TABS = ['events', 'posts', 'members', 'questions', 'evaluation', 'handover', 'collab'] as const;
+const MANAGE_TABS = ['events', 'posts', 'members', 'questions', 'evaluation', 'procedures', 'handover', 'collab'] as const;
 type ManageTab = (typeof MANAGE_TABS)[number];
 
 const EVENT_STATUS_LABEL: Record<string, string> = {
@@ -976,6 +978,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
           { id: 'members', label: '成員', icon: <Users className="h-4 w-4" aria-hidden="true" /> },
           { id: 'questions', label: '問答', icon: <HelpCircle className="h-4 w-4" aria-hidden="true" /> },
           { id: 'evaluation', label: '評鑑', icon: <Archive className="h-4 w-4" aria-hidden="true" /> },
+          { id: 'procedures', label: '行政流程', icon: <ClipboardList className="h-4 w-4" aria-hidden="true" /> },
           { id: 'handover', label: '換屆交接', icon: <ArrowRightLeft className="h-4 w-4" aria-hidden="true" /> },
           ...(isOfficer
             ? [{ id: 'collab' as const, label: '合作', icon: <Handshake className="h-4 w-4" aria-hidden="true" /> }]
@@ -2130,9 +2133,28 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
         </div>
       )}
 
+      {tab === 'procedures' && (
+        <CampusProceduresPanel
+          slug={data.club.slug}
+          universityName={data.club.universityName}
+          canWrite={isOfficer}
+        />
+      )}
+
       {/* HANDOVER TAB */}
       {tab === 'handover' && (
         <div className="space-y-6">
+          <Notice
+            tone="info"
+            icon={<ClipboardList className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />}
+            action={
+              <Button variant="secondary" size="sm" onClick={() => void switchTab('procedures')}>
+                看行政流程
+              </Button>
+            }
+          >
+            學校行政流程不用寫進便條。接任的人打開行政流程分頁，就看得到這學期要辦什麼、辦到哪、前人的提醒。
+          </Notice>
           {data.pendingHandover && (
             <Notice tone="warning">
               目前有進行中的社長交接邀請：等待 {data.pendingHandover.toUserName} 於{' '}
@@ -2212,7 +2234,7 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                   className="h-4 w-4 rounded accent-brand"
                 />
                 <span>
-                  同意將以上去識別化經驗公開至「一起聚 → 前輩請益與筆記」（個人與社團聯絡方式不會公開）
+                  匿名分享給同校社團和一起聚的同領域社團
                 </span>
               </label>
               <Button

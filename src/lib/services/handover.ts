@@ -362,8 +362,8 @@ export async function respondHandover(params: {
         userId: handover.to_user_id,
         type: 'handover_resolved',
         title: `你已成為「${club.name}」新任社長`,
-        body: `交接已完成，現在可檢視交接避雷便條並管理社團活動與評鑑檔案。`,
-        linkUrl: `/clubs/${club.slug}/manage`,
+        body: '交接完成。先看行政流程：這學期要辦什麼、辦到哪、前人的提醒。',
+        linkUrl: `/clubs/${club.slug}/manage?tab=procedures`,
       },
     ]);
 

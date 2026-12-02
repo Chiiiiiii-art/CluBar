@@ -10,6 +10,7 @@ import {
   userOnboardingProfiles,
 } from '@/db/schema';
 import { needsSeekingClub } from '@/lib/services/collab';
+import { PHASE_LABELS, currentTermPhase, nextOpenProcedureByClub } from '@/lib/services/campus-procedures';
 
 /** One-line role hint shown above the home tabs. Never carries counts. */
 export interface RoleStrip {
@@ -31,6 +32,8 @@ export interface OfficerClubSignal {
   hasPendingQuestion: boolean;
   hasPendingPhoto: boolean;
   hasUpcomingEvent: boolean;
+  /** 目前階段第一個還沒處理的校內行政流程，例如「課外組期初登記」。 */
+  nextProcedure?: string | null;
 }
 
 /** Another club's open need that one of my clubs' collab cards can answer. */
@@ -50,7 +53,8 @@ export interface FollowedEventSignal {
 export function pickRoleStrip(
   officerClubs: OfficerClubSignal[],
   followedEvent: FollowedEventSignal | null,
-  seekingNeed: SeekingNeedSignal | null = null
+  seekingNeed: SeekingNeedSignal | null = null,
+  phaseLabel: string = PHASE_LABELS[currentTermPhase().phase]
 ): RoleStrip | null {
   const manage = (c: OfficerClubSignal) => `/clubs/${c.slug}/manage`;
   const asked = officerClubs.find((c) => c.hasPendingQuestion);
@@ -61,6 +65,13 @@ export function pickRoleStrip(
     return {
       text: `請求支援！${seekingNeed.clubName}／${seekingNeed.title}需要你們的${seekingNeed.matched.join('、')}`,
       href: seekingNeed.url,
+    };
+  }
+  const procedure = officerClubs.find((c) => c.nextProcedure);
+  if (procedure) {
+    return {
+      text: `${phaseLabel}到了，${procedure.name}還沒辦${procedure.nextProcedure} · 看怎麼辦`,
+      href: `${manage(procedure)}?tab=procedures`,
     };
   }
   // Several idle clubs share one strip that opens the club switcher, never one strip per club.
@@ -83,7 +94,13 @@ export async function getHomeContext(userId: string): Promise<HomeContext> {
       .where(eq(userOnboardingProfiles.userId, userId))
       .limit(1),
     db
-      .select({ clubId: clubs.id, slug: clubs.slug, name: clubs.name, role: clubMemberships.role })
+      .select({
+        clubId: clubs.id,
+        universityId: clubs.universityId,
+        slug: clubs.slug,
+        name: clubs.name,
+        role: clubMemberships.role,
+      })
       .from(clubMemberships)
       .innerJoin(clubs, eq(clubs.id, clubMemberships.clubId))
       .where(and(eq(clubMemberships.userId, userId), isNull(clubMemberships.endedAt))),
@@ -101,7 +118,7 @@ export async function getHomeContext(userId: string): Promise<HomeContext> {
   ];
   const now = new Date();
 
-  const [askedRows, photoRows, upcomingRows, followedRows] = await Promise.all([
+  const [askedRows, photoRows, upcomingRows, followedRows, nextProcedures] = await Promise.all([
     officerIds.length
       ? db
           .selectDistinct({ clubId: clubQuestions.clubId })
@@ -144,6 +161,7 @@ export async function getHomeContext(userId: string): Promise<HomeContext> {
           .orderBy(asc(clubEvents.startsAt), sql`${clubEvents.id}`)
           .limit(1)
       : [],
+    nextOpenProcedureByClub(officers.map((m) => ({ clubId: m.clubId, universityId: m.universityId })), now),
   ]);
 
   // One random need across my clubs, so the strip rotates between visits.
@@ -161,6 +179,7 @@ export async function getHomeContext(userId: string): Promise<HomeContext> {
       hasPendingQuestion: has(askedRows, m.clubId),
       hasPendingPhoto: has(photoRows, m.clubId),
       hasUpcomingEvent: has(upcomingRows, m.clubId),
+      nextProcedure: nextProcedures.get(m.clubId) ?? null,
     })),
     followedRows[0] ?? null,
     seekingNeed

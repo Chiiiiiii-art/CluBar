@@ -1364,6 +1364,76 @@ export const collabReviews = pgTable(
   (t) => [primaryKey({ columns: [t.linkId, t.clubId] })]
 );
 
+// ── 7. 校內行政流程（drizzle/0008_campus_procedures.sql） ─────────────────────
+
+export type ProcedurePhase = 'start' | 'mid' | 'end';
+
+/** 同校社團共用的行政流程（期初登記、微課程申請、結案…）。 */
+export const campusProcedures = pgTable(
+  'campus_procedures',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    universityId: uuid('university_id')
+      .notNull()
+      .references(() => universities.id, { onDelete: 'cascade' }),
+    phase: text('phase').$type<ProcedurePhase>().notNull(),
+    sortOrder: integer('sort_order').notNull().default(100),
+    title: text('title').notNull(),
+    office: text('office').notNull().default(''),
+    url: text('url'),
+    howTo: text('how_to').notNull().default(''),
+    createdBy: uuid('created_by').references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique('uq_campus_procedure_title').on(t.universityId, t.title),
+    index('idx_campus_procedures_univ').on(t.universityId, t.phase, t.sortOrder),
+  ]
+);
+
+/** 某社團某學期已跑完某個流程。 */
+export const clubProcedureProgress = pgTable(
+  'club_procedure_progress',
+  {
+    clubId: uuid('club_id')
+      .notNull()
+      .references(() => clubs.id, { onDelete: 'cascade' }),
+    procedureId: uuid('procedure_id')
+      .notNull()
+      .references(() => campusProcedures.id, { onDelete: 'cascade' }),
+    academicYear: integer('academic_year').notNull(),
+    term: smallint('term').notNull(),
+    doneBy: uuid('done_by')
+      .notNull()
+      .references(() => users.id),
+    doneAt: timestamp('done_at', { withTimezone: true }).notNull().defaultNow(),
+    /** 這學期本社不用跑（drizzle/0009_procedure_skip.sql）。 */
+    skipped: boolean('skipped').notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.clubId, t.procedureId, t.academicYear, t.term] })]
+);
+
+/** 跑完流程當下留下的一句卡點；對其他社團去識別化顯示。 */
+export const campusProcedureTips = pgTable(
+  'campus_procedure_tips',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    procedureId: uuid('procedure_id')
+      .notNull()
+      .references(() => campusProcedures.id, { onDelete: 'cascade' }),
+    clubId: uuid('club_id')
+      .notNull()
+      .references(() => clubs.id, { onDelete: 'cascade' }),
+    authorUserId: uuid('author_user_id')
+      .notNull()
+      .references(() => users.id),
+    body: text('body').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('idx_procedure_tips_proc').on(t.procedureId, t.createdAt)]
+);
+
 export type CollabProposalStatus = (typeof collabProposalStatusEnum.enumValues)[number];
 export type CollabVisibility = (typeof collabVisibilityEnum.enumValues)[number];
 
