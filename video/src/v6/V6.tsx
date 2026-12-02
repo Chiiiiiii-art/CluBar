@@ -218,7 +218,7 @@ const Open: React.FC = () => {
             </AbsoluteFill>
           ),
         },
-        { len: lens[1], from: 10.4, render: (r) => <Pop>{phone(r, undefined, 0.92, 960, 450)}</Pop> },
+        { len: lens[1], from: 10.4, render: (r) => <Pop>{phone(r, undefined, 1.5, 960, 400)}</Pop> },
         {
           len: lens[2], from: 6.5,
           render: (r) => <Pop><Win R={HO} recT={r} rect={{ x: 0, y: 70, w: 1280, h: 520 }} zoom={1.38} url="/clubs/ncu-art/manage" cy={462} cx={960} /></Pop>,
@@ -323,9 +323,9 @@ const OBox1: React.FC = () => {
     <>
       <Segs
         segs={[
-          // 邀請卡文字寫著前社長的「攝影社副社」，所以只裁右側按鈕區（x ≥ 790）
-          { len: lens[0], from: 1.2, render: (r) => <Win R={HO} recT={r} rect={{ x: 790, y: 178, w: 396, h: 76 }} zoom={2.2} url="/me" cy={680} /> },
-          { len: lens[1], from: 3.8, render: (r) => <Win R={HO} recT={r} rect={{ x: 60, y: 125, w: 560, h: 120 }} zoom={2.2} url="/me" cy={680} /> },
+          // 邀請卡文字寫著前社長的「攝影社副社」（到 x≈456 為止），所以只放大 x ≥ 485 的右半邊
+          { len: lens[0], from: 1.2, render: (r) => <Win R={HO} recT={r} rect={zr(828, 235)} zoom={2} url="/me" /> },
+          { len: lens[1], from: 3.8, render: (r) => <Win R={HO} recT={r} rect={zr(395, 235)} zoom={2} url="/me" /> },
           {
             len: lens[2], from: 5.4,
             // 「你的權限：社長」只框這七個字（錄影標記的方框含前面的校名）；放大到 2 倍
@@ -343,12 +343,26 @@ const OBox1: React.FC = () => {
 };
 
 const OBox2: React.FC = () => {
-  const lens = segLens('o-box2', [3.0]);
+  const lens = segLens('o-box2', [2.0]);
   return (
     <>
       <Segs
         segs={[
-          { len: lens[0], from: 0.3, render: (r) => <Win R={PR} recT={r} rect={{ x: 40, y: 72, w: 1200, h: 148 }} zoom={1.1} url="/" cy={560} to={{ cx: 390, cy: 112, zoom: 2 }} push={[0.2, 0.8]} /> },
+          // 首頁只留提示條：頁首（帳號名）與條下方（其他社團卡片）用底色蓋住，條放大到 2 倍
+          {
+            len: lens[0], from: 0.3,
+            render: (r) => (
+              <Win
+                R={PR} recT={r} rect={{ x: 400 - 305, y: 115 - 145.5, w: 610, h: 291 }} zoom={2.2} url="/"
+                overlay={() => (
+                  <>
+                    <div style={{ position: 'absolute', left: 0, top: -100, width: 1280, height: 184, background: color.canvas }} />
+                    <div style={{ position: 'absolute', left: 0, top: 142, width: 1280, height: 800, background: color.canvas }} />
+                  </>
+                )}
+              />
+            ),
+          },
           { len: lens[1], from: 3.95, render: (r) => <Win R={PR} recT={r} rect={PAGE} zoom={PAGE_Z} url="/clubs/ncu-art/manage" to={zv(420, 300)} push={[0.35, 1.0]} /> },
         ]}
       />
@@ -391,11 +405,13 @@ const StillCard: React.FC<{ R: Rec; recT: number; rect: Rect; zoom: number; box:
 const Close: React.FC = () => {
   const t = useT();
   const k = prog(t, 0.2, 0.8, springEase);
+  // 兩張靜幀放大 3.6 倍、斜角錯開（左上、右下），Logo 在中間
+  const at = (left: number, top: number): React.CSSProperties => ({ position: 'absolute', left, top });
   return (
-    <AbsoluteFill style={{ ...dotPaper, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 40, paddingBottom: 140 }}>
-      <StillCard R={S} recT={10.4} rect={{ x: 20, y: 648, w: 350, h: 50 }} zoom={2.1} box={REASON} />
-      <Img src={staticFile('brand/clubar-logo-1024.webp')} style={{ width: 200, height: 200, borderRadius: 44, border: `4px solid ${color.borderInk}`, transform: `scale(${0.6 + 0.4 * k})`, opacity: k }} />
-      <StillCard R={PO} recT={7.6} rect={{ x: 122, y: 466, w: 350, h: 44 }} zoom={2.1} box={MISSING()} />
+    <AbsoluteFill style={dotPaper}>
+      <div style={at(90, 150)}><StillCard R={S} recT={10.4} rect={{ x: 20, y: 648, w: 350, h: 50 }} zoom={3.6} box={REASON} /></div>
+      <Img src={staticFile('brand/clubar-logo-1024.webp')} style={{ ...at(860, 400), width: 200, height: 200, borderRadius: 44, border: `4px solid ${color.borderInk}`, transform: `scale(${0.6 + 0.4 * k})`, opacity: k }} />
+      <div style={at(570, 660)}><StillCard R={PO} recT={7.6} rect={{ x: 122, y: 466, w: 350, h: 44 }} zoom={3.6} box={MISSING()} /></div>
     </AbsoluteFill>
   );
 };
