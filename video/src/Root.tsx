@@ -7,6 +7,11 @@ import { HandoverBox } from './components/HandoverBox';
 import { CompareCard } from './components/CompareCard';
 import { PersonTag } from './components/PersonTag';
 import { EndCard } from './components/EndCard';
+import { checkSubtitles } from './subtitle-rules';
+import { V6 } from './v6/V6';
+import { V6_SUBS, V6_TOTAL } from './v6/copy';
+
+checkSubtitles(V6_SUBS);
 
 const FPS = 30;
 const ITEMS = ['出納盒', '帳本', '一頁說明'];
@@ -34,6 +39,7 @@ const Sample: React.FC = () => (
 export const Root: React.FC = () => (
   <>
     <Composition id="Full" component={Full} durationInFrames={Math.round(ACT.end * FPS)} fps={FPS} width={1920} height={1080} />
+    <Composition id="V6" component={V6} durationInFrames={Math.round(V6_TOTAL * FPS)} fps={FPS} width={1920} height={1080} />
     <Composition id="Sample" component={Sample} durationInFrames={10 * FPS} fps={FPS} width={1920} height={1080} />
     <Composition id="Preview-ChannelHop" component={() => <ChannelHop at={0} />} durationInFrames={7 * FPS} fps={FPS} width={1920} height={1080} />
     <Composition id="Preview-HandoverBox" component={HandoverPreview} durationInFrames={6 * FPS} fps={FPS} width={1920} height={1080} />

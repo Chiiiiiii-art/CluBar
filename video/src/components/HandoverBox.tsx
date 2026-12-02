@@ -38,13 +38,13 @@ const Legend: React.FC = () => (
  * done＝已打勾的問號數（前 done 個）；最新一個打勾會彈出＋畫勾（約 0.6 秒）。done<3 時顯示圖例。
  * compact＝縮到右上角（只留三個問題與圖例，約 0.7 倍）。
  */
-export const HandoverBox: React.FC<{ items: string[]; asks: [string, string, string]; done: 0 | 1 | 2 | 3; compact?: boolean }> = ({ items, asks, done, compact }) => {
+export const HandoverBox: React.FC<{ items: string[]; asks: [string, string, string]; done: 0 | 1 | 2 | 3; compact?: boolean; entered?: boolean }> = ({ items, asks, done, compact, entered }) => {
   const t = useT();
   const rowT = (i: number) => (compact || done > 0 ? 0.1 + i * 0.1 : 1.3 + i * 0.35); // 重演才讓問號一個個浮出
   const asksCol = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
       {asks.map((q, i) => {
-        const appear = prog(t, rowT(i), rowT(i) + 0.45, springEase);
+        const appear = entered ? 1 : prog(t, rowT(i), rowT(i) + 0.45, springEase);
         const checked = i < done;
         const pop = checked && i === done - 1 ? prog(t, 0.2, 0.8, springEase) : 1; // 只有最新一個有動畫
         return (
@@ -56,7 +56,7 @@ export const HandoverBox: React.FC<{ items: string[]; asks: [string, string, str
       })}
     </div>
   );
-  const legend = done < 3 && <div style={{ opacity: prog(t, rowT(2) + 0.2, rowT(2) + 0.6) }}><Legend /></div>;
+  const legend = done < 3 && <div style={{ opacity: entered ? 1 : prog(t, rowT(2) + 0.2, rowT(2) + 0.6) }}><Legend /></div>;
 
   if (compact) {
     return (
