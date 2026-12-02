@@ -7,7 +7,9 @@ import { prog, springEase, useT } from '../time';
 import { Subtitles } from '../components/Subtitle';
 import { BrowserWindow } from '../components/BrowserWindow';
 import { HighlightBox } from '../components/HighlightBox';
-import { Cursor, type Manifest } from '../components/Recording';
+import { type Manifest } from '../components/Recording';
+import { RecCrop } from '../components/RecCrop';
+import { type View } from '../components/ZoomPan';
 import { ChannelHop } from '../components/ChannelHop';
 import { HandoverBox } from '../components/HandoverBox';
 import { CompareCard } from '../components/CompareCard';
@@ -99,24 +101,17 @@ const Segs: React.FC<{ segs: Seg[] }> = ({ segs }) => {
 };
 
 /** 錄影的一塊（錄影 CSS 座標 rect，放大 zoom 倍）；children 用錄影 CSS 座標疊強調框 */
-const Crop: React.FC<{ R: Rec; recT: number; rect: Rect; zoom: number; cursor?: boolean; children?: (z: number) => React.ReactNode }> = ({ R, recT, rect, zoom, cursor, children }) => {
+const Crop: React.FC<{ R: Rec; recT: number; rect: Rect; zoom: number; children?: (z: number) => React.ReactNode }> = ({ R, recT, rect, zoom, children }) => {
   const i = Math.max(0, Math.min(R.m.frames.length - 1, Math.round(recT * R.m.fps)));
   return (
     <div style={{ position: 'relative', width: rect.w * zoom, height: rect.h * zoom, overflow: 'hidden' }}>
       <div style={{ position: 'absolute', left: -rect.x * zoom, top: -rect.y * zoom, width: R.W, height: R.H, transformOrigin: '0 0', transform: `scale(${zoom})` }}>
         <Img src={staticFile(`${R.dir}/${R.m.frames[i]}`)} style={{ position: 'absolute', left: 0, top: 0, width: R.W, height: R.H }} />
         {children?.(zoom)}
-        {cursor && <Cursor m={R.m} recT={recT} zoom={zoom} />}
       </div>
     </div>
   );
 };
-
-const Win: React.FC<{ R: Rec; recT: number; rect: Rect; zoom: number; cy?: number; children?: (z: number) => React.ReactNode }> = ({ R, recT, rect, zoom, cy = 470, children }) => (
-  <BrowserWindow w={rect.w * zoom} h={rect.h * zoom} cy={cy} url="localhost:3100">
-    <Crop R={R} recT={recT} rect={rect} zoom={zoom} cursor>{children}</Crop>
-  </BrowserWindow>
-);
 
 /** 手機框：深墨機身（token）＋圓角螢幕 */
 const Phone: React.FC<{ k: number; cx: number; cy: number; children: React.ReactNode }> = ({ k, cx, cy, children }) => {
@@ -152,16 +147,55 @@ const REASON: Box = { ...sm.aiReason.phraseBox!, width: 98 };
 const MISSING = (): Box => ({ x: 130, y: ev(PO, 'missingFields').y, width: 326, height: 20 });
 
 // ---- 官方段共用裁切（站台頁首含帳號名與通知數，一律裁掉：y < 70）----
-const PAGE: Rect = { x: 0, y: 70, w: 1280, h: 630 };
-const PAGE_Z = 1.1;
-const CARD: Rect = { x: 60, y: 100, w: 1160, h: 190 };
-const CARD_Z = 1.45;
+// 視窗內容 1340×640，靠左（右上角留給交接箱）。放大 2 倍時看 670×320 的錄影區塊。
+const PAGE: Rect = { x: 0, y: 70, w: 1280, h: 611 };
+const PAGE_Z = 1.047;
+const WIN_CX = 732;
+const zr = (cx: number, cy: number): Rect => ({ x: cx - 335, y: cy - 160, w: 670, h: 320 });
+const zv = (cx: number, cy: number): View => ({ cx, cy, zoom: 2 });
+
+const Win: React.FC<{ R: Rec; recT: number; rect: Rect; zoom: number; url: string; cy?: number; cx?: number; to?: View; push?: [number, number]; overlay?: (z: number) => React.ReactNode }> = ({ R, recT, rect, zoom, url, cy = 470, cx = WIN_CX, to, push, overlay }) => (
+  <BrowserWindow w={rect.w * zoom} h={rect.h * zoom} cx={cx} cy={cy} url={url}>
+    <RecCrop src={R} r={rect} zoom={zoom} recT={recT} to={to} push={push} overlay={overlay} />
+  </BrowserWindow>
+);
+
+/** 放大鏡：真實錄影的同一塊畫面放大，高亮一樣。位置在手機右上方，字幕面板在其下方、不重疊 */
+const Magnifier: React.FC<{ R: Rec; recT: number; rect: Rect; zoom: number; box: Box; at: number; pad?: number }> = ({ R, recT, rect, zoom, box, at, pad }) => {
+  const t = useT();
+  const k = prog(t, at, at + 0.45, springEase);
+  return (
+    <div
+      style={{
+        position: 'absolute', left: 760, top: 70, border: `3px solid ${color.borderInk}`, borderRadius: 28, overflow: 'hidden', background: color.surface,
+        boxShadow: `8px 8px 0 ${color.borderInk}`, opacity: k, transform: `scale(${0.8 + 0.2 * k})`, transformOrigin: '0 0',
+      }}
+    >
+      <Crop R={R} recT={recT} rect={rect} zoom={zoom}>{(z) => <Mark b={box} z={z} at={at + 0.2} pad={pad} />}</Crop>
+    </div>
+  );
+};
+
+/** 點擊提示圈（錄影的點擊在別的畫面時間，這裡在同一幀上補畫位置一致的圈） */
+const TapRing: React.FC<{ x: number; y: number; z: number; at: number }> = ({ x, y, z, at }) => {
+  const t = useT();
+  const k = prog(t, at, at + 0.6);
+  if (t < at) return null;
+  const s = 30 + 30 * k;
+  return <div style={{ position: 'absolute', left: x - s, top: y - s, width: 2 * s, height: 2 * s, borderRadius: 999, border: `${3 / z}px solid ${color.fg}`, opacity: 1 - k, boxSizing: 'border-box' }} />;
+};
+
+const Pop: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const t = useT();
+  const k = prog(t, 0, 0.35, springEase);
+  return <AbsoluteFill style={dotPaper}><div style={{ position: 'absolute', inset: 0, transform: `scale(${0.88 + 0.12 * k})` }}>{children}</div></AbsoluteFill>;
+};
 
 // ---- 各拍 ----
 const Open: React.FC = () => {
-  const lens = segLens('open', [2.1, 3.6]);
+  const lens = segLens('open', [1.5, 3.2]);
   const t = useT();
-  const a = prog(t, 0, 0.6, springEase), b = prog(t, 0.35, 0.95, springEase);
+  const a = prog(t, 0, 0.5, springEase), b = prog(t, 0.25, 0.75, springEase);
   return (
     <Segs
       segs={[
@@ -169,13 +203,13 @@ const Open: React.FC = () => {
           len: lens[0], from: 0,
           render: () => (
             <AbsoluteFill style={{ ...dotPaper, alignItems: 'center', justifyContent: 'center', paddingBottom: 140, fontFamily, color: color.fg }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 48, opacity: a, transform: `scale(${0.7 + 0.3 * a})` }}>
-                <Img src={staticFile('brand/clubar-logo-1024.webp')} style={{ width: 240, height: 240, borderRadius: 52, border: `4px solid ${color.borderInk}` }} />
-                <div style={{ fontWeight: 700, fontSize: 200, lineHeight: 1 }}>社團聚</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 56, opacity: a, transform: `scale(${0.7 + 0.3 * a})` }}>
+                <Img src={staticFile('brand/clubar-logo-1024.webp')} style={{ width: 320, height: 320, borderRadius: 68, border: `5px solid ${color.borderInk}` }} />
+                <div style={{ fontWeight: 700, fontSize: 280, lineHeight: 1 }}>社團聚</div>
               </div>
               <div
                 style={{
-                  marginTop: 64, padding: '14px 44px', fontWeight: 700, fontSize: 60, background: color.spark, border: `3px solid ${color.borderInk}`, borderRadius: 999,
+                  marginTop: 70, padding: '16px 52px', fontWeight: 700, fontSize: 68, background: color.spark, border: `3px solid ${color.borderInk}`, borderRadius: 999,
                   boxShadow: `4px 4px 0 ${color.borderInk}`, opacity: b, transform: `translateY(${(1 - b) * 30}px)`,
                 }}
               >
@@ -184,8 +218,11 @@ const Open: React.FC = () => {
             </AbsoluteFill>
           ),
         },
-        { len: lens[1], from: 10.4, render: (r) => <AbsoluteFill style={dotPaper}>{phone(r, undefined, 0.82, 960, 440)}</AbsoluteFill> },
-        { len: lens[2], from: 6.5, render: (r) => <AbsoluteFill style={dotPaper}><Win R={HO} recT={r} rect={PAGE} zoom={PAGE_Z} /></AbsoluteFill> },
+        { len: lens[1], from: 10.4, render: (r) => <Pop>{phone(r, undefined, 0.92, 960, 450)}</Pop> },
+        {
+          len: lens[2], from: 6.5,
+          render: (r) => <Pop><Win R={HO} recT={r} rect={{ x: 0, y: 70, w: 1280, h: 520 }} zoom={1.38} url="/clubs/ncu-art/manage" cy={462} cx={960} /></Pop>,
+        },
       ]}
     />
   );
@@ -201,21 +238,62 @@ const SAi: React.FC = () => {
   return (
     <Segs
       segs={[
-        { len: lens[0], from: 10.1, render: (r) => phone(r, (z) => <Mark b={REASON} z={z} at={0.6} />) },
-        { len: lens[1], from: 17.1, render: (r) => phone(r, (z) => <Mark b={post} z={z} at={0.4} />) },
+        {
+          len: lens[0], from: 10.1,
+          render: (r) => (
+            <>
+              {phone(r, (z) => <Mark b={REASON} z={z} at={0.6} />)}
+              <Magnifier R={S} recT={r} rect={{ x: 24, y: 648, w: 342, h: 52 }} zoom={2.6} box={REASON} at={0.7} />
+            </>
+          ),
+        },
+        {
+          len: lens[1], from: 17.1,
+          render: (r) => (
+            <>
+              {phone(r, (z) => <Mark b={post} z={z} at={0.4} />)}
+              <Magnifier R={S} recT={r} rect={{ x: 8, y: 350, w: 308, h: 32 }} zoom={3} box={post} at={0.5} />
+            </>
+          ),
+        },
       ]}
     />
   );
 };
 
+/** 活動頁：先停在資訊區（時間／地點／費用＋參加條件，高亮「零基礎可」＋放大鏡），再按「卡位」，切到「已卡位」 */
 const SRsvp: React.FC = () => {
-  const lens = segLens('s-rsvp', [2.2, 3.1]);
+  const lens = segLens('s-rsvp', [2.8, 3.7]);
   const tag = sm.beginnerTag.box;
+  const tagRect = { x: 30, y: 290, w: 300, h: 48 };
   return (
     <Segs
       segs={[
-        { len: lens[0], from: 26.5, render: (r) => phone(r, (z) => <Mark b={tag} z={z} at={0.5} pad={3} />) },
-        { len: lens[1], from: 30.9, render: (r) => phone(r) },
+        {
+          len: lens[0], from: 26.5,
+          // 錄影在 28.5 秒左右開始往下捲，資訊區只用到 28.2 秒，之後定格
+          render: (r0) => {
+            const r = Math.min(r0, 28.2);
+            return (
+            <>
+              {phone(r, (z) => <Mark b={tag} z={z} at={0.4} pad={3} />)}
+              <Magnifier R={S} recT={r} rect={tagRect} zoom={3} box={tag} at={0.5} pad={3} />
+            </>
+            );
+          },
+        },
+        {
+          len: lens[1], from: 28.2,
+          render: () => {
+            const r = 28.2;
+            return (
+            <>
+              {phone(r, (z) => (<><Mark b={tag} z={z} at={-1} pad={3} /><TapRing x={336} y={806} z={z} at={0.15} /></>))}
+              <Magnifier R={S} recT={r} rect={tagRect} zoom={3} box={tag} at={-1} pad={3} />
+            </>
+            );
+          },
+        },
         { len: lens[2], from: 34.5, render: (r) => phone(r) },
       ]}
     />
@@ -240,23 +318,26 @@ const OBox1: React.FC = () => {
   const st = starts(lens);
   const total = lens.reduce((a, b) => a + b, 0);
   const role = ev(HO, 'roleBadge');
+  const manage = '/clubs/ncu-art/manage';
   return (
     <>
       <Segs
         segs={[
-          // 邀請卡文字寫著前社長的「攝影社副社」，所以只裁右側按鈕區（x ≥ 780）
-          { len: lens[0], from: 1.2, render: (r) => <Win R={HO} recT={r} rect={{ x: 790, y: 178, w: 396, h: 76 }} zoom={2} cy={680} /> },
-          { len: lens[1], from: 3.8, render: (r) => <Win R={HO} recT={r} rect={CARD} zoom={CARD_Z} cy={680} /> },
+          // 邀請卡文字寫著前社長的「攝影社副社」，所以只裁右側按鈕區（x ≥ 790）
+          { len: lens[0], from: 1.2, render: (r) => <Win R={HO} recT={r} rect={{ x: 790, y: 178, w: 396, h: 76 }} zoom={2.2} url="/me" cy={680} /> },
+          { len: lens[1], from: 3.8, render: (r) => <Win R={HO} recT={r} rect={{ x: 60, y: 125, w: 560, h: 120 }} zoom={2.2} url="/me" cy={680} /> },
           {
             len: lens[2], from: 5.4,
-            // 「你的權限：社長」只框這七個字（錄影標記的方框含前面的校名）
-            render: (r) => <Win R={HO} recT={r} rect={PAGE} zoom={PAGE_Z}>{(z) => <Mark b={{ x: 207, y: role.y, width: 114, height: role.height }} z={z} at={0.5} />}</Win>,
+            // 「你的權限：社長」只框這七個字（錄影標記的方框含前面的校名）；放大到 2 倍
+            render: (r) => (
+              <Win R={HO} recT={r} rect={PAGE} zoom={PAGE_Z} url={manage} to={zv(345, 235)} push={[0.35, 1.0]} overlay={(z) => <Mark b={{ x: 207, y: role.y, width: 114, height: role.height }} z={z} at={0.6} />} />
+            ),
           },
-          { len: lens[3], from: 8.6, render: (r) => <Win R={HO} recT={r} rect={PAGE} zoom={PAGE_Z} /> },
+          { len: lens[3], from: 8.6, render: (r) => <Win R={HO} recT={r} rect={PAGE} zoom={PAGE_Z} url={manage} to={zv(400, 300)} push={[0.3, 0.9]} /> },
         ]}
       />
-      <Stash start={0} end={st[2]} done={0} />
-      <Stash start={st[2]} end={total} done={1} />
+      <Stash start={0} end={st[2] + 0.6} done={0} />
+      <Stash start={st[2] + 0.6} end={total} done={1} />
     </>
   );
 };
@@ -267,28 +348,32 @@ const OBox2: React.FC = () => {
     <>
       <Segs
         segs={[
-          { len: lens[0], from: 0.3, render: (r) => <Win R={PR} recT={r} rect={{ x: 40, y: 72, w: 1200, h: 148 }} zoom={1.4} cy={560} /> },
-          { len: lens[1], from: 3.95, render: (r) => <Win R={PR} recT={r} rect={PAGE} zoom={PAGE_Z} /> },
+          { len: lens[0], from: 0.3, render: (r) => <Win R={PR} recT={r} rect={{ x: 40, y: 72, w: 1200, h: 148 }} zoom={1.1} url="/" cy={560} to={{ cx: 390, cy: 112, zoom: 2 }} push={[0.2, 0.8]} /> },
+          { len: lens[1], from: 3.95, render: (r) => <Win R={PR} recT={r} rect={PAGE} zoom={PAGE_Z} url="/clubs/ncu-art/manage" to={zv(420, 300)} push={[0.35, 1.0]} /> },
         ]}
       />
-      <Stash start={0} end={lens[0]} done={1} settled />
-      <Stash start={lens[0]} end={lens[0] + lens[1]} done={2} />
+      <Stash start={0} end={lens[0] + 0.5} done={1} settled />
+      <Stash start={lens[0] + 0.5} end={lens[0] + lens[1]} done={2} />
     </>
   );
 };
 
 const OBox3: React.FC = () => {
   const lens = segLens('o-box3', [2.0]);
+  const manage = '/clubs/ncu-art/manage';
   return (
     <>
       <Segs
         segs={[
-          { len: lens[0], from: 0.6, render: (r) => <Win R={PO} recT={r} rect={PAGE} zoom={PAGE_Z} /> },
-          { len: lens[1], from: 7.2, render: (r) => <Win R={PO} recT={r} rect={PAGE} zoom={PAGE_Z}>{(z) => <Mark b={MISSING()} z={z} at={0.6} />}</Win> },
+          { len: lens[0], from: 0.6, render: (r) => <Win R={PO} recT={r} rect={PAGE} zoom={PAGE_Z} url={manage} to={zv(400, 330)} push={[0.2, 0.8]} /> },
+          {
+            len: lens[1], from: 7.2,
+            render: (r) => <Win R={PO} recT={r} rect={zr(400, 330)} zoom={2} url={manage} to={zv(400, 440)} push={[0.2, 0.8]} overlay={(z) => <Mark b={MISSING()} z={z} at={0.6} />} />,
+          },
         ]}
       />
-      <Stash start={0} end={lens[0]} done={2} settled />
-      <Stash start={lens[0]} end={lens[0] + lens[1]} done={3} />
+      <Stash start={0} end={lens[0] + 0.6} done={2} settled />
+      <Stash start={lens[0] + 0.6} end={lens[0] + lens[1]} done={3} />
     </>
   );
 };
