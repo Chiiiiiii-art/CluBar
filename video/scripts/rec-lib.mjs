@@ -14,9 +14,9 @@ export const W = 1280, H = 800;
 // 只影響錄影畫面：隱藏 Next.js dev 指示器（不改產品程式）。
 const HIDE_DEV = `nextjs-portal, [data-nextjs-toast], [data-next-badge-root] { display: none !important; }`;
 
-export async function openBrowser() {
+export async function openBrowser({ w = W, h = H } = {}) {
   const browser = await launch();
-  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, locale: 'zh-TW' });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, locale: 'zh-TW' });
   await ctx.addInitScript((css) => {
     const add = () => { const s = document.createElement('style'); s.textContent = css; document.documentElement.appendChild(s); };
     if (document.documentElement) add(); else document.addEventListener('DOMContentLoaded', add);
@@ -25,7 +25,7 @@ export async function openBrowser() {
   return { browser, ctx, page };
 }
 
-export async function recorder(ctx, page, name, { start = { x: 900, y: 720 } } = {}) {
+export async function recorder(ctx, page, name, { start = { x: 900, y: 720 }, w = W, h = H } = {}) {
   const OUT = new URL(`../public/rec/${name}/`, import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1');
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
@@ -40,13 +40,13 @@ export async function recorder(ctx, page, name, { start = { x: 900, y: 720 } } =
   async function shot() {
     // 頁面插入元素（例如「卡位成功！」提示列）時瀏覽器會自動調整捲動位置，每格重讀，避免 clip 錯位
     scrollY = await page.evaluate(() => window.scrollY);
-    const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 92, clip: { x: 0, y: scrollY, width: W, height: H, scale: 2 } });
-    const h = createHash('sha1').update(data).digest('hex');
-    if (!files.has(h)) { const f = `f${String(files.size).padStart(4, '0')}.jpg`; files.set(h, f); writeFileSync(OUT + f, Buffer.from(data, 'base64')); }
-    frames.push(files.get(h));
+    const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 92, clip: { x: 0, y: scrollY, width: w, height: h, scale: 2 } });
+    const hs = createHash('sha1').update(data).digest('hex');
+    if (!files.has(hs)) { const f = `f${String(files.size).padStart(4, '0')}.jpg`; files.set(hs, f); writeFileSync(OUT + f, Buffer.from(data, 'base64')); }
+    frames.push(files.get(hs));
   }
   const hold = async (sec) => { for (let i = Math.round(sec * FPS); i > 0; i--) await shot(); };
-  async function until(promise) { let done = false; const p = promise.then((v) => { done = true; return v; }, (e) => { done = true; throw e; }); while (!done) await shot(); return p; }
+  async function until(promise) { let done = false; const p = promise.then((v) => { done = true; return v; }, (e) => { done = true; throw e; }); p.catch(() => {}); while (!done) await shot(); return p; }
   const log = (type, extra = {}) => events.push({ t: vt(), type, ...extra });
 
   let mouse = { ...start };
@@ -86,7 +86,7 @@ export async function recorder(ctx, page, name, { start = { x: 900, y: 720 } } =
     log('typeEnd');
   }
   function save(extra = {}) {
-    writeFileSync(OUT + 'manifest.json', JSON.stringify({ fps: FPS, viewport: { width: W, height: H, dpr: 2 }, ...extra, frames, events }, null, 1));
+    writeFileSync(OUT + 'manifest.json', JSON.stringify({ fps: FPS, viewport: { width: w, height: h, dpr: 2 }, ...extra, frames, events }, null, 1));
     return { frames: frames.length, unique: files.size, sec: +vt().toFixed(1) };
   }
   return { shot, hold, until, log, moveTo, click, mark, scrollTo, type, save, vt, box, get scrollY() { return scrollY; } };
