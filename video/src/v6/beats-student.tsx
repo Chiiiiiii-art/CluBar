@@ -1,8 +1,8 @@
 import { Easing, interpolate, spring } from 'remotion';
 import React from 'react';
 import { color } from '../tokens';
-import { display } from '../font';
-import { inOut, prog, springEase, useT } from '../time';
+import { display, fontFamily } from '../font';
+import { outSoft, prog, springEase, useT } from '../time';
 import { onBeat } from '../timeline';
 import { CompareCard } from '../components/CompareCard';
 import { V6_SUBS, beatStart } from './copy';
@@ -10,227 +10,273 @@ import { N_SECONDS, hl, useBeatT } from './shared';
 import type { BeatOpts, Box, Rect } from './shared';
 import { S, Crop, Mark, TapRing, sm, REASON, phone, visStart } from './shared';
 
-// ---------- 手機舞台：s-now1 → s-ai → s-rsvp 是同一支手機，只靠關鍵格移動／放大，不重新進場 ----------
+// ---------- 手機舞台：s-now1 → s-ai → s-rsvp 是同一支手機（1×，整支在畫面內），讀字交給右側放大鏡 ----------
 const A = visStart('s-now1'), B = visStart('s-ai'), C = visStart('s-rsvp');
-const FX = 335; // 手機重點區在畫面上的水平中心（右側留給字幕與放大鏡）
-const FY = 540;
-const MAG_LEFT = 720; // 手機右緣約 640 + 80；字幕卡與放大鏡同一條左緣
-const MAG_TOP = 420; // 字幕卡（兩行）底緣之下
+const PCX = 332, PCY = 540; // 手機中心：左緣 120、上緣 101、下緣 979
+const SX = PCX - 195, SY = PCY - 422; // 螢幕左上角（錄影 CSS 座標原點）
+const SP = (x: number, y: number) => ({ x: SX + x, y: SY + y });
+const OUT = PCX + 212 + 16; // 引線起點：手機外緣右側，不穿過任何 UI
+const LANE = 620; // 引線垂直段的走道（手機與右欄之間）
+const COL = 680; // 右欄左緣：字幕卡、貼紙、放大鏡同一條線
+const CARD_TOP = PCY - 439; // 字幕卡頂＝手機頂
+const RSVP_OUT = 33.65; // s-rsvp 的字幕卡、手機、票券在此之前全部離場（s-compare 卡片進場）
 const DIM = (k: number): React.CSSProperties => ({ opacity: 1 - 0.65 * k, filter: `grayscale(${0.6 * k})` }); // 放大鏡出現時淡化來源手機
 
-/** 時間（影片秒）, 手機倍率, 重點區在螢幕上的 x, y（錄影 CSS 座標；該點會被置於畫面 FX,FY） */
-type KF = [number, number, number, number];
-type G = { k: number; cx: number; cy: number; S: number };
-const lerpKF = (T: number, kfs: KF[]): [number, number, number] => {
-  if (T <= kfs[0][0]) return [kfs[0][1], kfs[0][2], kfs[0][3]];
-  for (let i = 0; i < kfs.length - 1; i++) {
-    const [t0, k0, x0, y0] = kfs[i], [t1, k1, x1, y1] = kfs[i + 1];
-    if (T <= t1) {
-      const p = inOut(Math.min(1, Math.max(0, (T - t0) / (t1 - t0 || 1))));
-      return [k0 + (k1 - k0) * p, x0 + (x1 - x0) * p, y0 + (y1 - y0) * p];
-    }
-  }
-  const l = kfs[kfs.length - 1];
-  return [l[1], l[2], l[3]];
-};
-const mkG = (T: number, kfs: KF[], Sc = 1): G => {
-  const [k, fx, fy] = lerpKF(T, kfs);
-  return { k, cx: FX + (195 - fx) * k, cy: FY + (422 - fy) * k, S: Sc };
-};
-/** 錄影 CSS 座標 → 畫面座標（含彈性推近的縮放，原點在 FX,FY） */
-const P = (g: G, x: number, y: number) => ({ x: FX + (g.cx + (x - 195) * g.k - FX) * g.S, y: FY + (g.cy + (y - 422) * g.k - FY) * g.S });
-const PR = (g: G, b: Box) => {
-  const a = P(g, b.x, b.y), c = P(g, b.x + b.width, b.y + b.height);
-  return { x: a.x, y: a.y, w: c.x - a.x, h: c.y - a.y };
-};
-
-// s-ai 的時間點（影片秒；T1＝兩個框一起閃的拍點）
-const T1 = onBeat(B + 2.8);
-const KFS: KF[] = [
-  [A, 1.35, 195, 118],
-  [B, 1.45, 195, 118],
-  [B + 0.9, 1.35, 195, 350], // 結果出現：看「搜尋「…」」晶片
-  [B + 1.8, 1.35, 195, 378], // 捲動完：晶片與推薦理由同在畫面
-  [T1 + 0.2, 1.35, 195, 378],
-  [T1 + 0.8, 1.35, 195, 674],
-  [B + 5.0, 1.35, 195, 674],
-  [B + 5.5, 1.35, 195, 365], // 貼文「不必擔心自己零基礎」
-  [C, 1.35, 195, 365],
-  [C + 0.55, 1.35, 195, 140], // 資訊區：時間／地點／費用
-  [C + 2.0, 1.35, 195, 140],
-  [C + 2.4, 2.0, 73, 314], // 零基礎可：推近到字讀得到
-  [C + 3.3, 2.0, 73, 314],
-  [C + 3.75, 1.35, 300, 700], // 卡位鈕
-  [C + 3.9, 1.35, 300, 700],
-  [C + 4.6, 1.35, 195, 300], // 入場券
-  [C + 6, 1.35, 195, 300],
-];
-
 // ---------- 小元件（畫面座標） ----------
-/** 描邊：實心 4px 深墨框（取代模糊光暈）；at 起畫，until 前最後 0.2 秒淡出 */
-const Outline: React.FC<{ r: { x: number; y: number; w: number; h: number }; at: number; until?: number }> = ({ r, at, until = at + 0.9 }) => {
+/** 直角圓角引線：手機外緣 → 走道 → 目標左緣；5px 深墨、圓頭，起點一顆實心點 */
+const Leader: React.FC<{ y0: number; x1: number; y1: number; at: number; until?: number }> = ({ y0, x1, y1, at, until = 999 }) => {
   const t = useT();
-  const o = prog(t, at, at + 0.12) * (1 - prog(t, until - 0.2, until));
-  if (o <= 0) return null;
-  return <div style={{ position: 'absolute', left: r.x - 6, top: r.y - 6, width: r.w + 12, height: r.h + 12, boxSizing: 'border-box', border: `4px solid ${color.fg}`, borderRadius: 14, opacity: o, pointerEvents: 'none' }} />;
-};
-
-/** 畫出來的線（SVG path，pathLength 1） */
-const Line: React.FC<{ d: string; at: number; dur: number; w?: number }> = ({ d, at, dur, w = 6 }) => {
-  const k = prog(useT(), at, at + dur, inOut);
-  if (k <= 0) return null;
+  const k = prog(t, at, at + 0.25, outSoft);
+  const o = 1 - prog(t, until - 0.18, until);
+  if (k <= 0 || o <= 0) return null;
+  const r = Math.min(24, Math.abs(y1 - y0) / 2), dir = Math.sign(y1 - y0);
+  const d = dir === 0 ? `M ${OUT} ${y0} H ${x1}` : `M ${OUT} ${y0} H ${LANE - r} Q ${LANE} ${y0} ${LANE} ${y0 + dir * r} V ${y1 - dir * r} Q ${LANE} ${y1} ${LANE + r} ${y1} H ${x1}`;
   return (
-    <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' }} width={1920} height={1080}>
-      <path d={d} pathLength={1} fill="none" stroke={color.borderInk} strokeWidth={w} strokeLinecap="round" strokeDasharray={1} strokeDashoffset={1 - k} />
+    <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', opacity: o, pointerEvents: 'none' }} width={1920} height={1080}>
+      <path d={d} pathLength={1} fill="none" stroke={color.borderInk} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={1} strokeDashoffset={1 - k} />
+      <circle cx={OUT} cy={y0} r={8} fill={color.borderInk} />
     </svg>
   );
 };
 
-/** S6 放大鏡：從手機重點區拉一條引線，放大鏡沿引線長出來；放在右欄字幕下方（top） */
-const StudentMag: React.FC<{ recT: number; rect: Rect; zoom: number; box: Box; at: number; markAt: number; src: { x: number; y: number }; top: number; until?: number; pad?: number; fade?: string }> = ({ recT, rect, zoom, box, at, markAt, src, top, until = 999, pad, fade }) => {
+/** 放大鏡：同一幀錄影的一塊，2 倍；彈出 + ±1.5° 傾角 */
+const StudentMag: React.FC<{ recT: number; rect: Rect; top: number; at: number; until?: number; tilt?: number; children?: (z: number) => React.ReactNode }> = ({ recT, rect, top, at, until = 999, tilt = 1.5, children }) => {
   const t = useT();
-  const w = rect.w * zoom, h = rect.h * zoom, ly = top + h / 2;
-  const lk = prog(t, at, at + 0.18, inOut);
-  const mk = prog(t, at + 0.1, at + 0.55, springEase);
-  const out = 1 - prog(t, until - 0.2, until);
-  if (t < at || out <= 0) return null;
+  const k = prog(t, at, at + 0.3, springEase);
+  const o = 1 - prog(t, until - 0.18, until);
+  if (t < at || o <= 0) return null;
+  return (
+    <div
+      style={{
+        position: 'absolute', left: COL, top, border: `3px solid ${color.borderInk}`, borderRadius: 24, overflow: 'hidden', background: color.surface,
+        boxShadow: `8px 8px 0 ${color.borderInk}`, opacity: Math.min(1, k) * o, transform: `rotate(${tilt}deg) scale(${0.6 + 0.4 * k})`, transformOrigin: '0 50%',
+      }}
+    >
+      <Crop R={S} recT={recT} rect={rect} zoom={2}>{children}</Crop>
+    </div>
+  );
+};
+
+/** 錄影座標內的實線描邊（放大鏡裡逐項打勾用） */
+const RecOutline: React.FC<{ r: Rect; z: number; at: number; until: number }> = ({ r, z, at, until }) => {
+  const o = prog(useT(), at, at + 0.12) * (1 - prog(useT(), until - 0.15, until));
+  if (o <= 0) return null;
+  return <div style={{ position: 'absolute', left: r.x - 4, top: r.y - 3, width: r.w + 8, height: r.h + 6, boxSizing: 'border-box', border: `${3 / z}px solid ${color.fg}`, borderRadius: 8, opacity: o }} />;
+};
+
+/** 深墨底亮黃字貼紙（主角時刻的兩個詞） */
+const StudentSticker: React.FC<{ text: string; x: number; y: number; at: number; tilt: number; pulseAt?: number }> = ({ text, x, y, at, tilt, pulseAt }) => {
+  const t = useT();
+  const k = prog(t, at, at + 0.3, springEase);
+  if (t < at) return null;
+  const pulse = pulseAt === undefined || t < pulseAt ? 0 : spring({ frame: (t - pulseAt) * 30, fps: 30, config: { damping: 7, stiffness: 260 } });
+  const s = (0.6 + 0.4 * k) * (1 + 0.14 * Math.sin(Math.PI * Math.min(1, pulse)) * (1 - prog(t, pulseAt ?? 0, (pulseAt ?? 0) + 0.5)));
+  return (
+    <div
+      style={{
+        position: 'absolute', left: x, top: y, ...display, fontSize: 64, color: color.spark, background: color.fg, borderRadius: 22, padding: '14px 30px 18px',
+        boxShadow: `6px 6px 0 ${color.borderInk}`, transform: `rotate(${tilt}deg) scale(${s})`, opacity: Math.min(1, k),
+      }}
+    >
+      {text}
+    </div>
+  );
+};
+
+/** 主角時刻：沒基礎 ──（AI 語意比對）── 零基礎；線以 outSoft 畫上，落點在拍點 */
+const HeroLink: React.FC<{ x0: number; x1: number; y: number; at: number; land: number }> = ({ x0, x1, y, at, land }) => {
+  const t = useT();
+  const k = prog(t, at, land, outSoft);
+  const c = prog(t, land, land + 0.25, springEase);
+  if (k <= 0) return null;
+  const mid = (x0 + x1) / 2, dip = 70;
   return (
     <>
-      <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', opacity: out, pointerEvents: 'none' }} width={1920} height={1080}>
-        <line x1={src.x} y1={src.y} x2={src.x + (MAG_LEFT - src.x) * lk} y2={src.y + (ly - src.y) * lk} stroke={color.borderInk} strokeWidth={5} strokeLinecap="round" />
-        <circle cx={src.x} cy={src.y} r={9} fill={color.borderInk} />
+      <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', pointerEvents: 'none' }} width={1920} height={1080}>
+        <path d={`M ${x0} ${y} C ${x0 + 120} ${y + dip}, ${x1 - 120} ${y + dip}, ${x1} ${y}`} pathLength={1} fill="none" stroke={color.borderInk} strokeWidth={7} strokeLinecap="round" strokeDasharray={1} strokeDashoffset={1 - k} />
       </svg>
-      <div
-        style={{
-          position: 'absolute', left: MAG_LEFT, top, width: w, height: h, border: `3px solid ${color.borderInk}`, borderRadius: 28, overflow: 'hidden', background: color.surface,
-          boxShadow: `8px 8px 0 ${color.borderInk}`, opacity: mk * out, transform: `scale(${0.3 + 0.7 * mk})`, transformOrigin: '0 50%',
-        }}
-      >
-        <div style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}>
-          <Crop R={S} recT={recT} rect={rect} zoom={zoom}>{(z) => <Mark b={box} z={z} at={markAt} pad={pad} />}</Crop>
+      {c > 0 && (
+        <div
+          style={{
+            position: 'absolute', left: mid, top: y + dip * 0.75, transform: `translate(-50%, -50%) scale(${0.5 + 0.5 * c})`, opacity: Math.min(1, c), whiteSpace: 'nowrap',
+            fontFamily, fontWeight: 700, fontSize: 30, color: color.surface, background: color.fg, borderRadius: 999, padding: '8px 22px', border: `3px solid ${color.surface}`,
+          }}
+        >
+          AI 語意比對
         </div>
-      </div>
+      )}
     </>
   );
 };
 
 // ---------- s-now1 ----------
 const WORD_NOBASE: Box = { x: 189, y: 108, width: 50, height: 24 }; // 搜尋框裡打完的「沒基礎」
-const SEARCH_RECT: Rect = { x: 8, y: 76, w: 374, h: 86 }; // 搜尋列整條 + 邊距，不切到圖示與按鈕
+const SEARCH_RECT: Rect = { x: 8, y: 84, w: 374, h: 68 }; // 只含搜尋列，不帶到下方建議清單的框線
+const NOW_TYPE0 = 0.3; // 錄影 1.5 秒開始打字（拍內 0.3）
+const NOW_TAP = 3.8; // 按「搜尋」
+const NOW_MAG_TOP = 580;
+const nowTm = () => onBeat(A + 2.95) - A; // 打完「沒基礎」後的拍點
 
 export const SNow1: React.FC = () => {
   const t = useBeatT();
-  const g = mkG(A + t, KFS);
   const rec = 1.2 + t;
-  const tm = onBeat(A + 2.95) - A; // 打完「沒基礎」後的拍點
+  const tm = nowTm();
   return (
     <>
       <div style={DIM(prog(t, 0.4, 0.8))}>
         {phone(rec, (z) => (
           <>
             {t >= tm && <Mark b={WORD_NOBASE} z={z} at={tm} pad={3} />}
-            <TapRing x={340} y={118} z={z} at={3.8} />
+            <TapRing x={340} y={118} z={z} at={NOW_TAP} />
           </>
-        ), g.k, g.cx, g.cy)}
+        ), 1, PCX, PCY)}
       </div>
-      <StudentMag recT={rec} rect={SEARCH_RECT} zoom={2} box={WORD_NOBASE} at={0.4} markAt={tm + 0.05} pad={3} src={P(g, 300, 118)} top={MAG_TOP} />
+      <Leader y0={SP(0, 118).y} x1={COL} y1={NOW_MAG_TOP + 68} at={0.4} />
+      <StudentMag recT={rec} rect={SEARCH_RECT} top={NOW_MAG_TOP} at={0.5} tilt={-1.5}>{(z) => <Mark b={WORD_NOBASE} z={z} at={tm + 0.05} pad={3} />}</StudentMag>
     </>
   );
 };
 
-// ---------- s-ai（主角時刻） ----------
+// ---------- s-ai（全片唯一主角時刻） ----------
 const CHIP_WORD: Box = { x: 196, y: 74, width: 55, height: 22 }; // 捲動後「搜尋「…」」晶片裡的「沒基礎」
 const POST = sm.postBeginner.phraseBox!;
+const T1 = onBeat(B + 2.8); // 主角落點（零基礎貼紙落地＋脈衝）
+const AI_STK_Y = 470, AI_X0 = 700, AI_X1 = 1380, STK_W = 262; // 兩張貼紙
+const AI_MAG_TOP = 680;
+const AI_P2 = 5.0; // 換到貼文「不必擔心自己零基礎」
 
 export const SAi: React.FC = () => {
   const t = useBeatT();
-  const T = B + t;
   const t1 = T1 - B;
-  const pushT = t1 + 0.2;
-  const e = spring({ frame: Math.max(0, (t - pushT) * 30), fps: 30, config: { damping: 8, stiffness: 200 } });
-  const Sc = 1 + 0.3 * e * (1 - prog(t, 4.8, 5.2, inOut)); // 全片唯一一次彈性推近
-  const g = mkG(T, KFS, Sc);
-  const p1 = t < 5.0;
-  const rec = p1 ? 8.6 + t : 16.7 + (t - 5.0);
-  const lineAt = 2.1;
-  const dim = p1 ? prog(t, t1 + 0.4, t1 + 0.8) : prog(t, 5.3, 5.6); // 放大鏡在時淡化手機
-  const c0 = P(g, 251, 85), c1 = P(g, 206, 664);
-  const x1 = P(g, 385, 90), x2 = P(g, 385, 640);
-  const d = `M ${c0.x} ${c0.y} C ${x1.x} ${x1.y}, ${x2.x} ${x2.y}, ${c1.x} ${c1.y}`;
+  const p1 = t < AI_P2;
+  const rec = p1 ? 8.6 + t : 16.7 + (t - AI_P2);
+  const dim = p1 ? prog(t, 1.9, 2.3) : 1;
+  const sy = AI_STK_Y + 50; // 貼紙垂直中心
   return (
     <>
-      <div style={{ position: 'absolute', inset: 0, transformOrigin: `${FX}px ${FY}px`, transform: `scale(${Sc})`, ...DIM(dim) }}>
+      <div style={DIM(dim)}>
         {phone(rec, (z) => (
           <>
             {p1 && t >= 1.9 && <Mark b={CHIP_WORD} z={z} at={1.9} pad={3} />}
             {p1 && t >= 2.7 && <Mark b={REASON} z={z} at={2.7} />}
             {!p1 && t >= 5.2 && <Mark b={POST} z={z} at={5.2} />}
           </>
-        ), g.k, g.cx, g.cy)}
+        ), 1, PCX, PCY)}
       </div>
-      {p1 && t < t1 + 0.4 && <Line d={d} at={lineAt} dur={0.6} />}
-      {p1 && <Outline r={PR(g, { ...CHIP_WORD, x: CHIP_WORD.x - 3, y: CHIP_WORD.y - 3, width: 54, height: 28 })} at={t1} until={t1 + 0.5} />}
-      {p1 && <Outline r={PR(g, { ...REASON, x: REASON.x - 4, y: REASON.y - 4, width: REASON.width + 8, height: REASON.height + 8 })} at={t1} until={t1 + 0.5} />}
-      {p1 && <StudentMag recT={rec} rect={{ x: 24, y: 648, w: 342, h: 52 }} zoom={2} box={REASON} at={t1 + 0.4} markAt={t1 + 0.6} src={P(g, 360, 674)} top={MAG_TOP} until={5.0} />}
-      {!p1 && <StudentMag recT={rec} rect={{ x: 8, y: 353, w: 300, h: 26 }} zoom={2} box={POST} at={5.3} markAt={5.5} src={P(g, 160, 365)} top={MAG_TOP} />}
+      <Leader y0={SP(0, 85).y} x1={AI_X0 - 8} y1={sy} at={1.7} until={AI_P2} />
+      <StudentSticker text="沒基礎" x={AI_X0} y={AI_STK_Y} at={1.9} tilt={-2} />
+      <HeroLink x0={AI_X0 + STK_W + 16} x1={AI_X1 - 16} y={sy} at={t1 - 0.6} land={t1} />
+      <StudentSticker text="零基礎" x={AI_X1} y={AI_STK_Y} at={t1 - 0.08} tilt={2} pulseAt={t1} />
+      {p1 && <Leader y0={SP(0, 674).y} x1={COL} y1={AI_MAG_TOP + 52} at={t1 + 0.3} until={AI_P2} />}
+      {p1 && <StudentMag recT={rec} rect={{ x: 24, y: 648, w: 342, h: 52 }} top={AI_MAG_TOP} at={t1 + 0.4} until={AI_P2}>{(z) => <Mark b={REASON} z={z} at={t1 + 0.6} />}</StudentMag>}
+      {!p1 && <Leader y0={SP(0, 365).y} x1={COL} y1={AI_MAG_TOP + 26} at={5.15} />}
+      {!p1 && <StudentMag recT={rec} rect={{ x: 8, y: 353, w: 300, h: 26 }} top={AI_MAG_TOP} at={5.3} tilt={-1.5}>{(z) => <Mark b={POST} z={z} at={5.5} />}</StudentMag>}
     </>
   );
 };
 
 // ---------- s-rsvp ----------
-const ROWS: Rect[] = [
-  { x: 34, y: 88, w: 104, h: 26 },
-  { x: 34, y: 126, w: 236, h: 28 },
-  { x: 34, y: 164, w: 54, h: 26 },
-];
+// 地點列後半是「（TBD 投票中）」：放大鏡右緣切在 x=170（「一樓」與括號之間的空白），手機上那段用模糊遮住
+const ROW_PLACE: Rect = { x: 34, y: 126, w: 120, h: 26 };
+const ROW_FEE: Rect = { x: 34, y: 164, w: 54, h: 26 };
+const INFO_RECT: Rect = { x: 24, y: 116, w: 146, h: 82 }; // 右緣 x=170：「一樓」之後、括號之前
+const COND_RECT: Rect = { x: 20, y: 254, w: 350, h: 90 };
+const TBD_COVER: Rect = { x: 168, y: 124, w: 190, h: 34 };
 const TAG = sm.beginnerTag.box;
+const REC_FREEZE = 26.47; // 錄影 marks.beginnerTag.t // 資訊區停在零基礎可標記的那一刻
 const FLIP = onBeat(C + 3.8) - C; // 卡位 → 已卡位
+const RSVP_TAP = 3.7;
 const TICKET: Rect = { x: 20, y: 195, w: 345, h: 196 };
-/** 放大時手機右側淡出，停在字幕卡左緣（720）−20 之內；倍率小時不套用 */
-const rightFade = (g: G): React.CSSProperties => {
-  const m = prog(g.cx + 195 * g.k + 17, 625, 700); // 以手機右緣位置決定，不看倍率
-  if (m <= 0) return {};
-  const a = 2400 - m * 1840, b = 2400 - m * 1740;
-  const mask = `linear-gradient(to right, black 0, black ${a}px, transparent ${b}px)`;
-  return { maskImage: mask, WebkitMaskImage: mask };
-};
-const toBox = (r: Rect): Box => ({ x: r.x, y: r.y, width: r.w, height: r.h });
+const TK_LIFT = FLIP + 0.15, TK_X = 760, TK_Y = 520, TK_Z = 1.6;
+const TK_FLY0 = RSVP_OUT - 0.65, TK_FLY1 = RSVP_OUT - 0.05;
+const rsvpTicks = () => [0, 1, 2, 3].map((n) => onBeat(C + 0.2, n) - C);
+const RSVP_MAG_TOP = 540;
 
 export const SRsvp: React.FC = () => {
   const t = useBeatT();
   const T = C + t;
-  const g = mkG(T, KFS);
   const done = t >= FLIP;
-  const rec = done ? 34.5 + (t - FLIP) : Math.min(25.9 + t, 28.2); // 錄影 28.2 秒起才開始往下捲，資訊區只用到那裡
-  const tk = [0, 1, 2, 3].map((n) => onBeat(C + 0.2, n) - C);
-  const stage = prog(t, 5.0, 5.4, Easing.in(Easing.quad));
-  const fly = prog(t, 4.7, 5.35, Easing.in(Easing.cubic));
-  const tr = PR(mkG(C + 4.7, KFS), toBox(TICKET));
+  const rec = done ? 34.5 + (t - FLIP) : Math.min(25.9 + t, REC_FREEZE);
+  const tk = rsvpTicks();
+  const stage = prog(T, RSVP_OUT - 0.4, RSVP_OUT, Easing.in(Easing.quad));
+  const lift = prog(t, TK_LIFT, TK_LIFT + 0.35, springEase);
+  const fly = prog(T, TK_FLY0, TK_FLY1, Easing.in(Easing.cubic));
+  const src = SP(TICKET.x, TICKET.y);
+  const tz = 1 + (TK_Z - 1) * lift;
   return (
     <>
-      <div style={{ position: 'absolute', inset: 0, opacity: 1 - stage, transform: `translateX(${-140 * stage}px)`, ...rightFade(g) }}>
-        {phone(rec, (z) => (
-          <>
-            {!done && t >= tk[3] && <Mark b={TAG} z={z} at={tk[3]} pad={3} />}
-            {!done && <TapRing x={336} y={806} z={z} at={3.7} />}
-          </>
-        ), g.k, g.cx, g.cy)}
+      <div style={{ position: 'absolute', inset: 0, opacity: 1 - stage, transform: `translateX(${-140 * stage}px)` }}>
+        <div style={DIM(done ? prog(t, TK_LIFT, TK_LIFT + 0.3) : prog(t, 0.3, 0.6))}>
+          {phone(rec, (z) => (
+            <>
+              {!done && (
+                <div
+                  style={{
+                    position: 'absolute', left: TBD_COVER.x, top: TBD_COVER.y, width: TBD_COVER.w, height: TBD_COVER.h, backdropFilter: 'blur(5px)',
+                    maskImage: 'linear-gradient(to right, transparent 0, black 10px)', WebkitMaskImage: 'linear-gradient(to right, transparent 0, black 10px)',
+                  }}
+                />
+              )}
+              {!done && t >= tk[3] && <Mark b={TAG} z={z} at={tk[3]} pad={3} />}
+              {!done && <TapRing x={336} y={806} z={z} at={RSVP_TAP} />}
+            </>
+          ), 1, PCX, PCY)}
+        </div>
       </div>
-      {/* 地點 → 費用 → 零基礎可（略過「時間待定」）：前兩項只描邊，spark 只給零基礎可 */}
-      {!done && [1, 2].map((i) => <Outline key={i} r={PR(g, toBox(ROWS[i]))} at={tk[i]} until={tk[i + 1]} />)}
-      {t >= 4.7 && (
+      {/* 地點 → 費用 → 零基礎可（「時間待定」不放大）；spark 只給零基礎可 */}
+      <Leader y0={SP(0, 158).y} x1={COL} y1={RSVP_MAG_TOP + 82} at={0.3} until={tk[3]} />
+      <StudentMag recT={rec} rect={INFO_RECT} top={RSVP_MAG_TOP} at={0.4} until={tk[3]} tilt={-1.5}>
+        {(z) => (
+          <>
+            <RecOutline r={ROW_PLACE} z={z} at={tk[1]} until={tk[2]} />
+            <RecOutline r={ROW_FEE} z={z} at={tk[2]} until={tk[3]} />
+          </>
+        )}
+      </StudentMag>
+      <Leader y0={SP(0, TAG.y + 15).y} x1={COL} y1={RSVP_MAG_TOP + 90} at={tk[3] - 0.05} until={RSVP_TAP} />
+      <StudentMag recT={rec} rect={COND_RECT} top={RSVP_MAG_TOP} at={tk[3]} until={RSVP_TAP}>{(z) => <Mark b={TAG} z={z} at={tk[3] + 0.15} pad={3} />}</StudentMag>
+      {t >= TK_LIFT && (
         <div
           style={{
-            position: 'absolute', left: tr.x + fly * 1700, top: tr.y - fly * 60, width: tr.w, height: tr.h, overflow: 'hidden', borderRadius: 22, border: `3px solid ${color.borderInk}`,
-            boxShadow: `8px 8px 0 ${color.borderInk}`, boxSizing: 'content-box', transform: `rotate(${fly * 8}deg) scale(${1 + 0.15 * fly})`,
+            position: 'absolute', left: src.x + (TK_X - src.x) * lift + fly * 1500, top: src.y + (TK_Y - src.y) * lift - fly * 60, overflow: 'hidden', borderRadius: 22,
+            border: `3px solid ${color.borderInk}`, boxShadow: `8px 8px 0 ${color.borderInk}`, transform: `rotate(${-2 * lift + fly * 8}deg)`, transformOrigin: '0 0', opacity: 1 - prog(T, TK_FLY1 - 0.1, TK_FLY1),
           }}
         >
-          <Crop R={S} recT={34.6} rect={TICKET} zoom={g.k} />
+          <Crop R={S} recT={34.6} rect={TICKET} zoom={tz} />
         </div>
       )}
     </>
   );
 };
+
+/** 音效對位表（影片絕對秒數），與上方動畫共用同一組常數 */
+export const STUDENT_SFX: { t: number; kind: string; pan?: number; dur?: number; n?: number }[] = (() => {
+  const L = -0.4, R = 0.3, tm = nowTm(), tk = rsvpTicks(), t1 = T1;
+  return [
+    { t: A + NOW_TYPE0, kind: 'type', dur: tm - NOW_TYPE0, n: 11, pan: L },
+    { t: A + 0.4, kind: 'line', pan: R },
+    { t: A + 0.5, kind: 'pop', pan: R },
+    { t: A + tm, kind: 'tick', pan: R },
+    { t: A + NOW_TAP, kind: 'click', pan: L },
+    { t: B + 1.7, kind: 'line', pan: L },
+    { t: B + 1.9, kind: 'pop', pan: R },
+    { t: t1 - 0.6, kind: 'line', pan: R },
+    { t: t1, kind: 'hero', pan: R },
+    { t: t1 + 0.4, kind: 'pop', pan: R },
+    { t: t1 + 0.6, kind: 'tick', pan: R },
+    { t: B + 5.3, kind: 'pop', pan: R },
+    { t: B + 5.5, kind: 'tick', pan: R },
+    { t: C + 0.4, kind: 'pop', pan: R },
+    { t: C + tk[1], kind: 'tick', pan: R },
+    { t: C + tk[2], kind: 'tick', pan: R },
+    { t: C + tk[3], kind: 'pop', pan: R },
+    { t: C + tk[3] + 0.15, kind: 'tick', pan: R },
+    { t: C + RSVP_TAP, kind: 'click', pan: L },
+    { t: C + FLIP, kind: 'flip', pan: L },
+    { t: C + TK_LIFT, kind: 'pop', pan: R },
+    { t: TK_FLY0, kind: 'whoosh', pan: 0.8 },
+  ];
+})();
 
 // ---------- s-compare ----------
 export const SCompare: React.FC = () => <CompareCard before="Dcard、IG：不知道哪一社收新手" after={`一句話：找到美術社，${N_SECONDS} 秒報名`} at={0} big={N_SECONDS} />;
@@ -243,9 +289,12 @@ export const SideSubs: React.FC = () => {
   const t = useT();
   const s = sideSubs.find((x) => t >= x.start && t < x.end);
   if (!s) return null;
-  const o = interpolate(t, [s.start, s.start + 0.15, s.end - 0.15, s.end], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const end = s.start >= beatStart('s-rsvp') ? Math.min(s.end, RSVP_OUT) : s.end; // 對照卡進場前完全離場
+  if (t >= end) return null;
+  const o = interpolate(t, [s.start, s.start + 0.15, end - 0.18, end], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const y = -24 * prog(t, end - 0.18, end, Easing.in(Easing.quad));
   return (
-    <div style={{ position: 'absolute', left: MAG_LEFT, maxWidth: 960, top: 96, display: 'flex', alignItems: 'flex-start', opacity: o }}>
+    <div style={{ position: 'absolute', left: COL, maxWidth: 1120, top: CARD_TOP, display: 'flex', alignItems: 'flex-start', opacity: o, transform: `translateY(${y}px)` }}>
       <div
         style={{
           ...display, fontSize: 80, lineHeight: 1.25, textWrap: 'balance', transform: 'rotate(1deg)', transformOrigin: '0 0', color: color.fg, background: color.surface, border: `3px solid ${color.borderInk}`,
