@@ -22,9 +22,11 @@ export const OfficerAskBubbles: React.FC<{ fires: number[][] }> = ({ fires }) =>
           const x0 = HB_BIG.x + 36 + 112 + 28 + 72 * ROW_CHARS[i] + 70, y0 = c.y;
           const k = prog(u, 0.12, FLIGHT, (x) => x * x * x); // 先慢後快，像被丟出去
           const grow = prog(u, 0, 0.2, springEase);
-          const x = x0 + k * (2160 - x0), y = y0 - k * (240 + i * 50);
+          // 安全區 x 80–1840、y 80–1000：起點往左收，往右上飛到 x≤1740 就淡出（「飛向畫面外」改成「淡出」）
+          const sx = Math.min(x0, 1772); // 第三列問題字尾到 1714，氣泡不能壓字
+          const x = sx + k * (Math.max(sx, 1740) - sx), y = y0 - k * Math.min(240 + i * 50, y0 - 140);
           return (
-            <div key={`${i}-${j}`} style={{ position: 'absolute', left: x - 55, top: y - 39, width: 110, height: 78, transform: `scale(${grow}) rotate(${-10 * k}deg)` }}>
+            <div key={`${i}-${j}`} style={{ position: 'absolute', left: x - 55, top: y - 39, width: 110, height: 78, opacity: 1 - prog(k, 0.55, 1), transform: `scale(${grow}) rotate(${-10 * k}deg)` }}>
               <div style={{ position: 'absolute', left: 14, bottom: -14, width: 28, height: 28, background: color.surface, border: `3px solid ${color.borderInk}`, borderTop: 'none', borderRight: 'none', transform: 'rotate(-30deg) skewX(20deg)' }} />
               <div
                 style={{

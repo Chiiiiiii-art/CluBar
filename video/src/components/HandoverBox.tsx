@@ -9,7 +9,7 @@ const PW = 788; // 問題面板外寬（含框）：36 + 112 + 28 + 72px×8 字 
 const PAD = '32px 36px';
 const MARK = 112;
 const GAP = 28;
-const LEG_H = 78;
+const LEG_H = 86;
 export const HB_SCALE = 0.62;
 /** 打勾時刻的「中右」版（pop）：縮 0.5，右緣離畫面 154px（鏡頭慢推到 1.05 後仍 ≥ 96px），不壓視窗 */
 export const HB_POP_SCALE = 0.5;
@@ -47,8 +47,8 @@ const Mark: React.FC<{ checked: boolean; pop: number; wobble?: number; pulse?: n
 const Legend: React.FC = () => (
   <div
     style={{
-      boxSizing: 'border-box', height: LEG_H, padding: '12px 36px', lineHeight: '48px', whiteSpace: 'nowrap', fontFamily, fontWeight: 700, fontSize: 40, color: color.fg,
-      background: color.surface, border: `3px solid ${color.borderInk}`, borderRadius: 999, boxShadow: `4px 4px 0 ${color.borderInk}`, transform: 'rotate(1.5deg)',
+      boxSizing: 'border-box', height: LEG_H, padding: '12px 36px', lineHeight: '56px', whiteSpace: 'nowrap', fontFamily, fontWeight: 700, fontSize: 48, // 縮到 0.5 仍有 24px（A10） color: color.fg,
+      background: color.surface, border: `3px solid ${color.borderInk}`, borderRadius: 999, boxShadow: `6px 6px 0 ${color.borderInk}`, transform: 'rotate(2deg)',
     }}
   >
     ？＝還要問人的事
@@ -101,11 +101,12 @@ export const HandoverBox: React.FC<{
         const pu = checked && pulse !== undefined ? bump(t, pulse + i * 0.1, 0.45) : 0;
         const isHero = i === 2 && hero > 0 && checked;
         return (
-          <div key={q} style={{ display: 'flex', alignItems: 'center', gap: GAP, opacity: appear, transform: `translateX(${(1 - appear) * 50}px)` }}>
+          <div key={q} style={{ display: 'flex', alignItems: 'center', gap: GAP, opacity: appear * (i === 2 ? 1 : 1 - hero), // 高潮時只留第三個打勾當焦點（A11）
+ transform: `translateX(${(1 - appear) * 50}px)` }}>
             <div style={{ position: 'relative', zIndex: isHero ? 9 : 0, transform: isHero ? `translate(${heroDx * hero}px, ${heroDy * hero}px) scale(${1 + hs})` : undefined }}>
               <Mark checked={checked} pop={appear * pop} wobble={wob} pulse={Math.max(pl, pu)} />
             </div>
-            <div style={{ ...display, fontSize: 72, color: color.fg, whiteSpace: 'nowrap' }}>{q}</div>
+            <div style={{ ...display, fontSize: 72, color: color.fg, whiteSpace: 'nowrap', opacity: 1 - hero }}>{q}</div>
           </div>
         );
       })}
@@ -154,11 +155,11 @@ export const HandoverBox: React.FC<{
       >
         <div
           style={{
-            position: 'absolute', inset: 0, background: color.surface, border: `3px solid ${color.borderInk}`, borderRadius: 28, boxShadow: `6px 6px 0 ${color.borderInk}`, opacity: prog(k, 0, 0.5),
+            position: 'absolute', inset: 0, background: color.surface, border: `3px solid ${color.borderInk}`, borderRadius: 28, boxShadow: `6px 6px 0 ${color.borderInk}`, opacity: prog(k, 0, 0.5) * (1 - hero),
           }}
         />
         <div style={{ position: 'relative' }}>{asksCol}</div>
-        {showLegend && <div style={{ position: 'relative', opacity: legendIn }}><Legend /></div>}
+        {showLegend && <div style={{ position: 'relative', opacity: legendIn * (1 - hero) }}><Legend /></div>}
       </div>
     </AbsoluteFill>
   );

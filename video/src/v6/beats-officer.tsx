@@ -43,10 +43,11 @@ const OCard: React.FC<{ cx: number; cy: number; w: number; h: number; style?: Re
 );
 
 /** 進場（彈簧上浮）× 出場（快退）係數 */
-const enterExit = (t: number, a: number, b?: number) => {
+const enterExit = (t: number, a: number, b?: number, hard = false) => {
   const e = prog(t, a, a + 0.3, springEase);
   const x = b === undefined ? 0 : prog(t, b, b + 0.3, inOut);
-  return { e, x, o: Math.min(1, prog(t, a, a + 0.15)) * (1 - x) };
+  // hard＝硬切進場（接在上一張卡退完的那一格，不留空白、不交疊）
+  return { e, x, o: (hard ? (t >= a ? 1 : 0) : Math.min(1, prog(t, a, a + 0.15))) * (1 - x) };
 };
 
 /** 錄影座標上的 4px 深墨外框，沿順時針「畫出來」（clip 由左往右展開）；不在網頁上塗色 */
@@ -84,12 +85,24 @@ const askFires = () => {
   const f = (n: number) => bt('o-before', 2.4, n) + OV_BEFORE;
   return [[f(0), f(3)], [f(1), f(4)], [f(2)]];
 };
+/** 角落出處：大貼紙（≥44px、傾斜、硬陰影），取代 Beat 預設的小字（A10） */
+const BigNote: React.FC = () => {
+  const t = useT();
+  const dur = beat('o-before').dur + OV_BEFORE;
+  const o = prog(t, 0.2, 0.5) * (1 - prog(t, dur - 0.5, dur - 0.2));
+  return (
+    <div style={{ position: 'absolute', left: 96, bottom: 210, padding: '10px 26px', ...display, fontSize: 44, color: color.fg, background: color.surface, border: `3px solid ${color.borderInk}`, borderRadius: 16, boxShadow: `5px 5px 0 ${color.borderInk}`, transform: 'rotate(-2deg)', opacity: o }}>
+      {beat('o-before').note}
+    </div>
+  );
+};
 export const OBefore: React.FC = () => {
   const fires = askFires();
   return (
     <>
       <HandoverBox items={ITEMS} asks={ASKS} done={0} wobble fires={fires} />
       <OfficerAskBubbles fires={fires} />
+      <BigNote />
     </>
   );
 };
@@ -110,7 +123,7 @@ const OfficerInviteHero: React.FC<{ tClick: number; tStamp: number }> = ({ tClic
   const t = useT();
   const { e, x, o } = enterExit(t, B1.card, B1.tSwap);
   const press = 1 - 0.03 * bump(t, tClick, 0.18);
-  const rec = Math.min(2.6, t + (2.4 - tClick)); // 錄影 2.4 秒點擊；停在點下後，不播綠色成功列
+  const rec = Math.min(2.4, t + (2.4 - tClick)); // 錄影 2.4 秒點擊；停在點下那一刻，按鈕不變灰粉（之後由「已交接」章蓋住）
   const cw = INVITE.w * Z, ch = INVITE.h * Z;
   const s = prog(t, tStamp, tStamp + 0.26, springEase); // 彈簧蓋章 260ms
   return (
@@ -118,11 +131,11 @@ const OfficerInviteHero: React.FC<{ tClick: number; tStamp: number }> = ({ tClic
       <OCard cx={960} cy={470} w={cw} h={ch + 104} pad={40}>
         <div style={{ ...display, fontSize: 60, color: color.fg, height: 80 }}>待確認的社長交接邀請</div>
         <div style={{ marginTop: 24, borderRadius: 20, overflow: 'hidden', width: cw, height: ch }}>
-          <Crop R={HO} recT={rec} rect={INVITE} zoom={Z}>{(z) => <Cursor m={HO.m} recT={rec} zoom={z} />}</Crop>
+          <div style={{ width: '100%', height: '100%', filter: `saturate(${0.55 * (1 - prog(t, tStamp, tStamp + 0.2))})` }}><Crop R={HO} recT={rec} rect={INVITE} zoom={Z}>{(z) => <Cursor m={HO.m} recT={rec} zoom={z} />}</Crop></div>
         </div>
       </OCard>
       {s > 0 && (
-        <div style={{ position: 'absolute', left: 960 + cw / 2 - 250, top: 470 - (ch + 104) / 2 - 150, width: 300, height: 300, opacity: Math.min(1, s * 3), transform: `rotate(${-8 + 6 * s}deg) scale(${1.6 - 0.6 * s})` }}>
+        <div style={{ position: 'absolute', left: 960 + cw / 2 - 402, top: 470 + 52 - 150, width: 300, height: 300, opacity: Math.min(1, s * 3), transform: `rotate(${-8 + 6 * s}deg) scale(${1.6 - 0.6 * s})` }}>
           <ScallopStamp size={280} state="demo" shadowPx={6} borderPx={3} />
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', ...display, fontSize: 68, color: color.fg }}>已交接</div>
         </div>
@@ -133,7 +146,7 @@ const OfficerInviteHero: React.FC<{ tClick: number; tStamp: number }> = ({ tClic
 
 const OfficerRoleCard: React.FC<{ tRole: number; out: number }> = ({ tRole, out }) => {
   const t = useT();
-  const { e, o } = enterExit(t, B1.tSwap + 0.3, out); // 邀請卡退完才進場，不交疊
+  const { e, o } = enterExit(t, B1.tSwap + 0.3, out, true); // 邀請卡退完才進場，不交疊
   const role = ev(HO, 'roleBadge');
   return (
     <div style={{ position: 'absolute', inset: 0, opacity: o, transform: `translateY(${(1 - e) * 50}px)` }}>
@@ -165,15 +178,17 @@ export const OBox1: React.FC = () => {
 const HINT: Rect = { x: 88, y: 80, w: 640, h: 64 };
 const PROC: Rect = { x: 104, y: 140, w: 496, h: 256 };
 const TIP: Box = { x: 112, y: 290, width: 428, height: 100 };
-const b2 = () => ({ tClick: 1.95, tProc: 2.3, tTip: bt('o-box2', 3.3), tCheck: bt('o-box2', 4.2) });
+const b2 = () => ({ tClick: 1.95, tProc: 2.4, tTip: bt('o-box2', 3.3), tCheck: bt('o-box2', 4.2) });
 
 const OfficerHintCard: React.FC<{ tClick: number }> = ({ tClick }) => {
   const t = useT();
-  const { e, x, o } = enterExit(t, 0.25, tClick + 0.15);
+  const { e, x } = enterExit(t, 0.25, tClick + 0.15);
+  const o = Math.min(1, prog(t, 0.25, 0.4)) * (1 - prog(t, tClick + 0.3, tClick + 0.45));
   const press = 1 - 0.03 * bump(t, tClick, 0.18);
   const rec = Math.min(2.1, t + (2.1 - tClick)); // 點下後頁面就換了，卡片停在點擊瞬間
+  // 共用元素：提示條往上縮成流程卡的標題列位置（y≈260），完全消失後流程卡才進場，不交疊
   return (
-    <div style={{ position: 'absolute', inset: 0, opacity: o, transform: `translateY(${(1 - e) * 50 - x * 60}px) scale(${(0.92 + 0.08 * e) * press})`, transformOrigin: `${CX}px 470px` }}>
+    <div style={{ position: 'absolute', inset: 0, opacity: o, transform: `translateY(${(1 - e) * 50 + x * (260 - 470)}px) scale(${(0.92 + 0.08 * e) * press}, ${(0.92 + 0.08 * e) * press * (1 - 0.75 * x)})`, transformOrigin: `${CX}px 470px` }}>
       <OCard cx={CX} cy={470} w={HINT.w * Z} h={HINT.h * Z}>
         <Crop R={PR} recT={rec} rect={HINT} zoom={Z}>{(z) => <Cursor m={PR.m} recT={rec} zoom={z} />}</Crop>
       </OCard>
@@ -183,16 +198,16 @@ const OfficerHintCard: React.FC<{ tClick: number }> = ({ tClick }) => {
 
 const OfficerProcCard: React.FC<{ at: number; tTip: number; dimAt: number }> = ({ at, tTip, dimAt }) => {
   const t = useT();
-  const { e, o } = enterExit(t, at);
-  const dim = 0.25 * prog(t, dimAt, dimAt + 0.3) * (1 - prog(t, dimAt + 1.1, dimAt + 1.4)); // 打勾時退一點，焦點給打勾
+  const { e, o } = enterExit(t, at, undefined, true);
+  const dim0 = 0.25 * prog(t, dimAt, dimAt + 0.3) * (1 - prog(t, dimAt + 1.1, dimAt + 1.4)); // 打勾時退一點，焦點給打勾
   return (
-    <div style={{ position: 'absolute', inset: 0, opacity: o * (1 - dim), transform: `translateY(${(1 - e) * 60}px) scale(${0.94 + 0.06 * e})`, transformOrigin: `${CX}px 450px` }}>
+    <div style={{ position: 'absolute', inset: 0, opacity: o * (1 - dim0), clipPath: `inset(0 0 ${1080 - (450 - (PROC.h * Z) / 2) - (0.25 + 0.75 * e) * (PROC.h * Z + 12)}px 0)` }}>{/* 從提示條收進去的標題列往下展開（字不變形） */}
       <OCard cx={CX} cy={450} w={PROC.w * Z} h={PROC.h * Z}>
         <div style={fadeRight}>
           <Crop R={PR} recT={6.0} rect={PROC} zoom={Z}>{(z) => <InkRing b={TIP} z={z} at={tTip} pad={0} dur={0.4} />}</Crop>
         </div>
       </OCard>
-      <Chip text="學長姐留的" k={prog(t, tTip + 0.25, tTip + 0.5, springEase)} tilt={2} style={{ right: 1920 - (CX - (PROC.w * Z) / 2) - 40, top: 450 - (PROC.h * Z) / 2 + (TIP.y - PROC.y) * Z + 40 }} />
+      <Chip text="本社幹部留的" k={prog(t, tTip + 0.25, tTip + 0.5, springEase)} tilt={2} style={{ right: 1920 - (CX - (PROC.w * Z) / 2) - 40, top: 450 - (PROC.h * Z) / 2 + (TIP.y - PROC.y) * Z + 40 }} />
     </div>
   );
 };
@@ -223,7 +238,7 @@ const BLANK: Rect = { x: 1000, y: 374, w: 40, h: 24 };
 const b3 = () => {
   const tClick = bt('o-box3', 0.9);
   const tRes = bt('o-box3', 2.3);
-  const lines = RES_LINES.map((_, i) => tRes + 0.25 + i * 0.2);
+  const lines = RES_LINES.map((_, i) => tRes - 0.3 + i * 0.2); // 第一行在卡片出現那一格就已寫完
   return { tClick, tScan: tClick + 0.2, tRes, lines, tRing: bt('o-box3', 3.4), tCheck: bt('o-box3', 3.7, 1) };
 };
 
@@ -277,7 +292,7 @@ const OfficerUploadCard: React.FC<{ tClick: number; tScan: number; out: number }
 
 const OfficerResultCard: React.FC<{ tRes: number; lines: number[]; tRing: number; dimAt: number }> = ({ tRes, lines, tRing, dimAt }) => {
   const t = useT();
-  const { e, o } = enterExit(t, tRes);
+  const { e, o } = enterExit(t, tRes, undefined, true);
   const dim = 0.7 * prog(t, dimAt, dimAt + 0.3) * (1 - prog(t, dimAt + 1.35, dimAt + 1.7)); // 第三個打勾飛到中央時退到背景
   const missing = MISSING();
   return (
@@ -309,8 +324,8 @@ export const OBox3: React.FC = () => {
   const cardL = CX3 - (r.w * Z) / 2, cardT = CY3 - (r.h * Z) / 2;
   return (
     <>
-      <Sequence from={0} durationInFrames={sf(tRes + 0.4)} layout="none">
-        <OfficerUploadCard tClick={tClick} tScan={tScan} out={tRes - 0.05} />
+      <Sequence from={0} durationInFrames={sf(tRes)} layout="none">
+        <OfficerUploadCard tClick={tClick} tScan={tScan} out={tRes - 0.3} />
       </Sequence>
       <OfficerResultCard tRes={tRes} lines={lines} tRing={tRing} dimAt={tCheck - 0.35} />
       <Chip text="AI 解析" k={chipK} tilt={-2} style={{ left: cardL + 28, top: cardT - 34 }} />
@@ -331,7 +346,7 @@ export const OCompare: React.FC = () => (
 
 /** 本段各拍的 Beat 設定（cam、overlap），V6.tsx 會套用 */
 export const OFFICER_OPTS: Record<string, BeatOpts> = {
-  'o-before': { cam: false, overlap: OV_BEFORE },
+  'o-before': { cam: false, overlap: OV_BEFORE, note: false },
   'o-box1': { cam: { from: 1, to: 1.014 } },
   'o-box2': { cam: { from: 1.014, to: 1.027 } },
   'o-box3': { cam: { from: 1.027, to: 1.04 } },
@@ -373,7 +388,7 @@ export const OFFICER_SFX: { t: number; kind: string; pan?: number }[] = (() => {
   at('o-box3', o3.tClick + 0.1, 'pop', -0.4);
   at('o-box3', o3.tScan, 'scan');
   at('o-box3', o3.tRes, 'land');
-  o3.lines.forEach((x) => at('o-box3', x, 'type', -0.1));
+  o3.lines.slice(1).forEach((x) => at('o-box3', x, 'type', -0.1)); // 第一行跟卡片同時出現（land）
   at('o-box3', o3.tRing, 'tick');
   at('o-box3', o3.tCheck, 'hero');
   // o-compare：CompareCard 內部時間（以前落地 0、劃掉 1.3、箭頭 1.9、現在卡 1.9）
