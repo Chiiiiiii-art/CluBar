@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, spring, useVideoConfig } from 'remotion';
 import { color, dotPaper } from '../tokens';
 import { display, fontFamily } from '../font';
-import { inOut, outSoft, prog, springEase, useT } from '../time';
+import { inOut, prog, springEase, useT } from '../time';
 
 // 「標籤：內文」拆成兩行；沒有冒號就只有內文
 const split = (s: string) => {
@@ -93,7 +93,8 @@ export const CompareCard: React.FC<{ before: string; after: string; at: number; 
   const arrow = prog(t, 1.9, 2.15, springEase); // 箭頭跟現在卡同一拍進場，不指向空白;
   const crash = spring({ frame: (t - 1.9) * fps, fps, config: { damping: 9, stiffness: 170 } });
   const slide = prog(t, 1.6, 2.0, inOut); // 「以前」先落在中央，現在卡進場前往左讓位
-  const shown = big === undefined ? 0 : Math.round(big * outSoft(prog(t - 2.1, 0, 0.9)));
+  // 不跑數字：跑動的數字會被看成計數器／人氣數字，直接隨卡片蓋章出終值
+  const shown = big ?? 0;
   const card: React.CSSProperties = { width: 800, minHeight: 440, padding: '56px 52px', boxSizing: 'border-box', borderRadius: 32 };
   return (
     <AbsoluteFill style={{ ...dotPaper, fontFamily, justifyContent: 'center', paddingBottom: 140 }}>
