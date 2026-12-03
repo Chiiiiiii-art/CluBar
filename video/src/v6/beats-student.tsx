@@ -1,7 +1,7 @@
 import { Easing, interpolate, spring } from 'remotion';
 import React from 'react';
 import { color } from '../tokens';
-import { fontFamily } from '../font';
+import { display } from '../font';
 import { inOut, prog, springEase, useT } from '../time';
 import { onBeat } from '../timeline';
 import { CompareCard } from '../components/CompareCard';
@@ -14,7 +14,9 @@ import { S, Crop, Mark, TapRing, sm, REASON, phone, visStart } from './shared';
 const A = visStart('s-now1'), B = visStart('s-ai'), C = visStart('s-rsvp');
 const FX = 335; // 手機重點區在畫面上的水平中心（右側留給字幕與放大鏡）
 const FY = 540;
-const MAG_LEFT = 900;
+const MAG_LEFT = 720; // 手機右緣約 640 + 80；字幕卡與放大鏡同一條左緣
+const MAG_TOP = 420; // 字幕卡（兩行）底緣之下
+const DIM = (k: number): React.CSSProperties => ({ opacity: 1 - 0.65 * k, filter: `grayscale(${0.6 * k})` }); // 放大鏡出現時淡化來源手機
 
 /** 時間（影片秒）, 手機倍率, 重點區在螢幕上的 x, y（錄影 CSS 座標；該點會被置於畫面 FX,FY） */
 type KF = [number, number, number, number];
@@ -56,8 +58,8 @@ const KFS: KF[] = [
   [C, 1.35, 195, 365],
   [C + 0.55, 1.35, 195, 140], // 資訊區：時間／地點／費用
   [C + 2.0, 1.35, 195, 140],
-  [C + 2.4, 2.3, 73, 314], // 零基礎可：推近到字讀得到
-  [C + 3.3, 2.3, 73, 314],
+  [C + 2.4, 2.0, 73, 314], // 零基礎可：推近到字讀得到
+  [C + 3.3, 2.0, 73, 314],
   [C + 3.75, 1.35, 300, 700], // 卡位鈕
   [C + 3.9, 1.35, 300, 700],
   [C + 4.6, 1.35, 195, 300], // 入場券
@@ -65,12 +67,12 @@ const KFS: KF[] = [
 ];
 
 // ---------- 小元件（畫面座標） ----------
-/** 閃光：兩個框同時閃時用，spark 光暈向外擴散 */
-const Flash: React.FC<{ r: { x: number; y: number; w: number; h: number }; at: number }> = ({ r, at }) => {
+/** 描邊：實心 4px 深墨框（取代模糊光暈）；at 起畫，until 前最後 0.2 秒淡出 */
+const Outline: React.FC<{ r: { x: number; y: number; w: number; h: number }; at: number; until?: number }> = ({ r, at, until = at + 0.9 }) => {
   const t = useT();
-  const k = prog(t, at, at + 0.5);
-  if (t < at || k >= 1) return null;
-  return <div style={{ position: 'absolute', left: r.x - 6, top: r.y - 6, width: r.w + 12, height: r.h + 12, borderRadius: 16, boxShadow: `0 0 ${24 * k}px ${10 + 28 * k}px ${color.spark}`, opacity: 1 - k, pointerEvents: 'none' }} />;
+  const o = prog(t, at, at + 0.12) * (1 - prog(t, until - 0.2, until));
+  if (o <= 0) return null;
+  return <div style={{ position: 'absolute', left: r.x - 6, top: r.y - 6, width: r.w + 12, height: r.h + 12, boxSizing: 'border-box', border: `4px solid ${color.fg}`, borderRadius: 14, opacity: o, pointerEvents: 'none' }} />;
 };
 
 /** 畫出來的線（SVG path，pathLength 1） */
@@ -85,7 +87,7 @@ const Line: React.FC<{ d: string; at: number; dur: number; w?: number }> = ({ d,
 };
 
 /** S6 放大鏡：從手機重點區拉一條引線，放大鏡沿引線長出來；放在右欄字幕下方（top） */
-const StudentMag: React.FC<{ recT: number; rect: Rect; zoom: number; box: Box; at: number; markAt: number; src: { x: number; y: number }; top: number; until?: number; pad?: number }> = ({ recT, rect, zoom, box, at, markAt, src, top, until = 999, pad }) => {
+const StudentMag: React.FC<{ recT: number; rect: Rect; zoom: number; box: Box; at: number; markAt: number; src: { x: number; y: number }; top: number; until?: number; pad?: number; fade?: string }> = ({ recT, rect, zoom, box, at, markAt, src, top, until = 999, pad, fade }) => {
   const t = useT();
   const w = rect.w * zoom, h = rect.h * zoom, ly = top + h / 2;
   const lk = prog(t, at, at + 0.18, inOut);
@@ -104,7 +106,9 @@ const StudentMag: React.FC<{ recT: number; rect: Rect; zoom: number; box: Box; a
           boxShadow: `8px 8px 0 ${color.borderInk}`, opacity: mk * out, transform: `scale(${0.3 + 0.7 * mk})`, transformOrigin: '0 50%',
         }}
       >
-        <Crop R={S} recT={recT} rect={rect} zoom={zoom}>{(z) => <Mark b={box} z={z} at={markAt} pad={pad} />}</Crop>
+        <div style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}>
+          <Crop R={S} recT={recT} rect={rect} zoom={zoom}>{(z) => <Mark b={box} z={z} at={markAt} pad={pad} />}</Crop>
+        </div>
       </div>
     </>
   );
@@ -112,7 +116,7 @@ const StudentMag: React.FC<{ recT: number; rect: Rect; zoom: number; box: Box; a
 
 // ---------- s-now1 ----------
 const WORD_NOBASE: Box = { x: 189, y: 108, width: 50, height: 24 }; // 搜尋框裡打完的「沒基礎」
-const SEARCH_RECT: Rect = { x: 40, y: 88, w: 330, h: 60 };
+const SEARCH_RECT: Rect = { x: 8, y: 76, w: 374, h: 86 }; // 搜尋列整條 + 邊距，不切到圖示與按鈕
 
 export const SNow1: React.FC = () => {
   const t = useBeatT();
@@ -121,13 +125,15 @@ export const SNow1: React.FC = () => {
   const tm = onBeat(A + 2.95) - A; // 打完「沒基礎」後的拍點
   return (
     <>
-      {phone(rec, (z) => (
-        <>
-          {t >= tm && <Mark b={WORD_NOBASE} z={z} at={tm} pad={3} />}
-          <TapRing x={340} y={118} z={z} at={3.8} />
-        </>
-      ), g.k, g.cx, g.cy)}
-      <StudentMag recT={rec} rect={SEARCH_RECT} zoom={2.6} box={WORD_NOBASE} at={0.4} markAt={tm + 0.05} pad={3} src={P(g, 300, 118)} top={380} />
+      <div style={DIM(prog(t, 0.4, 0.8))}>
+        {phone(rec, (z) => (
+          <>
+            {t >= tm && <Mark b={WORD_NOBASE} z={z} at={tm} pad={3} />}
+            <TapRing x={340} y={118} z={z} at={3.8} />
+          </>
+        ), g.k, g.cx, g.cy)}
+      </div>
+      <StudentMag recT={rec} rect={SEARCH_RECT} zoom={2} box={WORD_NOBASE} at={0.4} markAt={tm + 0.05} pad={3} src={P(g, 300, 118)} top={MAG_TOP} />
     </>
   );
 };
@@ -147,12 +153,13 @@ export const SAi: React.FC = () => {
   const p1 = t < 5.0;
   const rec = p1 ? 8.6 + t : 16.7 + (t - 5.0);
   const lineAt = 2.1;
+  const dim = p1 ? prog(t, t1 + 0.4, t1 + 0.8) : prog(t, 5.3, 5.6); // 放大鏡在時淡化手機
   const c0 = P(g, 251, 85), c1 = P(g, 206, 664);
   const x1 = P(g, 385, 90), x2 = P(g, 385, 640);
   const d = `M ${c0.x} ${c0.y} C ${x1.x} ${x1.y}, ${x2.x} ${x2.y}, ${c1.x} ${c1.y}`;
   return (
     <>
-      <div style={{ position: 'absolute', inset: 0, transformOrigin: `${FX}px ${FY}px`, transform: `scale(${Sc})` }}>
+      <div style={{ position: 'absolute', inset: 0, transformOrigin: `${FX}px ${FY}px`, transform: `scale(${Sc})`, ...DIM(dim) }}>
         {phone(rec, (z) => (
           <>
             {p1 && t >= 1.9 && <Mark b={CHIP_WORD} z={z} at={1.9} pad={3} />}
@@ -162,10 +169,10 @@ export const SAi: React.FC = () => {
         ), g.k, g.cx, g.cy)}
       </div>
       {p1 && t < t1 + 0.4 && <Line d={d} at={lineAt} dur={0.6} />}
-      {p1 && <Flash r={PR(g, { ...CHIP_WORD, x: CHIP_WORD.x - 3, y: CHIP_WORD.y - 3, width: 54, height: 28 })} at={t1} />}
-      {p1 && <Flash r={PR(g, { ...REASON, x: REASON.x - 4, y: REASON.y - 4, width: REASON.width + 8, height: REASON.height + 8 })} at={t1} />}
-      {p1 && <StudentMag recT={rec} rect={{ x: 24, y: 648, w: 342, h: 52 }} zoom={2.6} box={REASON} at={t1 + 0.4} markAt={t1 + 0.6} src={P(g, 360, 674)} top={430} until={5.0} />}
-      {!p1 && <StudentMag recT={rec} rect={{ x: 8, y: 348, w: 300, h: 34 }} zoom={3} box={POST} at={5.3} markAt={5.5} src={P(g, 160, 365)} top={430} />}
+      {p1 && <Outline r={PR(g, { ...CHIP_WORD, x: CHIP_WORD.x - 3, y: CHIP_WORD.y - 3, width: 54, height: 28 })} at={t1} until={t1 + 0.5} />}
+      {p1 && <Outline r={PR(g, { ...REASON, x: REASON.x - 4, y: REASON.y - 4, width: REASON.width + 8, height: REASON.height + 8 })} at={t1} until={t1 + 0.5} />}
+      {p1 && <StudentMag recT={rec} rect={{ x: 24, y: 648, w: 342, h: 52 }} zoom={2} box={REASON} at={t1 + 0.4} markAt={t1 + 0.6} src={P(g, 360, 674)} top={MAG_TOP} until={5.0} />}
+      {!p1 && <StudentMag recT={rec} rect={{ x: 8, y: 353, w: 300, h: 26 }} zoom={2} box={POST} at={5.3} markAt={5.5} src={P(g, 160, 365)} top={MAG_TOP} />}
     </>
   );
 };
@@ -173,17 +180,17 @@ export const SAi: React.FC = () => {
 // ---------- s-rsvp ----------
 const ROWS: Rect[] = [
   { x: 34, y: 88, w: 104, h: 26 },
-  { x: 34, y: 126, w: 176, h: 28 },
+  { x: 34, y: 126, w: 236, h: 28 },
   { x: 34, y: 164, w: 54, h: 26 },
 ];
 const TAG = sm.beginnerTag.box;
 const FLIP = onBeat(C + 3.8) - C; // 卡位 → 已卡位
 const TICKET: Rect = { x: 20, y: 195, w: 345, h: 196 };
-/** 放大時手機右側淡出，停在字幕卡左緣（860）−40 之內；倍率小時不套用 */
-const rightFade = (k: number): React.CSSProperties => {
-  const m = prog(k, 1.5, 2.1);
+/** 放大時手機右側淡出，停在字幕卡左緣（720）−20 之內；倍率小時不套用 */
+const rightFade = (g: G): React.CSSProperties => {
+  const m = prog(g.cx + 195 * g.k + 17, 625, 700); // 以手機右緣位置決定，不看倍率
   if (m <= 0) return {};
-  const a = 2400 - m * 1700, b = 2400 - m * 1580;
+  const a = 2400 - m * 1840, b = 2400 - m * 1740;
   const mask = `linear-gradient(to right, black 0, black ${a}px, transparent ${b}px)`;
   return { maskImage: mask, WebkitMaskImage: mask };
 };
@@ -201,17 +208,16 @@ export const SRsvp: React.FC = () => {
   const tr = PR(mkG(C + 4.7, KFS), toBox(TICKET));
   return (
     <>
-      <div style={{ position: 'absolute', inset: 0, opacity: 1 - stage, transform: `translateX(${-140 * stage}px)`, ...rightFade(g.k) }}>
+      <div style={{ position: 'absolute', inset: 0, opacity: 1 - stage, transform: `translateX(${-140 * stage}px)`, ...rightFade(g) }}>
         {phone(rec, (z) => (
           <>
-            {!done && [0, 1, 2].map((i) => t >= tk[i] && t < tk[i + 1] && <Mark key={i} b={toBox(ROWS[i])} z={z} at={tk[i]} />)}
             {!done && t >= tk[3] && <Mark b={TAG} z={z} at={tk[3]} pad={3} />}
             {!done && <TapRing x={336} y={806} z={z} at={3.7} />}
           </>
         ), g.k, g.cx, g.cy)}
       </div>
-      {!done && [0, 1, 2].map((i) => <Flash key={i} r={PR(g, toBox({ ...ROWS[i], x: ROWS[i].x - 2, w: ROWS[i].w + 4 }))} at={tk[i]} />)}
-      {!done && <Flash r={PR(g, { ...TAG, x: TAG.x - 3, y: TAG.y - 3, width: TAG.width + 6, height: TAG.height + 6 })} at={tk[3]} />}
+      {/* 地點 → 費用 → 零基礎可（略過「時間待定」）：前兩項只描邊，spark 只給零基礎可 */}
+      {!done && [1, 2].map((i) => <Outline key={i} r={PR(g, toBox(ROWS[i]))} at={tk[i]} until={tk[i + 1]} />)}
       {t >= 4.7 && (
         <div
           style={{
@@ -239,11 +245,11 @@ export const SideSubs: React.FC = () => {
   if (!s) return null;
   const o = interpolate(t, [s.start, s.start + 0.15, s.end - 0.15, s.end], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   return (
-    <div style={{ position: 'absolute', left: 860, width: 960, top: 70, display: 'flex', alignItems: 'flex-start', opacity: o }}>
+    <div style={{ position: 'absolute', left: MAG_LEFT, maxWidth: 960, top: 96, display: 'flex', alignItems: 'flex-start', opacity: o }}>
       <div
         style={{
-          fontFamily, fontWeight: 700, fontSize: 76, lineHeight: 1.4, textWrap: 'balance', color: color.fg, background: color.surface, border: `3px solid ${color.borderInk}`,
-          boxShadow: `6px 6px 0 ${color.fg}`, borderRadius: 40, padding: '36px 56px 40px',
+          ...display, fontSize: 80, lineHeight: 1.25, textWrap: 'balance', transform: 'rotate(1deg)', transformOrigin: '0 0', color: color.fg, background: color.surface, border: `3px solid ${color.borderInk}`,
+          boxShadow: `6px 6px 0 ${color.fg}`, borderRadius: 40, padding: '28px 48px 32px',
         }}
       >
         {hl(s.text)}
