@@ -1,0 +1,198 @@
+[
+ {
+  "t": 0.6,
+  "kind": "pop",
+  "pan": 0
+ },
+ {
+  "t": 5,
+  "kind": "whoosh",
+  "dur": 0.4
+ },
+ {
+  "t": 5.5,
+  "kind": "land",
+  "pan": -0.3
+ },
+ {
+  "t": 10.3,
+  "kind": "whoosh",
+  "dur": 0.4
+ },
+ {
+  "t": 13.3,
+  "kind": "stamp",
+  "pan": 0.3
+ },
+ {
+  "t": 16.5,
+  "kind": "whoosh",
+  "dur": 0.4
+ },
+ {
+  "t": 17.3,
+  "kind": "typing",
+  "dur": 1.6,
+  "n": 14
+ },
+ {
+  "t": 19.1,
+  "kind": "click",
+  "pan": 0.4
+ },
+ {
+  "t": 21.5,
+  "kind": "whoosh",
+  "dur": 0.4
+ },
+ {
+  "t": 21.9,
+  "kind": "scan",
+  "dur": 1.4
+ },
+ {
+  "t": 23.7,
+  "kind": "pop",
+  "i": 0,
+  "pan": -0.4
+ },
+ {
+  "t": 24,
+  "kind": "pop",
+  "i": 1,
+  "pan": 0
+ },
+ {
+  "t": 24.3,
+  "kind": "pop",
+  "i": 2,
+  "pan": 0.4
+ },
+ {
+  "t": 28.5,
+  "kind": "whoosh",
+  "dur": 0.4
+ },
+ {
+  "t": 29.5,
+  "kind": "click",
+  "pan": 0.3
+ },
+ {
+  "t": 29.9,
+  "kind": "chime"
+ },
+ {
+  "t": 34,
+  "kind": "whoosh",
+  "dur": 0.4
+ },
+ {
+  "t": 34.3,
+  "kind": "paper",
+  "pan": -0.5
+ },
+ {
+  "t": 34.6,
+  "kind": "land",
+  "pan": 0.5
+ },
+ {
+  "t": 38,
+  "kind": "whoosh",
+  "dur": 0.4
+ },
+ {
+  "t": 38.5,
+  "kind": "land",
+  "pan": 0.3
+ },
+ {
+  "t": 43.1,
+  "kind": "whoosh",
+  "dur": 0.4
+ },
+ {
+  "t": 44.1,
+  "kind": "draw",
+  "dur": 0.6,
+  "pan": -0.4
+ },
+ {
+  "t": 45.1,
+  "kind": "draw",
+  "dur": 0.6,
+  "pan": 0.4
+ },
+ {
+  "t": 50.1,
+  "kind": "whoosh",
+  "dur": 0.4
+ },
+ {
+  "t": 51.1,
+  "kind": "tick",
+  "i": 0,
+  "pan": -0.3
+ },
+ {
+  "t": 56.1,
+  "kind": "whoosh",
+  "dur": 0.4
+ },
+ {
+  "t": 57.1,
+  "kind": "tick",
+  "i": 1,
+  "pan": 0
+ },
+ {
+  "t": 62.1,
+  "kind": "whoosh",
+  "dur": 0.4
+ },
+ {
+  "t": 62.6,
+  "kind": "scan",
+  "dur": 1.4
+ },
+ {
+  "t": 64.3,
+  "kind": "tick",
+  "i": 2,
+  "pan": 0.3
+ },
+ {
+  "t": 69.1,
+  "kind": "whoosh",
+  "dur": 0.4
+ },
+ {
+  "t": 69.39999999999999,
+  "kind": "paper",
+  "pan": -0.5
+ },
+ {
+  "t": 69.69999999999999,
+  "kind": "land",
+  "pan": 0.5
+ },
+ {
+  "t": 73.6,
+  "kind": "whoosh",
+  "dur": 0.4
+ },
+ {
+  "t": 73.6,
+  "kind": "hero"
+ },
+ {
+  "t": 78.1,
+  "kind": "whoosh",
+  "dur": 0.4
+ },
+ {
+  "t": 78.69999999999999,
+  "kind": "chime"
+ }
+]
