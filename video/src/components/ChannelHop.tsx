@@ -1,10 +1,10 @@
 import React from 'react';
 import { AbsoluteFill, spring, useVideoConfig } from 'remotion';
 import { color } from '../tokens';
-import { fontFamily } from '../font';
+import { fontFamily, display } from '../font';
 import { MUSIC, onBeat } from '../timeline';
 import { outSoft, prog, springEase } from '../time';
-import { useBeatT, visStart, hl } from '../v6/shared';
+import { useBeatT, visStart } from '../v6/shared';
 import { BookendBlur } from './BookendBlur';
 
 const STOP = 3.0; // 動態牆硬停、標籤與數字落地（相對 s-before 吸附起點）
@@ -13,9 +13,9 @@ const COL_W = 340, ROW = 372, COLS = 4;
 export const Chip: React.FC<{ label: string; active: boolean; pop?: number; scale?: number }> = ({ label, active, pop = 1, scale = 1 }) => (
   <div
     style={{
-      width: 400, height: 150, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily, fontWeight: 700, fontSize: 84,
-      background: active ? color.spark : color.surfaceSunken, color: active ? color.fg : color.fgMuted,
-      border: `3px solid ${active ? color.borderInk : color.line}`, borderRadius: 28, boxShadow: active ? `6px 6px 0 ${color.borderInk}` : 'none',
+      width: 400, height: 150, display: 'flex', alignItems: 'center', justifyContent: 'center', ...display, fontSize: 84,
+      background: active ? color.fg : color.surface, color: active ? color.spark : color.fgMuted,
+      border: active ? `2px solid ${color.fg}` : `2px solid ${color.line}`, borderRadius: 28,
       transform: `scale(${(0.6 + 0.4 * pop) * (active ? 1.06 : 1) * scale})`, opacity: pop,
     }}
   >
@@ -72,12 +72,12 @@ export const ChannelHop: React.FC<{ id?: string; at?: number }> = ({ id }) => {
   const rise = (1 - prog(t, -0.2, 0.5, outSoft)) * 200;
   // 數到 0 的時間對齊拍點（約 3.7–4.4 秒，遠早於下一拍預疊入）
   const vs0 = id ? visStart(id) : 0;
-  const landAt = onBeat(vs0 + 3.7) - vs0;
-  const cStart = landAt - 0.8;
-  const n = Math.round(119 * (1 - prog(t, cStart, landAt, outSoft)));
+  const landAt = onBeat(vs0 + 4.1) - vs0; // 先停 119 約 1 秒，再蓋 0 個；0 停到下一拍預疊入前 ≥1.2 秒
+  const n = t >= landAt ? 0 : 119;
+  const label2 = prog(t, landAt - 0.35, landAt - 0.05, outSoft);
   const cnt = spring({ frame: Math.round((t - STOP) * fps), fps, config: { damping: 12, stiffness: 140 } });
   const cv = t < STOP ? 0 : cnt;
-  const hit = prog(t, landAt, landAt + 0.5, outSoft); // 落在 0 的 spark 彈出與擴散
+  const hit = prog(t, landAt, landAt + 0.26, springEase); // 0 個蓋章：1.35→1，彈簧曲線 260ms
   const rows = Math.ceil(700 / ROW) + 2;
   const wrap = rows * ROW;
   return (
@@ -97,10 +97,13 @@ export const ChannelHop: React.FC<{ id?: string; at?: number }> = ({ id }) => {
       </div>
       {t >= STOP && (
         <div style={{ position: 'absolute', left: 0, right: 0, top: 235, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 28, fontFamily, fontWeight: 700, color: color.fg, opacity: Math.min(1, cv * 2), transform: `translateY(${(1 - cv) * 60}px)` }}>
-          <div style={{ fontSize: 52, lineHeight: 1.4, textAlign: 'center' }}>中央大學 119 個社團的官方簡介，<br />寫到{hl('零基礎')}的</div>
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'baseline', gap: 16, padding: '10px 70px 20px', borderRadius: 40, background: n === 0 ? color.spark : 'transparent', border: `4px solid ${n === 0 ? color.borderInk : 'transparent'}`, boxShadow: n === 0 ? `8px 8px 0 ${color.borderInk}` : 'none', transform: `scale(${1 + 0.12 * Math.sin(hit * Math.PI)})` }}>
-            <span style={{ fontSize: 320, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{n}</span>
-            <span style={{ fontSize: 110 }}>個</span>
+          <div style={{ fontSize: 52, lineHeight: 1.4, textAlign: 'center', fontWeight: 700 }}>
+            中央大學 119 個社團的官方簡介
+            <div style={{ opacity: label2, transform: `translateY(${(1 - label2) * 16}px)` }}>寫到「零基礎」的</div>
+          </div>
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'baseline', gap: 16, padding: '10px 70px 20px', borderRadius: 40, background: n === 0 ? color.spark : 'transparent', border: `4px solid ${n === 0 ? color.borderInk : 'transparent'}`, boxShadow: n === 0 ? `8px 8px 0 ${color.borderInk}` : 'none', transform: n === 0 ? `scale(${1 + 0.35 * (1 - hit)})` : undefined }}>
+            <span style={{ ...display, fontSize: 320, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{n}</span>
+            <span style={{ ...display, fontSize: 110 }}>個</span>
           </div>
         </div>
       )}
