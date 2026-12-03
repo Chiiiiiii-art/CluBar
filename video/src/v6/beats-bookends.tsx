@@ -80,9 +80,9 @@ export const Close: React.FC = () => {
   const k = prog(t, 0.05, 0.4, springEase);
   return (
     <AbsoluteFill>
-      <Sticker R={S} recT={10.4} rect={rA} box={REASON} cx={470} cy={470} rot={-2.5} land={landA} />
-      <Sticker R={PO} recT={7.6} rect={rB} box={MISSING()} cx={1445} cy={665} rot={2} land={landB} />
-      <Img src={staticFile('brand/clubar-logo-1024.webp')} style={{ position: 'absolute', left: 860, top: 250, width: 200, height: 200, borderRadius: 44, boxShadow: `6px 6px 0 ${color.borderInk}`, transform: `rotate(-2deg) scale(${Math.max(0, k)})`, opacity: Math.min(1, k * 2) }} />
+      <Sticker R={S} recT={10.4} rect={rA} box={REASON} cx={560} cy={790} rot={-2.5} land={landA} />
+      <Sticker R={PO} recT={7.6} rect={rB} box={MISSING()} cx={1360} cy={890} rot={2} land={landB} />
+      <Img src={staticFile('brand/clubar-logo-1024.webp')} style={{ position: 'absolute', left: 860, top: 200, width: 200, height: 200, borderRadius: 44, boxShadow: `6px 6px 0 ${color.borderInk}`, transform: `rotate(-2deg) scale(${Math.max(0, k)})`, opacity: Math.min(1, k * 2) }} />
       <div style={{ ...display, position: 'absolute', left: 0, right: 0, top: 560 - 72, textAlign: 'center', fontSize: 128, color: color.fg, opacity: Math.min(1, k * 2), transform: `translateY(${(1 - k) * 30}px)` }}>{beat('close').lines[0]}</div>
     </AbsoluteFill>
   );

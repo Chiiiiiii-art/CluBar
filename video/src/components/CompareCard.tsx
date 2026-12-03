@@ -35,7 +35,7 @@ const BeforeText: React.FC<{ b: { label: string; body: string }; strike: number 
         const o = lines.get(key);
         lines.set(key, o ? { ...o, l: Math.min(o.l, b.left), r: Math.max(o.r, b.right) } : { l: b.left, r: b.right, top: b.top, h: b.height });
       }
-      lines.forEach((o) => out.push({ x: (o.l - rr.left) / k - 8, y: (o.top - rr.top) / k + (o.h / k - fs) / 2 + fs * 0.33, w: (o.r - o.l) / k + 16 }));
+      lines.forEach((o) => out.push({ x: (o.l - rr.left) / k - 8, y: (o.top - rr.top) / k + (o.h / k - fs) / 2 + fs * 0.72, w: (o.r - o.l) / k + 16 })); // 斜 3° 手畫刪除線：不會跟「一」的橫筆合成一條
     });
     setRows((old) => (JSON.stringify(old) === JSON.stringify(out) ? old : out));
   }, []);
@@ -51,7 +51,7 @@ const BeforeText: React.FC<{ b: { label: string; body: string }; strike: number 
       {b.label && <div data-t style={{ ...display, fontSize: LABEL, marginBottom: 14 }}>{b.label}</div>}
       <div data-t style={{ ...display, fontSize: BODY, lineHeight: 1.3, textWrap: 'balance' }}>{b.body}</div>
       {rows.map((r, i) => (
-        <div key={i} style={{ position: 'absolute', left: r.x, top: r.y - 3, width: r.w * Math.min(1, Math.max(0, strike * rows.length - i)), height: 6, borderRadius: 3, background: color.fg }} />
+        <div key={i} style={{ position: 'absolute', left: r.x, top: r.y - 3, width: r.w * Math.min(1, Math.max(0, strike * rows.length - i)), height: 6, borderRadius: 3, background: color.fg, transform: 'rotate(-3deg)', transformOrigin: 'left center' }} />
       ))}
     </div>
   );
