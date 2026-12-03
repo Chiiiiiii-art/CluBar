@@ -1,7 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, spring, useVideoConfig } from 'remotion';
 import { color, dotPaper } from '../tokens';
-import { fontFamily } from '../font';
+import { display, fontFamily } from '../font';
 import { inOut, outSoft, prog, springEase, useT } from '../time';
 
 // 「標籤：內文」拆成兩行；沒有冒號就只有內文
@@ -12,26 +12,69 @@ const split = (s: string) => {
 
 const LABEL = 64, BODY = 83, A_LABEL = 70, A_BODY = 93, BIG = 190;
 
-const Lines: React.FC<{ label: string; body: string; labelSize: number; bodySize: number; strike?: boolean; n?: { big: number; shown: number } }> = ({ label, body, labelSize, bodySize, strike, n }) => {
-  const deco: React.CSSProperties = strike ? { textDecoration: 'line-through', textDecorationThickness: 10, textDecorationColor: color.fg } : {};
-  // 大數字：內文裡的 N 換成計數器（字大、等寬數字，位置不跳）
-  const parts = n ? body.split(String(n.big)) : [body];
+// 「以前」卡：每個文字行量出實際寬度，各畫一條劃線（左右各 +8px），位置在字高 0.62em，避開「一」的橫畫
+const BeforeText: React.FC<{ b: { label: string; body: string }; strike: number }> = ({ b, strike }) => {
+  const ref = React.useRef<HTMLDivElement>(null);
+  const [rows, setRows] = React.useState<{ x: number; y: number; w: number }[]>([]);
+  const measure = React.useCallback(() => {
+    const root = ref.current;
+    if (!root || root.offsetWidth < 300) return; // 版面還沒就位（寬度異常）就不量
+    const rr = root.getBoundingClientRect();
+    const k = rr.width / root.offsetWidth || 1; // 卡片有縮放，換算回未縮放座標
+    const out: { x: number; y: number; w: number }[] = [];
+    root.querySelectorAll<HTMLElement>('[data-t]').forEach((el) => {
+      const fs = parseFloat(getComputedStyle(el).fontSize);
+      const tn = el.firstChild as Text;
+      const lines = new Map<number, { l: number; r: number; top: number; h: number }>();
+      for (let c = 0; c < tn.length; c++) { // 逐字量，依 top 分行，不依賴瀏覽器怎麼合併矩形
+        const r = document.createRange();
+        r.setStart(tn, c); r.setEnd(tn, c + 1);
+        const b = r.getBoundingClientRect();
+        if (b.width < 1) continue;
+        const key = Math.round(b.top / 10);
+        const o = lines.get(key);
+        lines.set(key, o ? { ...o, l: Math.min(o.l, b.left), r: Math.max(o.r, b.right) } : { l: b.left, r: b.right, top: b.top, h: b.height });
+      }
+      lines.forEach((o) => out.push({ x: (o.l - rr.left) / k - 8, y: (o.top - rr.top) / k + (o.h / k - fs) / 2 + fs * 0.33, w: (o.r - o.l) / k + 16 }));
+    });
+    setRows((old) => (JSON.stringify(old) === JSON.stringify(out) ? old : out));
+  }, []);
+  React.useEffect(() => {
+    const ro = new ResizeObserver(measure);
+    if (ref.current) ro.observe(ref.current);
+    document.fonts.ready.then(measure);
+    return () => ro.disconnect();
+  }, [measure]);
+  React.useLayoutEffect(measure); // 每次繪製都重量；字型／版面晚就位也會自行修正
+  return (
+    <div ref={ref} style={{ position: 'relative' }}>
+      {b.label && <div data-t style={{ ...display, fontSize: LABEL, marginBottom: 14 }}>{b.label}</div>}
+      <div data-t style={{ ...display, fontSize: BODY, lineHeight: 1.3, textWrap: 'balance' }}>{b.body}</div>
+      {rows.map((r, i) => (
+        <div key={i} style={{ position: 'absolute', left: r.x, top: r.y - 3, width: r.w * Math.min(1, Math.max(0, strike * rows.length - i)), height: 6, borderRadius: 3, background: color.fg }} />
+      ))}
+    </div>
+  );
+};
+
+// 「現在」卡：只有關鍵詞放進深墨底＋spark 字的標籤；有 big 時從數字起整段（例如「26 秒報名」）進標籤，數字 190px 計數
+const AfterText: React.FC<{ a: { label: string; body: string }; n?: { big: number; shown: number } }> = ({ a, n }) => {
+  const chip: React.CSSProperties = { display: 'inline-flex', alignItems: 'baseline', gap: 12, padding: '4px 28px 10px', background: color.fg, color: color.spark, borderRadius: 24 };
+  const parts = n ? a.body.split(String(n.big)) : [a.body];
   return (
     <>
-      {label && <div style={{ fontSize: labelSize, fontWeight: 700, marginBottom: 14, ...deco }}>{label}</div>}
-      <div style={{ fontSize: bodySize, fontWeight: 700, lineHeight: 1.3, textWrap: 'balance', ...deco }}>
-        {n && parts.length === 2 ? (
-          <>
-            <div>{parts[0]}</div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 12 }}>
-              <span style={{ fontSize: BIG, lineHeight: 1.05, fontVariantNumeric: 'tabular-nums', minWidth: `${String(n.big).length}ch` }}>{n.shown}</span>
-              <span>{parts[1]}</span>
-            </div>
-          </>
-        ) : (
-          body
-        )}
-      </div>
+      {a.label && <div style={{ ...display, fontSize: A_LABEL, marginBottom: 14 }}>{a.label}</div>}
+      {n && parts.length === 2 ? (
+        <>
+          <div style={{ ...display, fontSize: A_BODY, lineHeight: 1.3, marginBottom: 8 }}>{parts[0]}</div>
+          <div style={{ ...display, ...chip, fontSize: A_BODY }}>
+            <span style={{ fontSize: BIG, lineHeight: 1.05, fontVariantNumeric: 'tabular-nums', minWidth: `${String(n.big).length}ch` }}>{n.shown}</span>
+            <span>{parts[1].trim()}</span>
+          </div>
+        </>
+      ) : (
+        <div style={{ ...display, ...chip, fontSize: A_BODY, lineHeight: 1.3 }}>{a.body}</div>
+      )}
     </>
   );
 };
@@ -50,7 +93,6 @@ export const CompareCard: React.FC<{ before: string; after: string; at: number; 
   const arrow = prog(t, 1.75, 2.05, springEase);
   const crash = spring({ frame: (t - 1.9) * fps, fps, config: { damping: 9, stiffness: 170 } });
   const slide = prog(t, 1.6, 2.0, inOut); // 「以前」先落在中央，現在卡進場前往左讓位
-  const flash = 1 - prog(t, 2.05, 2.45);
   const shown = big === undefined ? 0 : Math.round(big * outSoft(prog(t - 2.1, 0, 0.9)));
   const card: React.CSSProperties = { width: 800, minHeight: 440, padding: '56px 52px', boxSizing: 'border-box', borderRadius: 32 };
   return (
@@ -59,24 +101,19 @@ export const CompareCard: React.FC<{ before: string; after: string; at: number; 
         <div
           style={{
             ...card, position: 'relative', background: color.surfaceSunken, border: `3px solid ${color.line}`, color: color.fgMuted,
-            opacity: Math.min(1, inL * 2), transform: `translateX(${(1 - slide) * 470}px) translateY(${(1 - inL) * -160}px) scale(${0.85 + 0.15 * inL})`,
+            opacity: Math.min(1, inL * 2), transform: `translateX(${(1 - slide) * 470}px) translateY(${(1 - inL) * -160}px) scale(${0.85 + 0.15 * inL}) rotate(-1.5deg)`,
           }}
         >
-          <Lines label={b.label} body={b.body} labelSize={LABEL} bodySize={BODY} />
-          <div style={{ position: 'absolute', left: 52, top: 56, right: 52, color: 'transparent', clipPath: `inset(0 ${(1 - strike) * 100}% 0 0)` }}>
-            <Lines label={b.label} body={b.body} labelSize={LABEL} bodySize={BODY} strike />
-          </div>
+          <BeforeText b={b} strike={strike} />
         </div>
         <div style={{ width: 112, textAlign: 'center', fontSize: 110, fontWeight: 700, color: color.fg, opacity: arrow, transform: `translateX(${(1 - arrow) * -30}px)` }}>→</div>
         <div
           style={{
-            ...card, position: 'relative', background: color.spark, color: color.fg, border: `3px solid ${color.borderInk}`, boxShadow: `10px 10px 0 ${color.borderInk}`,
-            opacity: t < 1.9 ? 0 : 1, transform: `translateX(${(1 - crash) * 1100}px) rotate(${(1 - crash) * 5}deg)`,
+            ...card, position: 'relative', background: color.surface, color: color.fg, border: `3px solid ${color.borderInk}`, boxShadow: `6px 6px 0 ${color.borderInk}`,
+            opacity: t < 1.9 ? 0 : 1, transform: `translateX(${(1 - crash) * 1100}px) rotate(${2 + (1 - crash) * 5}deg)`,
           }}
         >
-          <Lines label={a.label} body={a.body} labelSize={A_LABEL} bodySize={A_BODY} n={big === undefined ? undefined : { big, shown }} />
-          <div style={{ position: 'absolute', inset: -3, borderRadius: 32, background: color.surface, opacity: flash * 0.9, pointerEvents: 'none' }} />
-          <div style={{ position: 'absolute', inset: -3, borderRadius: 32, boxShadow: `0 0 0 ${(1 - flash) * 48}px ${color.spark}`, opacity: flash, pointerEvents: 'none' }} />
+          <AfterText a={a} n={big === undefined ? undefined : { big, shown }} />
         </div>
       </div>
     </AbsoluteFill>

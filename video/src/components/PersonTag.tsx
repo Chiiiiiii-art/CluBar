@@ -1,13 +1,13 @@
 import React from 'react';
 import { AbsoluteFill, spring, useVideoConfig } from 'remotion';
 import { color } from '../tokens';
-import { fontFamily } from '../font';
+import { display, fontFamily } from '../font';
 import { inOut, prog } from '../time';
 import { useBeatT } from '../v6/shared';
 import { ScallopStamp } from './ScallopStamp';
 
 /** 通用人物圖示（無名字）：扇貝章＋頭肩剪影 */
-export const PersonIcon: React.FC<{ size: number; state?: 'bright' | 'faint' }> = ({ size, state = 'bright' }) => (
+export const PersonIcon: React.FC<{ size: number; state?: 'bright' | 'faint' | 'demo' }> = ({ size, state = 'demo' }) => (
   <div style={{ position: 'relative', width: size, height: size }}>
     <ScallopStamp size={size - 20} state={state} borderPx={4} shadowPx={state === 'faint' ? 0 : 8} />
     <svg viewBox="0 0 100 100" width={size - 20} height={size - 20} style={{ position: 'absolute', left: 0, top: 0 }}>
@@ -36,10 +36,10 @@ export const PersonTag: React.FC<{ name: string; tag: string }> = ({ name, tag }
           <PersonIcon size={360} />
         </div>
         <div style={{ opacity: Math.min(1, Math.max(0, s2)), transform: `translateX(${(1 - s2) * 60}px)` }}>
-          <div style={{ fontFamily, fontWeight: 700, fontSize: 168, lineHeight: 1.1, color: color.fg }}>{name}</div>
+          <div style={{ ...display, fontSize: 168, color: color.fg }}>{name}</div>
           <div
             style={{
-              display: 'inline-block', marginTop: 24, padding: '14px 36px', fontFamily, fontWeight: 700, fontSize: 56,
+              display: 'inline-block', marginTop: 24, transform: 'rotate(-2deg)', padding: '14px 36px', fontFamily, fontWeight: 700, fontSize: 56,
               background: color.surface, color: color.fg, border: `3px solid ${color.borderInk}`, borderRadius: 999, boxShadow: `4px 4px 0 ${color.borderInk}`,
             }}
           >
