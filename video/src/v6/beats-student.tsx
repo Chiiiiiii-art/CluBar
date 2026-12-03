@@ -6,7 +6,8 @@ import { outSoft, prog, springEase, useT } from '../time';
 import { onBeat } from '../timeline';
 import { CompareCard } from '../components/CompareCard';
 import { V6_SUBS, beatStart } from './copy';
-import { N_SECONDS, hl, useBeatT } from './shared';
+import { N_SECONDS, useBeatT } from './shared';
+import { HighlightBox } from '../components/HighlightBox';
 import type { BeatOpts, Box, Rect } from './shared';
 import { S, Crop, Mark, TapRing, sm, REASON, phone, visStart } from './shared';
 
@@ -19,8 +20,15 @@ const OUT = PCX + 212 + 16; // 引線起點：手機外緣右側，不穿過任�
 const LANE = 620; // 引線垂直段的走道（手機與右欄之間）
 const COL = 680; // 右欄左緣：字幕卡、貼紙、放大鏡同一條線
 const CARD_TOP = PCY - 439; // 字幕卡頂＝手機頂
-const RSVP_OUT = 33.65; // s-rsvp 的字幕卡、手機、票券在此之前全部離場（s-compare 卡片進場）
-const DIM = (k: number): React.CSSProperties => ({ opacity: 1 - 0.65 * k, filter: `grayscale(${0.6 * k})` }); // 放大鏡出現時淡化來源手機
+const RSVP_OUT = visStart('s-compare') + 0.15; // A9：與對照卡進場重疊約 5 格；s-rsvp 的字幕卡、手機、票券在此之前全部離場（s-compare 卡片進場）
+const DIM = (k: number): React.CSSProperties => ({ opacity: 1 - 0.4 * k, filter: `grayscale(${0.4 * k})` }); // 放大鏡出現時淡化來源手機（A8：最多淡到 60%）
+/** s-ai 用的錄影內描邊：不帶 spark 螢光底（A3：一幀只留一個 spark） */
+const Ol: React.FC<{ b: Box; z: number; at: number; pad?: number }> = ({ b, z, at, pad = 4 }) => (
+  <HighlightBox x={b.x - pad} y={b.y - pad} w={b.width + 2 * pad} h={b.height + 2 * pad} start={at} end={999} zoom={z} />
+);
+/** 側欄字幕的「零基礎」：粗底線，不用 spark 底（A3） */
+const hl = (text: string) =>
+  text.split('零基礎').flatMap((p, i, a) => [p, i < a.length - 1 ? <span key={i} style={{ whiteSpace: 'nowrap', textDecoration: 'underline', textDecorationThickness: 8, textUnderlineOffset: 10, textDecorationColor: color.borderInk }}>零基礎</span> : null]);
 
 // ---------- 小元件（畫面座標） ----------
 /** 直角圓角引線：手機外緣 → 走道 → 目標左緣；5px 深墨、圓頭，起點一顆實心點 */
@@ -65,7 +73,7 @@ const RecOutline: React.FC<{ r: Rect; z: number; at: number; until: number }> = 
 };
 
 /** 深墨底亮黃字貼紙（主角時刻的兩個詞） */
-const StudentSticker: React.FC<{ text: string; x: number; y: number; at: number; tilt: number; pulseAt?: number }> = ({ text, x, y, at, tilt, pulseAt }) => {
+const StudentSticker: React.FC<{ text: string; x: number; y: number; at: number; tilt: number; pulseAt?: number; plain?: boolean }> = ({ text, x, y, at, tilt, pulseAt, plain }) => {
   const t = useT();
   const k = prog(t, at, at + 0.3, springEase);
   if (t < at) return null;
@@ -74,7 +82,7 @@ const StudentSticker: React.FC<{ text: string; x: number; y: number; at: number;
   return (
     <div
       style={{
-        position: 'absolute', left: x, top: y, ...display, fontSize: 64, color: color.spark, background: color.fg, borderRadius: 22, padding: '14px 30px 18px',
+        position: 'absolute', left: x, top: y, ...display, fontSize: 64, color: plain ? color.fg : color.spark, background: plain ? color.surface : color.fg, border: `3px solid ${color.borderInk}`, borderRadius: 22, padding: '14px 30px 18px',
         boxShadow: `6px 6px 0 ${color.borderInk}`, transform: `rotate(${tilt}deg) scale(${s})`, opacity: Math.min(1, k),
       }}
     >
@@ -98,11 +106,12 @@ const HeroLink: React.FC<{ x0: number; x1: number; y: number; at: number; land: 
       {c > 0 && (
         <div
           style={{
-            position: 'absolute', left: mid, top: y + dip * 0.75, transform: `translate(-50%, -50%) scale(${0.5 + 0.5 * c})`, opacity: Math.min(1, c), whiteSpace: 'nowrap',
-            fontFamily, fontWeight: 700, fontSize: 30, color: color.surface, background: color.fg, borderRadius: 999, padding: '8px 22px', border: `3px solid ${color.surface}`,
+            position: 'absolute', left: mid, top: y + dip * 0.75, transform: `translate(-50%, -30%) rotate(-2deg) scale(${0.5 + 0.5 * c})`, opacity: Math.min(1, c), whiteSpace: 'nowrap',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, fontFamily, fontWeight: 700,
           }}
         >
-          AI 語意比對
+          <div style={{ fontSize: 44, color: color.surface, background: color.fg, borderRadius: 16, padding: '10px 28px 12px', boxShadow: `6px 6px 0 ${color.borderInk}` }}>AI 語意比對</div>
+          <div style={{ fontSize: 28, color: color.fg, background: color.surface, border: `3px solid ${color.borderInk}`, borderRadius: 12, padding: '4px 16px' }}>不是比對關鍵字</div>
         </div>
       )}
     </>
@@ -123,7 +132,7 @@ export const SNow1: React.FC = () => {
   const tm = nowTm();
   return (
     <>
-      <div style={DIM(prog(t, 0.4, 0.8))}>
+      <div style={DIM(prog(t, 0.6, 1.0))}>
         {phone(rec, (z) => (
           <>
             {t >= tm && <Mark b={WORD_NOBASE} z={z} at={tm} pad={3} />}
@@ -142,7 +151,7 @@ const CHIP_WORD: Box = { x: 196, y: 74, width: 55, height: 22 }; // 捲動後「
 const POST = sm.postBeginner.phraseBox!;
 const T1 = onBeat(B + 2.8); // 主角落點（零基礎貼紙落地＋脈衝）
 const AI_STK_Y = 470, AI_X0 = 700, AI_X1 = 1380, STK_W = 262; // 兩張貼紙
-const AI_MAG_TOP = 680;
+const AI_MAG_TOP = 740;
 const AI_P2 = 5.0; // 換到貼文「不必擔心自己零基礎」
 
 export const SAi: React.FC = () => {
@@ -157,20 +166,20 @@ export const SAi: React.FC = () => {
       <div style={DIM(dim)}>
         {phone(rec, (z) => (
           <>
-            {p1 && t >= 1.9 && <Mark b={CHIP_WORD} z={z} at={1.9} pad={3} />}
-            {p1 && t >= 2.7 && <Mark b={REASON} z={z} at={2.7} />}
-            {!p1 && t >= 5.2 && <Mark b={POST} z={z} at={5.2} />}
+            {p1 && t >= 1.9 && <Ol b={CHIP_WORD} z={z} at={1.9} pad={3} />}
+            {p1 && t >= 2.7 && <Ol b={REASON} z={z} at={2.7} />}
+            {!p1 && t >= 5.2 && <Ol b={POST} z={z} at={5.2} />}
           </>
         ), 1, PCX, PCY)}
       </div>
       <Leader y0={SP(0, 85).y} x1={AI_X0 - 8} y1={sy} at={1.7} until={AI_P2} />
-      <StudentSticker text="沒基礎" x={AI_X0} y={AI_STK_Y} at={1.9} tilt={-2} />
+      <StudentSticker text="沒基礎" x={AI_X0} y={AI_STK_Y} at={1.9} tilt={-2} plain />
       <HeroLink x0={AI_X0 + STK_W + 16} x1={AI_X1 - 16} y={sy} at={t1 - 0.6} land={t1} />
       <StudentSticker text="零基礎" x={AI_X1} y={AI_STK_Y} at={t1 - 0.08} tilt={2} pulseAt={t1} />
       {p1 && <Leader y0={SP(0, 674).y} x1={COL} y1={AI_MAG_TOP + 52} at={t1 + 0.3} until={AI_P2} />}
-      {p1 && <StudentMag recT={rec} rect={{ x: 24, y: 648, w: 342, h: 52 }} top={AI_MAG_TOP} at={t1 + 0.4} until={AI_P2}>{(z) => <Mark b={REASON} z={z} at={t1 + 0.6} />}</StudentMag>}
+      {p1 && <StudentMag recT={rec} rect={{ x: 24, y: 648, w: 342, h: 52 }} top={AI_MAG_TOP} at={t1 + 0.4} until={AI_P2}>{(z) => <Ol b={REASON} z={z} at={t1 + 0.6} />}</StudentMag>}
       {!p1 && <Leader y0={SP(0, 365).y} x1={COL} y1={AI_MAG_TOP + 26} at={5.15} />}
-      {!p1 && <StudentMag recT={rec} rect={{ x: 8, y: 353, w: 300, h: 26 }} top={AI_MAG_TOP} at={5.3} tilt={-1.5}>{(z) => <Mark b={POST} z={z} at={5.5} />}</StudentMag>}
+      {!p1 && <StudentMag recT={rec} rect={{ x: 8, y: 353, w: 300, h: 26 }} top={AI_MAG_TOP} at={5.3} tilt={-1.5}>{(z) => <Ol b={POST} z={z} at={5.5} />}</StudentMag>}
     </>
   );
 };
@@ -297,7 +306,7 @@ export const SideSubs: React.FC = () => {
     <div style={{ position: 'absolute', left: COL, maxWidth: 1120, top: CARD_TOP, display: 'flex', alignItems: 'flex-start', opacity: o, transform: `translateY(${y}px)` }}>
       <div
         style={{
-          ...display, fontSize: 80, lineHeight: 1.25, textWrap: 'balance', transform: 'rotate(1deg)', transformOrigin: '0 0', color: color.fg, background: color.surface, border: `3px solid ${color.borderInk}`,
+          ...display, fontSize: 80, lineHeight: 1.25, textWrap: 'balance', transform: 'rotate(1deg)', transformOrigin: '0 0', color: color.fg, background: color.surface, border: `3px solid ${color.borderInk}`, maxWidth: 1080, boxSizing: 'border-box',
           boxShadow: `6px 6px 0 ${color.fg}`, borderRadius: 40, padding: '28px 48px 32px',
         }}
       >
