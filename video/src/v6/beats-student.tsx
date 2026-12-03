@@ -6,6 +6,7 @@ import { CompareCard } from '../components/CompareCard';
 import { V6_SUBS, beatStart } from './copy';
 import { N_SECONDS, hl } from './shared';
 import React from 'react';
+import type { BeatOpts } from './shared';
 import { S, Segs, phone, Mark, Magnifier, TapRing, sm, REASON, segLens, visStart, visEnd } from './shared';
 
 export const SNow1: React.FC = () => (
@@ -105,3 +106,6 @@ export const SideSubs: React.FC = () => {
   );
 };
 
+
+/** 本段各拍的 Beat 設定（cam、overlap），V6.tsx 會套用 */
+export const STUDENT_OPTS: Record<string, BeatOpts> = {};

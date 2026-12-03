@@ -1,6 +1,7 @@
 import { HandoverBox } from '../components/HandoverBox';
 import { CompareCard } from '../components/CompareCard';
 import React from 'react';
+import type { BeatOpts } from './shared';
 import { color } from '../tokens';
 import { HO, PR, PO, Segs, Win, Mark, Stash, beat, ev, MISSING, PAGE, PAGE_Z, zr, zv, segLens, starts } from './shared';
 
@@ -93,3 +94,6 @@ export const OCompare: React.FC = () => (
     <Stash start={0} end={99} done={3} settled />
   </>
 );
+
+/** 本段各拍的 Beat 設定（cam、overlap），V6.tsx 會套用 */
+export const OFFICER_OPTS: Record<string, BeatOpts> = {};

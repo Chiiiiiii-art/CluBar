@@ -2,6 +2,7 @@ import { PersonTag } from '../components/PersonTag';
 import { ChannelHop } from '../components/ChannelHop';
 import { EndCard } from '../components/EndCard';
 import React from 'react';
+import type { BeatOpts } from './shared';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { color, dotPaper } from '../tokens';
 import { fontFamily } from '../font';
@@ -74,3 +75,6 @@ export const SWho: React.FC = () => <PersonTag name="小安" tag={beat('s-who').
 export const SBefore: React.FC = () => <ChannelHop at={0} />;
 export const OWho: React.FC = () => <PersonTag name="阿哲" tag={beat('o-who').labels![0]} />;
 export const End: React.FC = () => <EndCard url="clubar-kappa.vercel.app" qrSrc="brand/qr-v6.png" />;
+
+/** 本段各拍的 Beat 設定（cam、overlap），V6.tsx 會套用 */
+export const BOOKEND_OPTS: Record<string, BeatOpts> = {};
