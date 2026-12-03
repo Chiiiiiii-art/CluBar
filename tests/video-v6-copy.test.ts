@@ -43,7 +43,7 @@ test('角落出處 C1／C2／C3／C4', () => {
   const note = (id: string) => BEATS.find((b) => b.id === id)!.note;
   assert.equal(note('s-before'), '中央大學 119 個社團的官方簡介，寫到「零基礎」的：0 個');
   assert.equal(note('o-before'), '3 位社團幹部訪談都提到');
-  assert.equal(note('s-compare'), '錄影實測');
+  assert.equal(note('s-compare'), '單次錄影實測');
   // 使用者裁定（2026-12-03）：錄影段不標「示範資料」
   for (const id of ['s-now1', 's-ai', 's-rsvp', 'o-box1', 'o-box2', 'o-box3']) assert.equal(note(id), undefined);
 });

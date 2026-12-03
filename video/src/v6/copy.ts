@@ -16,7 +16,7 @@ export const BEATS: Beat[] = [
   { id: 's-now1', dur: 5.0, lines: ['社團聚，一句話幫你找'] },
   { id: 's-ai', dur: 7.0, lines: ['你說「沒基礎」，', 'AI 找到寫著「零基礎」的社課'] },
   { id: 's-rsvp', dur: 5.5, lines: ['時間、地點、費用一頁看完'] },
-  { id: 's-compare', dur: 4.0, lines: ['想去的社團在哪，一句話搞定'], note: '錄影實測' },
+  { id: 's-compare', dur: 4.0, lines: ['想去的社團在哪，一句話搞定'], note: '單次錄影實測' },
   { id: 'o-who', dur: 5.1, lines: ['阿哲接下美術社，', '前社長下個月就畢業了'], labels: ['接任當天'] },
   {
     id: 'o-before',
