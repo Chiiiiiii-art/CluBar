@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, spring, useVideoConfig } from 'remotion';
 import { color, dotPaper } from '../tokens';
 import { fontFamily } from '../font';
-import { outSoft, prog, springEase, useT } from '../time';
+import { inOut, outSoft, prog, springEase, useT } from '../time';
 
 // 「標籤：內文」拆成兩行；沒有冒號就只有內文
 const split = (s: string) => {
@@ -49,6 +49,7 @@ export const CompareCard: React.FC<{ before: string; after: string; at: number; 
   const strike = prog(t, 1.3, 1.65);
   const arrow = prog(t, 1.75, 2.05, springEase);
   const crash = spring({ frame: (t - 1.9) * fps, fps, config: { damping: 9, stiffness: 170 } });
+  const slide = prog(t, 1.6, 2.0, inOut); // 「以前」先落在中央，現在卡進場前往左讓位
   const flash = 1 - prog(t, 2.05, 2.45);
   const shown = big === undefined ? 0 : Math.round(big * outSoft(prog(t - 2.1, 0, 0.9)));
   const card: React.CSSProperties = { width: 800, minHeight: 440, padding: '56px 52px', boxSizing: 'border-box', borderRadius: 32 };
@@ -58,7 +59,7 @@ export const CompareCard: React.FC<{ before: string; after: string; at: number; 
         <div
           style={{
             ...card, position: 'relative', background: color.surfaceSunken, border: `3px solid ${color.line}`, color: color.fgMuted,
-            opacity: Math.min(1, inL * 2), transform: `translateY(${(1 - inL) * -160}px) scale(${0.85 + 0.15 * inL})`,
+            opacity: Math.min(1, inL * 2), transform: `translateX(${(1 - slide) * 470}px) translateY(${(1 - inL) * -160}px) scale(${0.85 + 0.15 * inL})`,
           }}
         >
           <Lines label={b.label} body={b.body} labelSize={LABEL} bodySize={BODY} />

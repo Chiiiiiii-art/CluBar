@@ -12,7 +12,7 @@ import { S, Crop, Mark, TapRing, sm, REASON, phone, visStart } from './shared';
 
 // ---------- 手機舞台：s-now1 → s-ai → s-rsvp 是同一支手機，只靠關鍵格移動／放大，不重新進場 ----------
 const A = visStart('s-now1'), B = visStart('s-ai'), C = visStart('s-rsvp');
-const FX = 430; // 手機重點區在畫面上的水平中心（右側留給字幕與放大鏡）
+const FX = 335; // 手機重點區在畫面上的水平中心（右側留給字幕與放大鏡）
 const FY = 540;
 const MAG_LEFT = 900;
 
@@ -56,8 +56,8 @@ const KFS: KF[] = [
   [C, 1.35, 195, 365],
   [C + 0.55, 1.35, 195, 140], // 資訊區：時間／地點／費用
   [C + 2.0, 1.35, 195, 140],
-  [C + 2.4, 2.6, 73, 314], // 零基礎可：推近到字讀得到
-  [C + 3.3, 2.6, 73, 314],
+  [C + 2.4, 2.3, 73, 314], // 零基礎可：推近到字讀得到
+  [C + 3.3, 2.3, 73, 314],
   [C + 3.75, 1.35, 300, 700], // 卡位鈕
   [C + 3.9, 1.35, 300, 700],
   [C + 4.6, 1.35, 195, 300], // 入場券
@@ -88,8 +88,8 @@ const Line: React.FC<{ d: string; at: number; dur: number; w?: number }> = ({ d,
 const StudentMag: React.FC<{ recT: number; rect: Rect; zoom: number; box: Box; at: number; markAt: number; src: { x: number; y: number }; top: number; until?: number; pad?: number }> = ({ recT, rect, zoom, box, at, markAt, src, top, until = 999, pad }) => {
   const t = useT();
   const w = rect.w * zoom, h = rect.h * zoom, ly = top + h / 2;
-  const lk = prog(t, at, at + 0.3, inOut);
-  const mk = prog(t, at + 0.25, at + 0.7, springEase);
+  const lk = prog(t, at, at + 0.18, inOut);
+  const mk = prog(t, at + 0.1, at + 0.55, springEase);
   const out = 1 - prog(t, until - 0.2, until);
   if (t < at || out <= 0) return null;
   return (
@@ -179,6 +179,14 @@ const ROWS: Rect[] = [
 const TAG = sm.beginnerTag.box;
 const FLIP = onBeat(C + 3.8) - C; // 卡位 → 已卡位
 const TICKET: Rect = { x: 20, y: 195, w: 345, h: 196 };
+/** 放大時手機右側淡出，停在字幕卡左緣（860）−40 之內；倍率小時不套用 */
+const rightFade = (k: number): React.CSSProperties => {
+  const m = prog(k, 1.5, 2.1);
+  if (m <= 0) return {};
+  const a = 2400 - m * 1700, b = 2400 - m * 1580;
+  const mask = `linear-gradient(to right, black 0, black ${a}px, transparent ${b}px)`;
+  return { maskImage: mask, WebkitMaskImage: mask };
+};
 const toBox = (r: Rect): Box => ({ x: r.x, y: r.y, width: r.w, height: r.h });
 
 export const SRsvp: React.FC = () => {
@@ -193,7 +201,7 @@ export const SRsvp: React.FC = () => {
   const tr = PR(mkG(C + 4.7, KFS), toBox(TICKET));
   return (
     <>
-      <div style={{ position: 'absolute', inset: 0, opacity: 1 - stage, transform: `translateX(${-140 * stage}px)` }}>
+      <div style={{ position: 'absolute', inset: 0, opacity: 1 - stage, transform: `translateX(${-140 * stage}px)`, ...rightFade(g.k) }}>
         {phone(rec, (z) => (
           <>
             {!done && [0, 1, 2].map((i) => t >= tk[i] && t < tk[i + 1] && <Mark key={i} b={toBox(ROWS[i])} z={z} at={tk[i]} />)}
@@ -249,4 +257,5 @@ export const STUDENT_OPTS: Record<string, BeatOpts> = {
   's-now1': { cam: false },
   's-ai': { cam: false },
   's-rsvp': { cam: false },
+  's-compare': { overlap: 0.3 }, // 手機與票券離場時，對照卡已開始落下，不留空畫面
 };
