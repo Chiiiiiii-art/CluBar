@@ -3,7 +3,7 @@ import { color } from '../tokens';
 import { prog, springEase, useT } from '../time';
 import { HB_BIG, hbMarkCenter } from './HandoverBox';
 
-const ROW_CHARS = [5, 5, 8]; // 三個問題的字數（56px 全形字）；氣泡從問題尾端射向畫面外
+const ROW_CHARS = [5, 5, 8]; // 三個問題的字數（72px 全形字）；氣泡從問題尾端射向畫面外
 const FLIGHT = 0.75;
 
 /**
@@ -19,7 +19,7 @@ export const OfficerAskBubbles: React.FC<{ fires: number[][] }> = ({ fires }) =>
           const u = t - at;
           if (u < 0 || u > FLIGHT + 0.1) return null;
           const c = hbMarkCenter(i);
-          const x0 = HB_BIG.x + 36 + 112 + 28 + 56 * ROW_CHARS[i] + 70, y0 = c.y;
+          const x0 = HB_BIG.x + 36 + 112 + 28 + 72 * ROW_CHARS[i] + 70, y0 = c.y;
           const k = prog(u, 0.12, FLIGHT, (x) => x * x * x); // 先慢後快，像被丟出去
           const grow = prog(u, 0, 0.2, springEase);
           const x = x0 + k * (2160 - x0), y = y0 - k * (240 + i * 50);
