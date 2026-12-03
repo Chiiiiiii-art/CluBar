@@ -4,7 +4,7 @@ import { MUSIC } from '../timeline';
 import { dotPaper } from '../tokens';
 import { Subtitles } from '../components/Subtitle';
 import { Texture, useDrift } from '../components/Texture';
-import { V6_SUBS, V6_TOTAL } from './copy';
+import { V6_SUBS, V6_TOTAL, beatStart } from './copy';
 import { FPS, N_SECONDS, Beat, type BeatOpts } from './shared';
 import { SNow1, SAi, SRsvp, SCompare, SideSubs, inSide, STUDENT_OPTS } from './beats-student';
 import { OBefore, OBox1, OBox2, OBox3, OCompare, OFFICER_OPTS } from './beats-officer';
@@ -15,7 +15,8 @@ const OPTS: Record<string, BeatOpts> = { ...BOOKEND_OPTS, ...STUDENT_OPTS, ...OF
 
 export { N_SECONDS };
 
-const bottomSubs = V6_SUBS.filter((s) => !inSide(s));
+// close 拍的品牌句已畫成畫面大標，不再重複出字幕膠囊
+const bottomSubs = V6_SUBS.filter((s) => !inSide(s) && s.start !== beatStart('close'));
 
 const db = (v: number) => 10 ** (v / 20);
 const V6Music: React.FC = () => (
