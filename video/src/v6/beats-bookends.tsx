@@ -63,12 +63,12 @@ export const Open: React.FC = () => {
 
 /** 收尾兩張靜幀：左＝學生搜尋的推薦理由、右＝社長上傳海報後的補填提醒，都高亮同一個「零基礎」。從 from 方向沿拍點滑入。 */
 const ZOOM = 3.6;
-const StillCard: React.FC<{ R: Rec; recT: number; rect: Rect; box: Box; left: number; top: number; fromX: number; land: number }> = ({ R, recT, rect, box, left, top, fromX, land }) => {
+const StillCard: React.FC<{ R: Rec; recT: number; rect: Rect; box: Box; left: number; top: number; fromX: number | null; land: number }> = ({ R, recT, rect, box, left, top, fromX, land }) => {
   const t = useBeatT();
-  const k = prog(t, land - 0.45, land, outSoft);
-  const x = left + (1 - k) * (fromX - left) + prog(t, land, land + 3, inOut) * (fromX < 0 ? 24 : -24);
+  const k = fromX === null ? prog(t, -0.25, 0.25, outSoft) : prog(t, land - 0.45, land, outSoft);
+  const x = left + (fromX === null ? 0 : (1 - k) * (fromX - left)) + prog(t, land, land + 3, inOut) * (fromX === null ? 24 : -24);
   return (
-    <div style={{ position: 'absolute', left: x, top, border: `3px solid ${color.borderInk}`, borderRadius: 24, overflow: 'hidden', boxShadow: `8px 8px 0 ${color.borderInk}`, background: color.surface }}>
+    <div style={{ position: 'absolute', left: x, top, border: `3px solid ${color.borderInk}`, borderRadius: 24, overflow: 'hidden', boxShadow: `8px 8px 0 ${color.borderInk}`, background: color.surface, ...(fromX === null ? { opacity: k, transform: `scale(${0.92 + 0.08 * k})` } : {}) }}>
       <Crop R={R} recT={recT} rect={rect} zoom={ZOOM}>{(z) => <Mark b={box} z={z} at={land + 0.1} />}</Crop>
     </div>
   );
@@ -78,7 +78,7 @@ const hlCenter = (b: Box, r: Rect, left: number, top: number) => ({ x: left + 3 
 export const Close: React.FC = () => {
   const t = useBeatT();
   const vs = visStart('close');
-  const landA = onBeat(vs + 0.4) - vs, landB = onBeat(vs + 0.4, 1) - vs;
+  const landA = 0.1, landB = onBeat(vs + 0.4) - vs;
   const lineAt = landB + 0.4, lineDur = 1.0;
   const p = prog(t, lineAt, lineAt + lineDur, inOut);
   const k = prog(t, lineAt + lineDur / 2, lineAt + lineDur / 2 + 0.5, springEase); // 線接到 Logo 時彈出
@@ -93,10 +93,10 @@ export const Close: React.FC = () => {
   return (
     <AbsoluteFill>
       <svg width={1920} height={1080} style={{ position: 'absolute', left: 0, top: 0 }}>
-        <polyline points={`${A.x},${A.y} ${L.x},${L.y} ${B.x},${B.y}`} fill="none" stroke={color.fg} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${drawn} 99999`} />
+        {drawn > 2 && <polyline points={`${A.x},${A.y} ${L.x},${L.y} ${B.x},${B.y}`} fill="none" stroke={color.fg} strokeWidth={8} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${drawn} 99999`} />}
         <circle cx={L.x} cy={L.y} r={110 + 280 * ring} fill="none" stroke={color.fg} strokeWidth={5} opacity={(1 - ring) * 0.5} />
       </svg>
-      <StillCard R={S} recT={10.4} rect={rA} box={bA} left={90} top={150} fromX={-1400} land={landA} />
+      <StillCard R={S} recT={10.4} rect={rA} box={bA} left={90} top={150} fromX={null} land={landA} />
       <StillCard R={PO} recT={7.6} rect={rB} box={bB} left={570} top={660} fromX={1950} land={landB} />
       <Img src={staticFile('brand/clubar-logo-1024.webp')} style={{ position: 'absolute', left: L.x - 100, top: L.y - 100, width: 200, height: 200, borderRadius: 44, border: `4px solid ${color.borderInk}`, transform: `scale(${Math.max(0, k)})`, opacity: Math.min(1, k * 2) }} />
     </AbsoluteFill>
@@ -124,7 +124,7 @@ export const OWho: React.FC = () => {
 };
 export const End: React.FC = () => {
   const vs = visStart('end');
-  return <EndCard url="clubar-kappa.vercel.app" qrSrc="brand/qr-v6.png" dur={visEnd('end') - vs} chipAt={onBeat(vs + 0.9) - vs} />;
+  return <EndCard url="clubar-kappa.vercel.app" qrSrc="brand/qr-v6.png" dur={visEnd('end') - vs} chipAt={onBeat(vs + 0.8) - vs} />;
 };
 
 /** 本段各拍的 Beat 設定（cam、overlap），V6.tsx 會套用 */

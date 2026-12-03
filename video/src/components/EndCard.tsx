@@ -9,11 +9,11 @@ import { useBeatT } from '../v6/shared';
  * 片尾：QR（像素放大不糊，約 420px，微呼吸）、網址逐字打出、隊名最後落下（chipAt）、最後 1 秒淡出。
  * dur＝此拍秒數。時間用 useBeatT（吸附起點＝0）。
  */
-export const EndCard: React.FC<{ url: string; qrSrc: string; dur?: number; chipAt?: number }> = ({ url, qrSrc, dur = 4.5, chipAt = 1.9 }) => {
+export const EndCard: React.FC<{ url: string; qrSrc: string; dur?: number; chipAt?: number }> = ({ url, qrSrc, dur = 4.5, chipAt = 1.0 }) => {
   const t = useBeatT();
   const a = prog(t, 0, 0.6, springEase);
   const b = prog(t, 0.4, 0.9, springEase);
-  const n = Math.min(url.length, Math.max(0, Math.floor((t - 0.5) / 0.035)));
+  const n = Math.min(url.length, Math.max(0, Math.floor((t - 0.3) / 0.025)));
   const c = prog(t, chipAt, chipAt + 0.35, springEase);
   const breathe = 1 + 0.01 + 0.01 * Math.sin((2 * Math.PI * t) / 2.9);
   const fade = 1 - prog(t, dur - 1, dur);

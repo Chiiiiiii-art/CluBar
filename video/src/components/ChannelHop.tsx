@@ -2,13 +2,12 @@ import React from 'react';
 import { AbsoluteFill, spring, useVideoConfig } from 'remotion';
 import { color } from '../tokens';
 import { fontFamily } from '../font';
-import { MUSIC } from '../timeline';
+import { MUSIC, onBeat } from '../timeline';
 import { outSoft, prog, springEase } from '../time';
-import { useBeatT, visStart } from '../v6/shared';
+import { useBeatT, visStart, hl } from '../v6/shared';
 import { BookendBlur } from './BookendBlur';
 
-const STOP = 4.0; // 動態牆硬停、「？」落地（相對 s-before 吸附起點）
-const COUNT_AT = 4.25, COUNT_DUR = 0.7; // 119→0
+const STOP = 3.0; // 動態牆硬停、標籤與數字落地（相對 s-before 吸附起點）
 const COL_W = 340, ROW = 372, COLS = 4;
 
 export const Chip: React.FC<{ label: string; active: boolean; pop?: number; scale?: number }> = ({ label, active, pop = 1, scale = 1 }) => (
@@ -71,10 +70,14 @@ export const ChannelHop: React.FC<{ id?: string; at?: number }> = ({ id }) => {
   const vel = done ? 0 : 300 + 1500 * (tt / STOP) ** 2; // px/s
   const wall = prog(t, -0.2, 0.4, outSoft) * (1 - 0.88 * prog(t, STOP, STOP + 0.25));
   const rise = (1 - prog(t, -0.2, 0.5, outSoft)) * 200;
-  const q = spring({ frame: Math.round((t - STOP) * fps), fps, config: { damping: 9, stiffness: 120 } });
-  const qv = t < STOP ? 0 : q;
-  const n = Math.round(119 * (1 - prog(t, COUNT_AT, COUNT_AT + COUNT_DUR, outSoft)));
-  const cnt = prog(t, COUNT_AT - 0.3, COUNT_AT, springEase);
+  // 數到 0 的時間對齊拍點（約 3.7–4.4 秒，遠早於下一拍預疊入）
+  const vs0 = id ? visStart(id) : 0;
+  const landAt = onBeat(vs0 + 3.7) - vs0;
+  const cStart = landAt - 0.8;
+  const n = Math.round(119 * (1 - prog(t, cStart, landAt, outSoft)));
+  const cnt = spring({ frame: Math.round((t - STOP) * fps), fps, config: { damping: 12, stiffness: 140 } });
+  const cv = t < STOP ? 0 : cnt;
+  const hit = prog(t, landAt, landAt + 0.5, outSoft); // 落在 0 的 spark 彈出與擴散
   const rows = Math.ceil(700 / ROW) + 2;
   const wrap = rows * ROW;
   return (
@@ -93,10 +96,10 @@ export const ChannelHop: React.FC<{ id?: string; at?: number }> = ({ id }) => {
         </BookendBlur>
       </div>
       {t >= STOP && (
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 150, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 90, fontFamily, fontWeight: 700, color: color.fg }}>
-          <div style={{ fontSize: 520, lineHeight: 1, transform: `scale(${Math.max(0, qv)}) rotate(${(1 - qv) * -14}deg)`, opacity: Math.min(1, qv * 3) }}>？</div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 16, opacity: cnt, transform: `translateX(${(1 - cnt) * 80}px)` }}>
-            <span style={{ fontSize: 300, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{n}</span>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 235, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 28, fontFamily, fontWeight: 700, color: color.fg, opacity: Math.min(1, cv * 2), transform: `translateY(${(1 - cv) * 60}px)` }}>
+          <div style={{ fontSize: 52, lineHeight: 1.4, textAlign: 'center' }}>中央大學 119 個社團的官方簡介，<br />寫到{hl('零基礎')}的</div>
+          <div style={{ position: 'relative', display: 'flex', alignItems: 'baseline', gap: 16, padding: '10px 70px 20px', borderRadius: 40, background: n === 0 ? color.spark : 'transparent', border: `4px solid ${n === 0 ? color.borderInk : 'transparent'}`, boxShadow: n === 0 ? `8px 8px 0 ${color.borderInk}` : 'none', transform: `scale(${1 + 0.12 * Math.sin(hit * Math.PI)})` }}>
+            <span style={{ fontSize: 320, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{n}</span>
             <span style={{ fontSize: 110 }}>個</span>
           </div>
         </div>
