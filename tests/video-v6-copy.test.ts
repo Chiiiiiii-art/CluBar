@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkSubtitles } from '../video/src/subtitle-rules';
-import { BEATS, DEMO_NOTE, V6_SUBS, V6_TOTAL, beatStart } from '../video/src/v6/copy';
+import { BEATS, V6_SUBS, V6_TOTAL, beatStart } from '../video/src/v6/copy';
 
 // 分鏡表（context.md「時間軸與分鏡」）：id、起點、字幕全文（去掉「／」）
 const TABLE: [string, number, string][] = [
@@ -44,6 +44,6 @@ test('角落出處 C1／C2／C3／C4', () => {
   assert.equal(note('s-before'), '中央大學 119 個社團的官方簡介，寫到「零基礎」的：0 個');
   assert.equal(note('o-before'), '3 位社團幹部訪談都提到');
   assert.equal(note('s-compare'), '錄影實測');
-  assert.equal(DEMO_NOTE, '示範資料');
-  for (const id of ['s-now1', 's-ai', 's-rsvp', 'o-box1', 'o-box2', 'o-box3']) assert.equal(note(id), DEMO_NOTE);
+  // 使用者裁定（2026-12-03）：錄影段不標「示範資料」
+  for (const id of ['s-now1', 's-ai', 's-rsvp', 'o-box1', 'o-box2', 'o-box3']) assert.equal(note(id), undefined);
 });
