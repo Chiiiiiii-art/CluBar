@@ -56,7 +56,12 @@ export const hl = (text: string) =>
 export const Note: React.FC<{ text: string; dur: number }> = ({ text, dur }) => {
   const t = useT();
   const o = interpolate(t, [0.2, 0.5, dur - 0.5, dur - 0.2], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  return <div style={{ position: 'absolute', left: 96, bottom: 48, fontFamily, fontWeight: 500, fontSize: 30, color: color.fgMuted, opacity: o }}>{hl(text)}</div>;
+  // 出處做成小貼紙：手機上看得到，又不搶主體（F13）
+  return (
+    <div style={{ position: 'absolute', left: 96, bottom: 88, padding: '8px 18px', fontFamily, fontWeight: 700, fontSize: 30, color: color.fg, background: color.surface, border: `2px solid ${color.borderInk}`, borderRadius: 12, boxShadow: `3px 3px 0 ${color.borderInk}`, transform: 'rotate(-1.5deg)', opacity: o }}>
+      {hl(text)}
+    </div>
+  );
 };
 
 /** S10：拍內「吸附起點 = 0」的偏移（秒）。overlap 的拍整段提前開始，所以拍內時間要用 useBeatT（= useT − overlap，提前段為負） */
