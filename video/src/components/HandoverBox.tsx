@@ -48,7 +48,7 @@ const Legend: React.FC = () => (
   <div
     style={{
       boxSizing: 'border-box', height: LEG_H, padding: '12px 36px', lineHeight: '48px', whiteSpace: 'nowrap', fontFamily, fontWeight: 700, fontSize: 40, color: color.fg,
-      background: color.surface, border: `3px solid ${color.borderInk}`, borderRadius: 999, boxShadow: `4px 4px 0 ${color.borderInk}`,
+      background: color.surface, border: `3px solid ${color.borderInk}`, borderRadius: 999, boxShadow: `4px 4px 0 ${color.borderInk}`, transform: 'rotate(1.5deg)',
     }}
   >
     ？＝還要問人的事
@@ -84,7 +84,7 @@ export const HandoverBox: React.FC<{
   const vis = show ? show.reduce((m, [a, b]) => Math.max(m, prog(t, a, a + 0.25, outSoft) * (1 - prog(t, b - 0.18, b))), 0) : 1;
   const slide = show ? 40 * (1 - Math.min(1, show.reduce((m, [a]) => Math.max(m, prog(t, a, a + 0.25, outSoft)), 0))) : 0;
   const showLegend = done < 3;
-  const legendIn = ent ? 1 : prog(t, rowT(2) + 0.2, rowT(2) + 0.6);
+  const legendIn = ent ? 1 : prog(t, rowT(0), rowT(0) + 0.3, springEase); // F11：圖例跟第一個「？」一起出現
   const hs = hero * 3.6; // 第三個打勾放大倍率增量
   const c3 = hbMarkCenter(2, 1, pop, popTop);
   const heroDx = (960 - c3.x) / sc, heroDy = (480 - c3.y) / sc;
@@ -148,7 +148,7 @@ export const HandoverBox: React.FC<{
       {/* 右：問題面板（同一個物件，從大版飛到右上角） */}
       <div
         style={{
-          position: 'absolute', left, top, width: PW, boxSizing: 'border-box', padding: PAD, transformOrigin: '0 0', transform: `translateX(${slide}px) scale(${s})`, opacity: vis, visibility: vis <= 0 ? 'hidden' : 'visible',
+          position: 'absolute', left, top, width: PW, boxSizing: 'border-box', padding: PAD, transformOrigin: '0 0', transform: `translateX(${slide}px) scale(${s}) rotate(-1.5deg)`, opacity: vis, visibility: vis <= 0 ? 'hidden' : 'visible',
           display: 'flex', flexDirection: 'column', gap: GAP, alignItems: 'flex-start',
         }}
       >
