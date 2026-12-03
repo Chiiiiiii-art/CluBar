@@ -66,8 +66,9 @@ const faceStyle: React.CSSProperties = { position: 'absolute', inset: 0, overflo
 // ---------------------------------------------------------------------------------------------
 // o-before：三個「？」搖晃，每個射出一個小氣泡（只有形狀）飛向畫面外的前社長
 // ---------------------------------------------------------------------------------------------
+const OV_BEFORE = 0.3; // o-before 提前 0.3 秒進場（疊在 o-who 之上），元件內時間要加上這段
 const askFires = () => {
-  const f = (n: number) => bt('o-before', 2.4, n);
+  const f = (n: number) => bt('o-before', 2.4, n) + OV_BEFORE;
   return [[f(0), f(3)], [f(1), f(4)], [f(2)]];
 };
 export const OBefore: React.FC = () => {
@@ -216,6 +217,20 @@ const ResultWin: React.FC<{ missing: Box; sweepAt: number }> = ({ missing, sweep
   </Layer>
 );
 
+/** 沿字高亮時，把同一行真實錄影放大 3.6 倍浮在視窗下方（文字照錄影，不改字） */
+const LINE: Rect = { x: 122, y: 466, w: 350, h: 44 };
+const OfficerLineZoom: React.FC<{ missing: Box; sweepAt: number; out: number }> = ({ missing, sweepAt, out }) => {
+  const t = useT();
+  const k = prog(t, 0, 0.4, springEase) * (1 - prog(t, out - 0.3, out));
+  return (
+    <FloatShell w={LINE.w * 3.6} h={LINE.h * 3.6} cy={745} style={{ opacity: k, transform: `translateY(${(1 - k) * 40}px)` }}>
+      <div style={faceStyle}>
+        <Crop R={PO} recT={7.6} rect={LINE} zoom={3.6}>{(z) => <OfficerSweep b={missing} z={z} at={sweepAt} dur={0.55} />}</Crop>
+      </div>
+    </FloatShell>
+  );
+};
+
 export const OBox3: React.FC = () => {
   const t = useT();
   const tClickRec = bt('o-box3', 0.9); // 1.07：錄影 1.8 秒的上傳點擊
@@ -223,8 +238,8 @@ export const OBox3: React.FC = () => {
   const tCheck = bt('o-box3', 3.7); // 4.0
   const tSweep = bt('o-box3', 2.9); // 3.26
   const missing = MISSING();
-  const heroUp = prog(t, tCheck, tCheck + 0.4, springEase) * (1 - prog(t, tCheck + 0.9, tCheck + 1.4, inOut));
-  const burst = prog(t, 6.2, 6.92, inOut);
+  const heroUp = prog(t, tCheck, tCheck + 0.35, springEase) * (1 - prog(t, tCheck + 0.75, tCheck + 1.15, inOut)); // 回到原位後停 ≥1.2 秒才開始 spark
+  const burst = prog(t, 6.4, 6.92, inOut);
   return (
     <>
       {/* 視窗延續上一拍的最後一格（管理頁、提醒），再換上傳頁、再換結果 */}
@@ -234,6 +249,9 @@ export const OBox3: React.FC = () => {
       </Layer>
       <Sequence from={sf(tCut)} layout="none">
         <ResultWin missing={missing} sweepAt={tSweep - tCut} />
+      </Sequence>
+      <Sequence from={sf(tSweep - 0.3)} durationInFrames={sf(5.0 - tSweep + 0.3)} layout="none">
+        <OfficerLineZoom missing={missing} sweepAt={0.3} out={5.0 - tSweep + 0.3} />
       </Sequence>
       <HandoverBox items={ITEMS} asks={ASKS} done={t >= tCheck ? 3 : 2} settled={2} popAt={tCheck} fly={1} bare hero={heroUp} burst={burst} />
     </>
@@ -245,19 +263,11 @@ export const OBox3: React.FC = () => {
 // ---------------------------------------------------------------------------------------------
 export const OCompare: React.FC = () => {
   const t = useT();
-  const R = 2300 * prog(t, 0.05, 0.75, outSoft);
-  const c3 = hbMarkCenter(2, 1);
+  const wash = 1 - prog(t, 0.04, 0.25, outSoft); // 接 o-box3 的全屏 spark，0.25 秒內淡掉（不留硬邊）
   return (
     <>
-      <div style={{ position: 'absolute', inset: 0, transform: 'translateY(125px) scale(0.92)' }}><CompareCard before="以前：一直問前社長" after="現在：社團自己記得" at={0.25} /></div>
-      {R < 2300 && (
-        <div
-          style={{
-            position: 'absolute', inset: 0, background: color.spark,
-            WebkitMaskImage: `radial-gradient(circle at ${c3.x}px ${c3.y}px, transparent ${R}px, black ${R + 1}px)`, maskImage: `radial-gradient(circle at ${c3.x}px ${c3.y}px, transparent ${R}px, black ${R + 1}px)`,
-          }}
-        />
-      )}
+      <div style={{ position: 'absolute', inset: 0, transform: 'translateY(125px) scale(0.92)' }}><CompareCard before="以前：一直問前社長" after="現在：社團自己記得" at={-0.1} /></div>
+      {wash > 0 && <div style={{ position: 'absolute', inset: 0, background: color.spark, opacity: wash }} />}
       <HandoverBox items={ITEMS} asks={ASKS} done={3} settled={3} fly={1} bare pulse={0.45} />
     </>
   );
@@ -265,7 +275,7 @@ export const OCompare: React.FC = () => {
 
 /** 本段各拍的 Beat 設定（cam、overlap），V6.tsx 會套用。o-box1~3 的慢推首尾相接，視窗與交接箱跨拍不跳；o-before 不推（交接箱要飛） */
 export const OFFICER_OPTS: Record<string, BeatOpts> = {
-  'o-before': { cam: false },
+  'o-before': { cam: false, overlap: OV_BEFORE },
   'o-box1': { cam: { from: 1, to: 1.014 } },
   'o-box2': { cam: { from: 1.014, to: 1.027 } },
   'o-box3': { cam: { from: 1.027, to: 1.04 } },
