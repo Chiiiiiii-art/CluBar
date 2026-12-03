@@ -95,7 +95,8 @@ class Mix:
         g *= 10 ** (np.interp(t, np.arange(len(env)) / cr, env) / 20)
         self.stereo += m * g[:, None]
 
-    def master(self, lufs=-14.0, tp=-1.5):
+    def master(self, lufs=-14.0, tp=-2.8):
+        # AAC 128k 編碼後真峰值會上升約 1.1 dB，留到 -2.8 才能讓 MP4 守住 -1 dBTP
         """Gain to target LUFS, soft clip; tighten ceiling until 4x true peak <= tp."""
         x = self.stereo
         ceil = 10 ** (tp / 20)
