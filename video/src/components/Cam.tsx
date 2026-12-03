@@ -1,5 +1,8 @@
 import React from 'react';
-import { Easing, interpolate } from 'remotion';
+import { Easing, getInputProps, interpolate } from 'remotion';
+
+/** 驗收用：--props='{"check":true}' 關掉慢推與質感，review.py 才量得到「內容」是否定格 */
+export const CHECK = (getInputProps() as { check?: boolean }).check === true;
 import { useT } from '../time';
 
 /** 攝影機用 bezier（motion-design §2：鏡頭不用 spring） */
@@ -12,7 +15,7 @@ export type CamOpts = { from?: number; to?: number; punch?: Punch[]; origin?: st
 /** S1 鏡頭層：整個 Sequence 期間從 from 慢推到 to；dur＝Sequence 總秒數，ov＝提前量（overlap），讓 punch 的 at 仍以吸附起點為 0 */
 export const Cam: React.FC<CamOpts & { dur: number; ov?: number; children: React.ReactNode }> = ({ dur, ov = 0, from = 1, to = 1.04, punch = [], origin = '50% 50%', children }) => {
   const t = useT();
-  const base = interpolate(t, [0, dur], [from, to], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: camEase });
+  const base = interpolate(t, [0, dur], [from, to], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: camEase }) ** (CHECK ? 0 : 1);
   let extra = 1;
   for (const p of punch) {
     const d = p.dur ?? 0.4;
