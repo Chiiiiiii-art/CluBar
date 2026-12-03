@@ -90,7 +90,7 @@ export const CompareCard: React.FC<{ before: string; after: string; at: number; 
   const b = split(before), a = split(after);
   const inL = spring({ frame: t * fps, fps, config: { damping: 14, stiffness: 140 } });
   const strike = prog(t, 1.3, 1.65);
-  const arrow = prog(t, 1.75, 2.05, springEase);
+  const arrow = prog(t, 1.9, 2.15, springEase); // 箭頭跟現在卡同一拍進場，不指向空白;
   const crash = spring({ frame: (t - 1.9) * fps, fps, config: { damping: 9, stiffness: 170 } });
   const slide = prog(t, 1.6, 2.0, inOut); // 「以前」先落在中央，現在卡進場前往左讓位
   const shown = big === undefined ? 0 : Math.round(big * outSoft(prog(t - 2.1, 0, 0.9)));

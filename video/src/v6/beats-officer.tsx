@@ -376,10 +376,10 @@ export const OFFICER_SFX: { t: number; kind: string; pan?: number }[] = (() => {
   o3.lines.forEach((x) => at('o-box3', x, 'type', -0.1));
   at('o-box3', o3.tRing, 'tick');
   at('o-box3', o3.tCheck, 'hero');
-  // o-compare：CompareCard 內部時間（以前落地 0、劃掉 1.3、箭頭 1.75、現在卡 1.9）
+  // o-compare：CompareCard 內部時間（以前落地 0、劃掉 1.3、箭頭 1.9、現在卡 1.9）
   at('o-compare', CMP_AT, 'land', -0.3);
   at('o-compare', CMP_AT + 1.3, 'swoosh-out', -0.3);
-  at('o-compare', CMP_AT + 1.75, 'whoosh');
+  at('o-compare', CMP_AT + 1.9, 'whoosh');
   at('o-compare', CMP_AT + 1.9, 'land', 0.4);
   return out.sort((a, b) => a.t - b.t);
 })();
