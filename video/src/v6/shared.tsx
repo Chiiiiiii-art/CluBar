@@ -68,14 +68,14 @@ export const useBeatT = () => useT() - React.useContext(BeatCtx).ov;
  * cam：預設慢推 1.00→1.04；cam={false} 關閉；cam={{ punch: [{ at: 2, to: 1.06 }] }} 加推近
  * overlap：下一拍最多提前 0.3 秒開始畫（提前段整拍淡入，疊在上一拍之上）；內容請用 useBeatT／Segs
  */
-export type BeatOpts = { cam?: false | CamOpts; overlap?: number };
-export const Beat: React.FC<{ id: string; children: React.ReactNode } & BeatOpts> = ({ id, children, cam, overlap = 0 }) => {
+export type BeatOpts = { cam?: false | CamOpts; overlap?: number; /** false：畫面上已有同文字的大標，不再畫角落出處 */ note?: false };
+export const Beat: React.FC<{ id: string; children: React.ReactNode } & BeatOpts> = ({ id, children, cam, overlap = 0, note: showNote }) => {
   const start = Math.round(visStart(id) * FPS);
   const ovF = Math.min(Math.round(Math.min(overlap, 0.3) * FPS), start);
   const from = start - ovF;
   const dur = Math.round(visEnd(id) * FPS) - from;
   const ov = ovF / FPS;
-  const note = beat(id).note;
+  const note = showNote === false ? undefined : beat(id).note;
   const body = cam === false ? children : <Cam dur={dur / FPS} ov={ov} {...cam}>{children}</Cam>;
   return (
     <Sequence from={from} durationInFrames={dur}>

@@ -130,7 +130,7 @@ export const End: React.FC = () => {
 /** 本段各拍的 Beat 設定（cam、overlap），V6.tsx 會套用 */
 export const BOOKEND_OPTS: Record<string, BeatOpts> = {
   's-who': { overlap: 0.25 },
-  's-before': { overlap: 0.3 },
+  's-before': { overlap: 0.3, note: false },
   'o-who': { overlap: 0.25 },
   'close': { overlap: 0.25 },
   'end': { overlap: 0.25 },
