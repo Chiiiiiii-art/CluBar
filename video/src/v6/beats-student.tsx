@@ -1,3 +1,10 @@
+import { interpolate } from 'remotion';
+import { color } from '../tokens';
+import { fontFamily } from '../font';
+import { useT } from '../time';
+import { CompareCard } from '../components/CompareCard';
+import { V6_SUBS, beatStart } from './copy';
+import { N_SECONDS, hl } from './shared';
 import React from 'react';
 import { S, Segs, phone, Mark, Magnifier, TapRing, sm, REASON, segLens, visStart, visEnd } from './shared';
 
@@ -72,3 +79,29 @@ export const SRsvp: React.FC = () => {
     />
   );
 };
+
+export const SCompare: React.FC = () => <CompareCard before="Dcard、IG：不知道哪一社收新手" after={`一句話：找到美術社，${N_SECONDS} 秒報名`} at={0} />;
+
+/** 學生錄影拍的字幕放右側（大字）；其他拍用下方字幕膠囊 */
+export const inSide = (s: { start: number }) => s.start >= beatStart('s-now1') && s.start < beatStart('s-compare');
+const sideSubs = V6_SUBS.filter(inSide);
+
+export const SideSubs: React.FC = () => {
+  const t = useT();
+  const s = sideSubs.find((x) => t >= x.start && t < x.end);
+  if (!s) return null;
+  const o = interpolate(t, [s.start, s.start + 0.15, s.end - 0.15, s.end], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  return (
+    <div style={{ position: 'absolute', left: 860, width: 960, top: 0, bottom: 0, display: 'flex', alignItems: 'center', opacity: o }}>
+      <div
+        style={{
+          fontFamily, fontWeight: 700, fontSize: 76, lineHeight: 1.4, textWrap: 'balance', color: color.fg, background: color.surface, border: `3px solid ${color.borderInk}`,
+          boxShadow: `6px 6px 0 ${color.fg}`, borderRadius: 40, padding: '36px 56px 40px',
+        }}
+      >
+        {hl(s.text)}
+      </div>
+    </div>
+  );
+};
+

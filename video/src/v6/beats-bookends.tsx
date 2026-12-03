@@ -1,3 +1,6 @@
+import { PersonTag } from '../components/PersonTag';
+import { ChannelHop } from '../components/ChannelHop';
+import { EndCard } from '../components/EndCard';
 import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { color, dotPaper } from '../tokens';
@@ -66,3 +69,8 @@ export const Close: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+export const SWho: React.FC = () => <PersonTag name="小安" tag={beat('s-who').labels![0]} />;
+export const SBefore: React.FC = () => <ChannelHop at={0} />;
+export const OWho: React.FC = () => <PersonTag name="阿哲" tag={beat('o-who').labels![0]} />;
+export const End: React.FC = () => <EndCard url="clubar-kappa.vercel.app" qrSrc="brand/qr-v6.png" />;

@@ -1,6 +1,8 @@
+import { HandoverBox } from '../components/HandoverBox';
+import { CompareCard } from '../components/CompareCard';
 import React from 'react';
 import { color } from '../tokens';
-import { HO, PR, PO, Segs, Win, Mark, Stash, ev, MISSING, PAGE, PAGE_Z, zr, zv, segLens, starts } from './shared';
+import { HO, PR, PO, Segs, Win, Mark, Stash, beat, ev, MISSING, PAGE, PAGE_Z, zr, zv, segLens, starts } from './shared';
 
 export const OBox1: React.FC = () => {
   const lens = segLens('o-box1', [1.8, 2.5, 4.5]);
@@ -80,3 +82,14 @@ export const OBox3: React.FC = () => {
     </>
   );
 };
+
+export const OBefore: React.FC = () => (
+  <HandoverBox items={beat('o-before').labels![0].split('／')} asks={beat('o-before').labels![1].split('／') as [string, string, string]} done={0} />
+);
+
+export const OCompare: React.FC = () => (
+  <>
+    <div style={{ position: 'absolute', inset: 0, transform: 'translateY(120px)' }}><CompareCard before="以前：一直問前社長" after="現在：社團自己記得" at={0} /></div>
+    <Stash start={0} end={99} done={3} settled />
+  </>
+);
