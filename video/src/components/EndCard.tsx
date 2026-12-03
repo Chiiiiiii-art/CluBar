@@ -6,17 +6,16 @@ import { prog, springEase } from '../time';
 import { useBeatT } from '../v6/shared';
 
 /** 片尾時間常數（拍內秒數），音效表共用 */
-export const END_T = { qr: 0, logo: 0.1, typeFrom: 0.05, typeTo: 0.45, team: 0.6 } as const;
+export const END_T = { qr: 0, logo: 0.1, team: 0.6 } as const;
 
 /**
- * 片尾（F12）：左 QR 360px −1.5°；右側 Logo＋「社團聚」大標 → 網址（0.5 秒內打完）→ 製作團隊一行小字。
+ * 片尾（F12）：左 QR 360px −1.5°；右側 Logo＋「社團聚」大標 ＋網址（與 QR 同步整行淡入）→ 製作團隊一行小字。
  * dur＝此拍秒數；最後 0.6 秒淡出，前面完整停讀 ≥ 2.5 秒。
  */
 export const EndCard: React.FC<{ url: string; qrSrc: string; dur?: number }> = ({ url, qrSrc, dur = 4.5 }) => {
   const t = useBeatT();
   const a = prog(t, END_T.qr, END_T.qr + 0.3, springEase);
   const b = prog(t, END_T.logo, END_T.logo + 0.3, springEase);
-  const n = Math.min(url.length, Math.max(0, Math.ceil(((t - END_T.typeFrom) / (END_T.typeTo - END_T.typeFrom)) * url.length)));
   const c = prog(t, END_T.team, END_T.team + 0.25);
   const fade = 1 - prog(t, dur - 0.6, dur);
   return (
@@ -29,10 +28,8 @@ export const EndCard: React.FC<{ url: string; qrSrc: string; dur?: number }> = (
           <Img src={staticFile('brand/clubar-logo-1024.webp')} style={{ width: 140, height: 140, borderRadius: 32, border: `3px solid ${color.borderInk}`, boxShadow: `5px 5px 0 ${color.borderInk}`, transform: 'rotate(-2deg)' }} />
           <div style={{ ...display, fontSize: 120 }}>社團聚</div>
         </div>
-        <div style={{ ...display, marginTop: 44, fontSize: 64, whiteSpace: 'nowrap' }}>
-          {url.slice(0, n)}
-          <span style={{ opacity: 0 }}>{url.slice(n)}</span>
-        </div>
+        {/* A13：網址整行與 QR 同步淡入上滑，不逐字打 */}
+        <div style={{ ...display, marginTop: 44, fontSize: 64, whiteSpace: 'nowrap', opacity: Math.min(1, a * 2), transform: `translateY(${(1 - a) * 24}px)` }}>{url}</div>
         <div style={{ marginTop: 32, fontWeight: 500, fontSize: 28, color: color.fgMuted, opacity: c }}>製作團隊 Chiiiiiii-art</div>
       </div>
     </AbsoluteFill>
