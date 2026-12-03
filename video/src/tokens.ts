@@ -30,4 +30,5 @@ export const dotPaper = {
   backgroundColor: color.canvas,
   backgroundImage: `radial-gradient(circle, ${color.line} 1.4px, transparent 1.8px)`,
   backgroundSize: '24px 24px',
+  backgroundPosition: 'var(--dx, 0px) var(--dy, 0px)', // V6 根節點以 CSS 變數漂移（Texture.useDrift）；未設定＝靜止
 } as const;

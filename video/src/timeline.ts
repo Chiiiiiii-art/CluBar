@@ -21,6 +21,11 @@ export const nearestBeat = (t: number) => {
   const k = Math.round((songT - MUSIC.firstBeat) / PERIOD);
   return MUSIC.firstBeat + k * PERIOD - MUSIC.offset;
 };
+/** S9：t（影片秒）當下或之後的下一個拍點（影片秒）；n＝再往後數幾拍。用來把打勾、高亮、落地對齊配樂 */
+export const onBeat = (t: number, n = 0) => {
+  const k = Math.ceil((t + MUSIC.offset - MUSIC.firstBeat) / PERIOD - 1e-6) + n;
+  return MUSIC.firstBeat + k * PERIOD - MUSIC.offset;
+};
 /**
  * 吸附規則：畫面剪點移到最近拍點，距離超過 0.25 秒就不動。
  * 只用在畫面剪點／動作起點；字幕時間不吸附（停留只可加長，不可縮短）。

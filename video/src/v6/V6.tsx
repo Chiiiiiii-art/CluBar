@@ -9,6 +9,7 @@ import { ChannelHop } from '../components/ChannelHop';
 import { HandoverBox } from '../components/HandoverBox';
 import { CompareCard } from '../components/CompareCard';
 import { PersonTag } from '../components/PersonTag';
+import { Texture, useDrift } from '../components/Texture';
 import { EndCard } from '../components/EndCard';
 import { V6_SUBS, V6_TOTAL, beatStart } from './copy';
 import { FPS, N_SECONDS, Beat, Stash, beat, hl } from './shared';
@@ -53,8 +54,10 @@ const V6Music: React.FC = () => (
   />
 );
 
-export const V6: React.FC = () => (
-  <AbsoluteFill style={dotPaper}>
+export const V6: React.FC = () => {
+  const drift = useDrift();
+  return (
+  <AbsoluteFill style={{ ...dotPaper, ...drift }}>
     <Beat id="open"><Open /></Beat>
     <Beat id="s-who"><PersonTag name="小安" tag={beat('s-who').labels![0]} /></Beat>
     <Beat id="s-before"><ChannelHop at={0} /></Beat>
@@ -75,8 +78,10 @@ export const V6: React.FC = () => (
     </Beat>
     <Beat id="close"><Close /></Beat>
     <Beat id="end"><EndCard url="clubar-kappa.vercel.app" qrSrc="brand/qr-v6.png" /></Beat>
+    <Texture />
     <Subtitles subs={bottomSubs} />
     <SideSubs />
     <V6Music />
   </AbsoluteFill>
-);
+  );
+};

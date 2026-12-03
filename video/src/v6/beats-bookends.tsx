@@ -8,7 +8,9 @@ import { S, PO, Segs, Crop, Mark, Pop, phone, Win, HO, REASON, MISSING, beat, se
 export const Open: React.FC = () => {
   const lens = segLens('open', [1.5, 3.2]);
   const t = useT();
-  const a = prog(t, 0, 0.5, springEase), b = prog(t, 0.25, 0.75, springEase);
+  const b = prog(t, 0.25, 0.75, springEase);
+  // S8：第 0 格 Logo 已完整在畫面上，只做輕微呼吸（週期 ≈ 兩拍）
+  const breathe = 1 + 0.012 * Math.sin((2 * Math.PI * t) / (2 * 60 / 82));
   return (
     <Segs
       segs={[
@@ -16,7 +18,7 @@ export const Open: React.FC = () => {
           len: lens[0], from: 0,
           render: () => (
             <AbsoluteFill style={{ ...dotPaper, alignItems: 'center', justifyContent: 'center', paddingBottom: 140, fontFamily, color: color.fg }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 56, opacity: a, transform: `scale(${0.7 + 0.3 * a})` }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 56, transform: `scale(${breathe})` }}>
                 <Img src={staticFile('brand/clubar-logo-1024.webp')} style={{ width: 320, height: 320, borderRadius: 68, border: `5px solid ${color.borderInk}` }} />
                 <div style={{ fontWeight: 700, fontSize: 280, lineHeight: 1 }}>社團聚</div>
               </div>

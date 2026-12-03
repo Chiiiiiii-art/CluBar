@@ -5,6 +5,7 @@ import { color, dotPaper } from '../tokens';
 import { fontFamily } from '../font';
 import { prog, springEase, useT } from '../time';
 import { BrowserWindow } from '../components/BrowserWindow';
+import { Cam, type CamOpts } from '../components/Cam';
 import { HighlightBox } from '../components/HighlightBox';
 import { type Manifest } from '../components/Recording';
 import { RecCrop } from '../components/RecCrop';
@@ -33,7 +34,7 @@ export const N_SECONDS = Math.round(LOG.rsvpDoneAt - LOG.resultsAt);
 export const beat = (id: string) => BEATS.find((b) => b.id === id)!;
 export const beatIdx = (id: string) => BEATS.findIndex((b) => b.id === id);
 /** 畫面剪點吸附到拍點；字幕不吸附 */
-export const visStart = (id: string) => snap(beatStart(id));
+export const visStart = (id: string) => (beatIdx(id) === 0 ? 0 : snap(beatStart(id))); // 第一拍不吸附：snap(0) 會落在 0.243 秒，前 7 格變空白
 export const visEnd = (id: string) => (beatIdx(id) === BEATS.length - 1 ? V6_TOTAL : snap(beatStart(BEATS[beatIdx(id) + 1].id)));
 /** 拍內剪點（相對拍起點的秒數，吸附後）→ 各段長度 */
 export const segLens = (id: string, offs: number[]) => {
@@ -58,36 +59,55 @@ export const Note: React.FC<{ text: string; dur: number }> = ({ text, dur }) => 
   return <div style={{ position: 'absolute', left: 96, bottom: 48, fontFamily, fontWeight: 500, fontSize: 30, color: color.fgMuted, opacity: o }}>{hl(text)}</div>;
 };
 
-/** 拍的容器：Sequence（吸附後起訖）＋ 角落出處 */
-export const Beat: React.FC<{ id: string; children: React.ReactNode }> = ({ id, children }) => {
-  const from = Math.round(visStart(id) * FPS);
+/** S10：拍內「吸附起點 = 0」的偏移（秒）。overlap 的拍整段提前開始，所以拍內時間要用 useBeatT（= useT − overlap，提前段為負） */
+export const BeatCtx = React.createContext({ ov: 0 });
+export const useBeatT = () => useT() - React.useContext(BeatCtx).ov;
+
+/**
+ * 拍的容器：Sequence（吸附後起訖）＋ Cam 慢推 ＋ 角落出處
+ * cam：預設慢推 1.00→1.04；cam={false} 關閉；cam={{ punch: [{ at: 2, to: 1.06 }] }} 加推近
+ * overlap：下一拍最多提前 0.3 秒開始畫（提前段整拍淡入，疊在上一拍之上）；內容請用 useBeatT／Segs
+ */
+export const Beat: React.FC<{ id: string; children: React.ReactNode; cam?: false | CamOpts; overlap?: number }> = ({ id, children, cam, overlap = 0 }) => {
+  const start = Math.round(visStart(id) * FPS);
+  const ovF = Math.min(Math.round(Math.min(overlap, 0.3) * FPS), start);
+  const from = start - ovF;
   const dur = Math.round(visEnd(id) * FPS) - from;
+  const ov = ovF / FPS;
   const note = beat(id).note;
+  const body = cam === false ? children : <Cam dur={dur / FPS} ov={ov} {...cam}>{children}</Cam>;
   return (
     <Sequence from={from} durationInFrames={dur}>
-      {children}
-      {note && <Note text={note} dur={dur / FPS} />}
+      <BeatCtx.Provider value={{ ov }}>
+        {ov > 0 ? <FadeIn dur={ov}>{body}</FadeIn> : body}
+        {note && <Note text={note} dur={dur / FPS} />}
+      </BeatCtx.Provider>
     </Sequence>
   );
 };
+const FadeIn: React.FC<{ dur: number; children: React.ReactNode }> = ({ dur, children }) => (
+  <div style={{ position: 'absolute', inset: 0, opacity: prog(useT(), 0, dur) }}>{children}</div>
+);
 
 export type Seg = { len: number; from: number; render: (recT: number) => React.ReactNode };
-export const Body: React.FC<{ s: Seg }> = ({ s }) => {
+export const Body: React.FC<{ s: Seg; shift?: number }> = ({ s, shift = 0 }) => {
   const t = useT();
-  return <>{s.render(s.from + t)}</>;
+  return <>{s.render(s.from + t - shift)}</>;
 };
 /** 依序播放錄影片段；每段自成 Sequence，內部的 HighlightBox／入場動畫以「該段開頭」為 0 */
 export const Segs: React.FC<{ segs: Seg[] }> = ({ segs }) => {
   const st = starts(segs.map((s) => s.len));
   const fr = (sec: number) => Math.round(sec * FPS);
+  // overlap：第一段從拍的提前點開始（吸附起點前的錄影時間往回推），其餘段整體後移 ovF 格
+  const ov = React.useContext(BeatCtx).ov, ovF = Math.round(ov * FPS);
   return (
     <>
       {segs.map((s, i) => {
-        const from = fr(st[i]);
-        const end = i === segs.length - 1 ? fr(st[i] + s.len) : fr(st[i + 1]);
+        const from = i === 0 ? 0 : fr(st[i]) + ovF;
+        const end = (i === segs.length - 1 ? fr(st[i] + s.len) : fr(st[i + 1])) + ovF;
         return (
           <Sequence key={i} from={from} durationInFrames={Math.max(1, end - from)} layout="none">
-            <Body s={s} />
+            <Body s={s} shift={i === 0 ? ov : 0} />
           </Sequence>
         );
       })}
