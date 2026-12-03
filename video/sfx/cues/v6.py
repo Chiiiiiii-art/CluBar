@@ -8,13 +8,17 @@ from ..mix import VIDEO
 CUES = Path(__file__).with_name("v6-cues.json")
 OUT = VIDEO / "public/audio/v6-mix.wav"
 TOTAL = 82.6  # V6_TOTAL in src/v6/copy.ts
-MUSIC = dict(file=VIDEO / "public/music/whistle-happy.mp3", offset=11.0, body_db=-3.0, fade_in=0.3, fade_out=1.0)  # = timeline.ts MUSIC
+MUSIC = dict(file=VIDEO / "public/music/whistle-happy.mp3", offset=11.0, body_db=-15.0, fade_in=0.3, fade_out=1.0)  # = timeline.ts MUSIC
 TARGET_LUFS = -14.0
 # Skill levels assume a quiet bed; this music sits near full scale at bodyDb -3, so lift the whole SFX bus
 # (~+7 dB) to keep supporting cues audible while relative levels stay per skill.
-SFX_BUS = 2.2
+SFX_BUS = 1.6
 
 # kind -> (default gain, duck seconds or 0). Hero 0.25–0.35, supporting 0.08–0.2.
+# beats-*.tsx 的 *_SFX 用的別名
+ALIAS = {"type": "typing", "line": "draw", "flip": "tick", "swoosh-out": "swoosh_out",
+         "tab": "click", "logo": "land", "whip": "whoosh", "person": "pop", "prop": "pop", "tagline": "pop", "scroll": "paper", "title": "land"}
+
 LEVELS = {
     "click": (0.12, 0), "key": (0.07, 0), "typing": (0.07, 0), "pop": (0.14, 0), "tick": (0.15, 0),
     "stamp": (0.28, 0.6), "whoosh": (0.10, 0), "swoosh_out": (0.09, 0), "draw": (0.09, 0),
@@ -46,6 +50,9 @@ def sound(c, progress):
 def score(mix, cues):
     for c in sorted(cues, key=lambda c: c["t"]):
         k = c["kind"]
+        k = c["kind"] = ALIAS.get(k, k)
+        if k == "hero" and c["t"] > 40:  # 全片只留一個主角時刻（學生段語意比對）；幹部段第三勾改成收束和弦
+            k = c["kind"] = "chime"
         gain, duck = LEVELS[k]
         gain = c.get("gain", gain) * SFX_BUS
         pan = c.get("pan", 0.0)
