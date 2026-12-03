@@ -7,15 +7,16 @@ import { outSoft, prog, springEase } from '../time';
 import { useBeatT, visStart } from '../v6/shared';
 import { BookendBlur } from './BookendBlur';
 
-const STOP = 3.0; // 動態牆硬停、標籤與數字落地（相對 s-before 吸附起點）
-const COL_W = 340, ROW = 372, COLS = 4;
+export const STOP = 3.0; // 動態牆硬停、標籤與數字落地（相對 s-before 吸附起點）
+const COL_W = 340, ROW = 372, COLS = 2; // F10：兩欄，少一點雜訊
+const WALL_L = (1920 - (COLS * COL_W + (COLS - 1) * 36)) / 2;
 
 export const Chip: React.FC<{ label: string; active: boolean; pop?: number; scale?: number }> = ({ label, active, pop = 1, scale = 1 }) => (
   <div
     style={{
       width: 400, height: 150, display: 'flex', alignItems: 'center', justifyContent: 'center', ...display, fontSize: 84,
-      background: active ? color.fg : color.surface, color: active ? color.spark : color.fgMuted,
-      border: active ? `2px solid ${color.fg}` : `2px solid ${color.line}`, borderRadius: 28,
+      background: active ? color.fg : color.surface, color: active ? color.spark : color.fg,
+      border: `2px solid ${color.borderInk}`, borderRadius: 28, boxShadow: `6px 6px 0 ${color.borderInk}`,
       transform: `scale(${(0.6 + 0.4 * pop) * (active ? 1.06 : 1) * scale})`, opacity: pop,
     }}
   >
@@ -58,6 +59,8 @@ export const FloatTiles: React.FC<{ at: number }> = ({ at }) => {
 };
 
 const PERIOD = 60 / MUSIC.bpm;
+/** 「0 個」蓋章時間（拍內秒數），音效表共用 */
+export const hopLand = (vs0: number) => onBeat(vs0 + 4.1) - vs0;
 /** s-before：垂直動態牆越滾越快（帶模糊），Dcard／IG 在拍點切換；4.5 秒硬停，大「？」彈性落地，119 數到 0。 */
 export const ChannelHop: React.FC<{ id?: string; at?: number }> = ({ id }) => {
   const t = useBeatT();
@@ -72,7 +75,7 @@ export const ChannelHop: React.FC<{ id?: string; at?: number }> = ({ id }) => {
   const rise = (1 - prog(t, -0.2, 0.5, outSoft)) * 200;
   // 數到 0 的時間對齊拍點（約 3.7–4.4 秒，遠早於下一拍預疊入）
   const vs0 = id ? visStart(id) : 0;
-  const landAt = onBeat(vs0 + 4.1) - vs0; // 先停 119 約 1 秒，再蓋 0 個；0 停到下一拍預疊入前 ≥1.2 秒
+  const landAt = hopLand(vs0); // 先停 119 約 1 秒，再蓋 0 個；0 停到下一拍預疊入前 ≥1.2 秒
   const n = t >= landAt ? 0 : 119;
   const label2 = prog(t, landAt - 0.35, landAt - 0.05, outSoft);
   const cnt = spring({ frame: Math.round((t - STOP) * fps), fps, config: { damping: 12, stiffness: 140 } });
@@ -82,7 +85,7 @@ export const ChannelHop: React.FC<{ id?: string; at?: number }> = ({ id }) => {
   const wrap = rows * ROW;
   return (
     <AbsoluteFill>
-      <div style={{ position: 'absolute', top: 50, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 120, opacity: 1 - prog(t, STOP, STOP + 0.3) }}>
+      <div style={{ position: 'absolute', top: 80, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 120, opacity: 1 - prog(t, STOP, STOP + 0.3) }}>
         <Chip label="Dcard" active={active === 0} />
         <Chip label="IG" active={active === 1} />
       </div>
@@ -91,7 +94,7 @@ export const ChannelHop: React.FC<{ id?: string; at?: number }> = ({ id }) => {
           {Array.from({ length: COLS * rows }, (_, k) => {
             const c = k % COLS, r = Math.floor(k / COLS);
             const y = (((r * ROW + (c % 2) * (ROW / 2) - pos) % wrap) + wrap) % wrap - ROW;
-            return <PostCard key={k} v={k} h={320} style={{ position: 'absolute', left: 232 + c * (COL_W + 36), top: y }} />;
+            return <PostCard key={k} v={k} h={320} style={{ position: 'absolute', left: WALL_L + c * (COL_W + 36), top: y }} />;
           })}
         </BookendBlur>
       </div>
