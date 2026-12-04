@@ -190,25 +190,24 @@ export function CollabRadarSection({ viewerClubs }: { viewerClubs: ProposerClub[
               <div className="space-y-1">
                 <p className="font-display text-base font-bold text-fg">{m.idea_title}</p>
                 <p className="text-sm leading-relaxed text-fg-secondary">{m.idea_pitch}</p>
+                <p className="text-xs text-fg-muted">{m.why_text}</p>
               </div>
 
-              <div className="space-y-1.5 rounded-xl bg-surface-subtle p-3 text-sm">
-                <p className="font-bold text-fg">為什麼推你們</p>
-                <p className="text-fg-secondary">{m.why_text}</p>
-                <div className="flex flex-col gap-1 pt-1">
-                  <Link
-                    href={m.evidence_self.url}
-                    className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-soft-fg hover:underline"
-                  >
-                    你們近期：{m.evidence_self.title}
-                  </Link>
-                  <Link
-                    href={m.evidence_target.url}
-                    className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-soft-fg hover:underline"
-                  >
-                    對方近期：{m.evidence_target.title}
-                  </Link>
-                </div>
+              <div className="space-y-0.5 border-t border-line pt-2 text-xs">
+                <Link
+                  href={m.evidence_self.url}
+                  className="flex min-h-11 items-center gap-1.5 font-semibold text-brand-soft-fg hover:underline"
+                >
+                  <span className="shrink-0 text-fg-muted">你們：</span>
+                  <span className="truncate">{m.evidence_self.title}</span>
+                </Link>
+                <Link
+                  href={m.evidence_target.url}
+                  className="flex min-h-11 items-center gap-1.5 font-semibold text-brand-soft-fg hover:underline"
+                >
+                  <span className="shrink-0 text-fg-muted">對方：</span>
+                  <span className="truncate">{m.evidence_target.title}</span>
+                </Link>
               </div>
 
               <div className="mt-auto flex flex-wrap items-center gap-2 border-t-2 border-line pt-3">

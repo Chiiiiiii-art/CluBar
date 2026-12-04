@@ -37,13 +37,13 @@ const llmMatchPlanSchema = z.object({
   matches: z
     .array(
       z.object({
-        target_club_id: z.string().uuid(),
+        target_club_id: z.string(),
         match_mode: z.enum(['skill_complement', 'theme_overlap']),
-        idea_title: z.string().min(2).max(40),
-        idea_pitch: z.string().min(5).max(160),
-        why_text: z.string().min(5).max(200),
-        evidence_self_id: z.string(),
-        evidence_target_id: z.string(),
+        idea_title: z.string().min(2).max(28),
+        idea_pitch: z.string().min(8).max(90),
+        why_text: z.string().min(4).max(70),
+        evidence_self_ref: z.string(),
+        evidence_target_ref: z.string(),
         suggested_need_tags: z.array(z.string()).max(5).default([]),
       })
     )
@@ -215,6 +215,7 @@ export async function ensureClubRadarProfile(clubId: string) {
         '你是台灣大專社團內容分析師。請嚴格用繁體中文把社團日常語料拆成兩個獨立面向：1) theme_summary（關注的主題、美學、議題與受眾族群，不寫技術工具）2) skill_summary（能輸出的具體技能、產出形式、器材與活動執行力）3) potential_needs（可能欠缺的跨界互補資源，最多4項短詞）。回傳 JSON。',
       userPrompt: corpus.corpusText,
       schema: extractedProfileSchema,
+      timeoutMs: 20000,
       temperature: 0.1,
     });
   } catch (err) {
@@ -540,7 +541,12 @@ export async function getOrGenerateRadarMatches(
   }
 
   const { self, candidates } = recalled;
-  const selfEvidenceMap = new Map(self.corpus.evidenceRefs.map((e) => [e.id, e]));
+  const selfEvidenceByRef = new Map(
+    self.corpus.evidenceRefs.map((e, i) => [`S${i + 1}`, e])
+  );
+  const candidateByRef = new Map(
+    candidates.map((c, i) => [`C${i + 1}`, c])
+  );
   const candidateMap = new Map(candidates.map((c) => [c.clubId, c]));
 
   type VerifiedDraft = {
@@ -559,46 +565,67 @@ export async function getOrGenerateRadarMatches(
   try {
     const promptPayload = {
       self_club: {
-        id: self.corpus.clubId,
         name: `${self.corpus.universityShortName} ${self.corpus.name}`,
         theme_summary: self.profile.themeSummary,
         skill_summary: self.profile.skillSummary,
-        evidences: self.corpus.evidenceRefs.map((e) => ({ id: e.id, type: e.type, title: e.title })),
+        evidences: self.corpus.evidenceRefs.map((e, i) => ({
+          ref: `S${i + 1}`,
+          type: e.type,
+          title: e.title,
+        })),
       },
-      candidates: candidates.map((c) => ({
-        target_club_id: c.clubId,
+      candidates: candidates.map((c, ci) => ({
+        target_club_id: `C${ci + 1}`,
         name: `${c.universityShortName} ${c.name}`,
         suggested_mode: c.preferredMode,
         theme_summary: c.themeSummary,
         skill_summary: c.skillSummary,
         potential_needs: c.potentialNeeds,
-        evidences: c.evidenceRefs.map((e) => ({ id: e.id, type: e.type, title: e.title })),
+        evidences: c.evidenceRefs.map((e, ei) => ({
+          ref: `T${ei + 1}`,
+          type: e.type,
+          title: e.title,
+        })),
       })),
       allowed_need_tags: COLLAB_TAG_SLUGS,
     };
 
     const plan = await chatJson({
       systemPrompt: [
-        '你是台灣大專社團「跨校合辦雷達」策展人，語氣用台灣學生幹部自然口語，絕不出現分數、百分比或英文系統代號。',
-        '從 candidates 挑出 2 至 3 組最值得合辦的跨校組合（優先選 skill_complement 技能互補）。',
-        '根據台灣各大學校名判斷距離：同城或相近學校推實體聯合活動/市集/講座；跨縣市遠距學校推線上共作、聯合徵件或跨校接力。',
-        '每組必須：1) idea_title 簡短好記 2) idea_pitch 寫出具體活動雛形與「你們出什麼、對方出什麼」的明確分工（100字內）',
-        '3) why_text 用雙方真實作品說明為何適合 4) evidence_self_id 與 evidence_target_id 必須一字不差選自輸入的 evidences[].id',
-        '5) suggested_need_tags 從 allowed_need_tags 選 1-3 個最貼近需要對方支援的項目。回傳 JSON { matches: [...] }。',
+        '你是台灣大專社團「跨校合辦雷達」策展人。語氣精簡直白，像學生幹部聊天，絕不出現百分比、分數或英文代號。',
+        '從 candidates 挑出 2 至 3 組真正有化學反應的跨校組合（優先選 skill_complement 技能互補）。若某社團硬湊很牽強就不要選。',
+        '依台灣各校距離判斷形式：近校推實體活動／市集／演出；遠校推線上共作或聯合徵件。',
+        '嚴格字數與禁止重複規則：',
+        '- idea_title：具體活動名（6–16字，例：「山林不插電營火夜」；禁用「跨校共創企劃」「跨校體驗或聯展」等空泛詞）',
+        '- idea_pitch：一句話寫清楚具體玩法＋「你們出什麼、對方出什麼」（30–65字，禁止照抄貼文標題）',
+        '- why_text：一句話點出兩邊能力的互補關聯（15–40字，禁止重複貼文標題，因為介面下方已經會列出貼文連結）',
+        '- target_club_id 填 C1/C2...，evidence_self_ref 填 S1/S2...，evidence_target_ref 填 T1/T2...',
+        '- suggested_need_tags 從 allowed_need_tags 選 1–3 個。回傳 JSON { matches: [...] }。',
       ].join('\n'),
       userPrompt: JSON.stringify(promptPayload),
       schema: llmMatchPlanSchema,
-      temperature: 0.3,
+      timeoutMs: 25000,
+      temperature: 0.35,
     });
 
     for (const item of plan.matches) {
-      const target = candidateMap.get(item.target_club_id);
+      const target = candidateByRef.get(item.target_club_id) ?? candidateMap.get(item.target_club_id);
       if (!target) continue;
       if (verifiedDrafts.some((d) => d.targetClub.clubId === target.clubId)) continue;
 
-      const evSelf = validateRadarEvidence(item.evidence_self_id, selfEvidenceMap);
-      const targetMap = new Map(target.evidenceRefs.map((e) => [e.id, e]));
-      const evTarget = validateRadarEvidence(item.evidence_target_id, targetMap);
+      const evSelf =
+        selfEvidenceByRef.get(item.evidence_self_ref) ??
+        validateRadarEvidence(
+          item.evidence_self_ref,
+          new Map(self.corpus.evidenceRefs.map((e) => [e.id, e]))
+        );
+      const targetEvByRef = new Map(target.evidenceRefs.map((e, i) => [`T${i + 1}`, e]));
+      const evTarget =
+        targetEvByRef.get(item.evidence_target_ref) ??
+        validateRadarEvidence(
+          item.evidence_target_ref,
+          new Map(target.evidenceRefs.map((e) => [e.id, e]))
+        );
       if (!evSelf || !evTarget) continue;
 
       const tags = item.suggested_need_tags.filter(isCollabTag).slice(0, 3);
@@ -616,29 +643,7 @@ export async function getOrGenerateRadarMatches(
       if (verifiedDrafts.length >= RADAR_LIMITS.maxCards) break;
     }
   } catch (err) {
-    console.warn('[Radar LLM rerank fallback]', err instanceof Error ? err.message : err);
-  }
-
-  // Deterministic fallback if chat provider is unconfigured or all outputs failed ID validation.
-  if (verifiedDrafts.length === 0) {
-    const defaultSelfEv = self.corpus.evidenceRefs[0];
-    for (const c of candidates.slice(0, 2)) {
-      const defaultTargetEv = c.evidenceRefs[0];
-      if (!defaultSelfEv || !defaultTargetEv) continue;
-      const isComplement = c.preferredMode === 'skill_complement';
-      verifiedDrafts.push({
-        targetClub: c,
-        matchMode: c.preferredMode,
-        ideaTitle: isComplement ? '跨校跨界共創企劃' : '跨校同主題交流場',
-        ideaPitch: isComplement
-          ? `結合你們擅長的「${defaultSelfEv.title}」與對方的「${defaultTargetEv.title}」，一起辦一場低門檻的跨校體驗或聯展。`
-          : `兩邊近期都在耕耘相近主題，可以一起舉辦跨校聯合分享會或作品徵集。`,
-        whyText: `你們近期發過「${defaultSelfEv.title}」，${c.universityShortName}${c.name}也剛分享「${defaultTargetEv.title}」。`,
-        evidenceSelf: defaultSelfEv,
-        evidenceTarget: defaultTargetEv,
-        suggestedNeedTags: isComplement ? ['writing', 'promotion'] : ['promotion'],
-      });
-    }
+    console.warn('[Radar LLM rerank failed]', err instanceof Error ? err.message : err);
   }
 
   if (verifiedDrafts.length === 0) return [];
