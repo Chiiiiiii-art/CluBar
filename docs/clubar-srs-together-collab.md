@@ -1,6 +1,6 @@
 # 社團聚 SRS 增補：一起聚「合作媒合」
 
-> 版本：v0.1（2026-11-29）
+> 版本：v0.2（2026-12-04，增補 §12 跨校合辦雷達 `SRS-COL-090`–`095`）
 > 範圍：補在 [clubar-srs-v2.md](clubar-srs-v2.md) §4.7 之後，新增需求編號 `SRS-COL-*`。既有 `SRS-TOG-001`–`005` 不變。
 > 依據：[docs/research/together-cross-school-research.md](research/together-cross-school-research.md) §6–§8。
 > 驗證方式沿用 v2：`[T]` 自動測試、`[D]` 展示、`[I]` 檢查、`[A]` 分析。
@@ -341,3 +341,25 @@ ALTER TYPE report_target_type ADD VALUE 'collab_proposal';
 - **合作次數只在本社後台**：合作次數可以當作社團的記憶，但公開就會變成排行，違反規則 3。
 - **理由文字取代分數**：規範沒寫推薦理由的格式。依 01-brand 白話原則，理由只寫事實（相符標籤、共同社員、近期作品），不寫評價詞。
 - **不做社團間聊天**：PRD 已定「不搶 LINE／DC」。提案只負責讓雙方交換社團聯絡方式。
+
+---
+
+## 12. 增補：跨校合辦雷達（`SRS-COL-090`–`095`，2026-12-04 已上線）
+
+將「找合作」從人工下拉篩選升級為 AI 主動跨校撮合，但嚴守「**AI 只負責發現交集切入點，不替幹部寫死活動企劃、不代送提案**」原則。
+
+### 12.1 功能需求
+
+| 需求 ID | EARS 需求陳述 | 驗證 |
+|---|---|---|
+| `SRS-COL-090` | 系統**必須**從認證社團的公開貼文、活動與簡介抽取「主題／受眾（`theme_embedding`）」與「技能／形式（`skill_embedding`）」雙面向 1536 維向量，並以 `source_hash` 快取，語料未變動時不重算。 | `[T]` |
+| `SRS-COL-091` | 系統**必須**僅對認證社團幹部（`owner`/`editor`）在「一起聚 → 找合作」上方顯示跨校合辦雷達，每社團每次呈現至多 3 組跨校候選（排除同校、已勾選 `radar_opt_out`、30 天內已跳過及已有進行中提案之社團），優先召回「技能互補」（`0.65 * themeSim - 0.35 * skillSim`），其次「主題重疊」，並於無 embedding 環境降級。 | `[T][D]` |
+| `SRS-COL-092` | 系統**必須**在雷達卡片上呈現「交集切入點（A × B）」、雙欄「你們出／對方出」專長摘要與雙方真實作品／活動連結；所有出處 ID **必須**經後端驗證存在於真實語料（防止 AI 幻覺），且**不得**顯示契合度百分比或分數。 | `[T][I]` |
+| `SRS-COL-093` | 當幹部點擊「有興趣聊聊」時，系統**必須**開啟既有 `ProposalDialog` 並預填低壓力開放式破冰句與建議合作標籤，由幹部確認後送出成為既有 `collab_proposals(status='pending')`，維持雙向同意機制。 | `[T][D]` |
+| `SRS-COL-094` | 當幹部點擊「先跳過」時，系統**必須**於 30 天內不再推同一跨校社團，並提供即時「復原」提示；手動「換一批」受限流保護（每社團每 10 分鐘至多 5 次）。 | `[T][D]` |
+| `SRS-COL-095` | 系統**必須**於社團後台合作設定提供「暫停出現在其他社團的跨校合辦雷達」（`club_collab_profiles.radar_opt_out`，僅社長可修改）。 | `[T][D]` |
+
+### 12.2 資料表與介面
+- **資料庫遷移**：`drizzle/0008_collab_radar.sql`（新增 `club_radar_profiles`、`collab_radar_matches`、`club_collab_profiles.radar_opt_out`）。
+- **API**：`GET /api/collab/radar?club_id=...[&refresh=1]`、`PATCH /api/collab/radar/[id]`。
+- **前端元件**：`src/components/collab/CollabRadarSection.tsx`（含 `ClubMark` 扇貝章、雙欄專長與作品出處、票根底欄，由 `FindCollabTab.tsx` 嵌入）。
