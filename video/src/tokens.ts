@@ -12,6 +12,12 @@ export const color = {
   fgFaint: 'oklch(62% 0.018 260)', // --color-fg-faint → var(--color-ink-400)（純裝飾，不可用於文字）
   spark: 'oklch(92% 0.135 98)', // --color-spark
   cobalt: 'oklch(49% 0.165 258)', // --color-cobalt
+  brand: 'oklch(54.5% 0.21 27)', // --color-brand → var(--color-accent-600)
+  onBrand: 'oklch(99.6% 0.002 85)', // --color-on-brand
+  brandSoft: 'oklch(94.5% 0.024 32)', // --color-brand-soft → var(--color-accent-100)
+  brandSoftFg: 'oklch(42% 0.155 27)', // --color-brand-soft-fg → var(--color-accent-800)
+  successSoft: 'oklch(91% 0.082 152)', // --color-success-soft → var(--color-success-50)
+  successFg: 'oklch(28% 0.069 155)', // --color-success-fg → var(--color-success-800)
   domainSoft: {
     academic: 'oklch(91.5% 0.042 250)', // --color-domain-academic-soft
     arts: 'oklch(90.5% 0.068 335)', // --color-domain-arts-soft

@@ -12,6 +12,8 @@ import { V6 } from './v6/V6';
 import { V6_SUBS, V6_TOTAL } from './v6/copy';
 import { V7 } from './v7/V7';
 import { V7_SUBS, V7_TOTAL } from './v7/copy';
+import { StudentTrial, TRIAL_SEC } from './v8/StudentTrial';
+import { V8, V8_TOTAL } from './v8/V8';
 
 checkSubtitles(V6_SUBS);
 checkSubtitles(V7_SUBS);
@@ -43,6 +45,8 @@ export const Root: React.FC = () => (
   <>
     <Composition id="Full" component={Full} durationInFrames={Math.round(ACT.end * FPS)} fps={FPS} width={1920} height={1080} />
     <Composition id="V7" component={V7} durationInFrames={Math.round(V7_TOTAL * FPS)} fps={FPS} width={1920} height={1080} />
+    <Composition id="V8" component={V8} durationInFrames={Math.round(V8_TOTAL * FPS)} fps={FPS} width={1920} height={1080} />
+    <Composition id="V8-Trial" component={StudentTrial} durationInFrames={TRIAL_SEC * FPS} fps={FPS} width={1920} height={1080} />
     <Composition id="V6" component={V6} durationInFrames={Math.round(V6_TOTAL * FPS)} fps={FPS} width={1920} height={1080} />
     <Composition id="Sample" component={Sample} durationInFrames={10 * FPS} fps={FPS} width={1920} height={1080} />
     <Composition id="Preview-ChannelHop" component={() => <ChannelHop at={0} />} durationInFrames={7 * FPS} fps={FPS} width={1920} height={1080} />
