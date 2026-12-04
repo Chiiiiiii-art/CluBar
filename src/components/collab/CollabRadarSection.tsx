@@ -113,17 +113,12 @@ export function CollabRadarSection({ viewerClubs }: { viewerClubs: ProposerClub[
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border-2 border-border-ink bg-surface-subtle p-4 sm:p-5">
+    <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-0.5">
-          <h2 className="flex items-center gap-2 font-display text-lg font-bold text-fg">
-            <Sparkles className="h-5 w-5 text-brand" aria-hidden="true" />
-            跨校合辦雷達
-          </h2>
-          <p className="text-sm text-fg-secondary">
-            依你們與各校社團近期的公開貼文與活動，挑出能互補或主題相近的合辦點子。
-          </p>
-        </div>
+        <h2 className="flex items-center gap-2 font-display text-lg font-bold text-fg">
+          <Sparkles className="h-5 w-5 text-brand" aria-hidden="true" />
+          跨校合辦雷達
+        </h2>
 
         <div className="flex flex-wrap items-center gap-2">
           {viewerClubs.length > 1 && (
@@ -173,59 +168,75 @@ export function CollabRadarSection({ viewerClubs }: { viewerClubs: ProposerClub[
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          {matches.map((m) => (
-            <Card key={m.id} className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <Link
-                  href={`/clubs/${m.target_club.slug}`}
-                  className="inline-flex min-h-11 items-center font-display text-base font-bold text-fg hover:underline"
-                >
-                  {m.target_club.university_short_name} {m.target_club.name}
-                </Link>
-                <Badge tone={m.match_mode === 'skill_complement' ? 'accent' : 'neutral'}>
-                  {RADAR_MODE_LABELS[m.match_mode]}
-                </Badge>
-              </div>
+          {matches.map((m) => {
+            const roleLines = m.idea_pitch.split('\n').filter(Boolean);
+            return (
+              <Card key={m.id} className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Link
+                    href={`/clubs/${m.target_club.slug}`}
+                    className="inline-flex min-h-11 items-center font-display text-base font-bold text-fg hover:underline"
+                  >
+                    {m.target_club.university_short_name} {m.target_club.name}
+                  </Link>
+                  <Badge tone={m.match_mode === 'skill_complement' ? 'accent' : 'neutral'}>
+                    {RADAR_MODE_LABELS[m.match_mode]}
+                  </Badge>
+                </div>
 
-              <div className="space-y-1">
                 <p className="font-display text-base font-bold text-fg">{m.idea_title}</p>
-                <p className="text-sm leading-relaxed text-fg-secondary">{m.idea_pitch}</p>
-                <p className="text-xs text-fg-muted">{m.why_text}</p>
-              </div>
 
-              <div className="space-y-0.5 border-t border-line pt-2 text-xs">
-                <Link
-                  href={m.evidence_self.url}
-                  className="flex min-h-11 items-center gap-1.5 font-semibold text-brand-soft-fg hover:underline"
-                >
-                  <span className="shrink-0 text-fg-muted">你們：</span>
-                  <span className="truncate">{m.evidence_self.title}</span>
-                </Link>
-                <Link
-                  href={m.evidence_target.url}
-                  className="flex min-h-11 items-center gap-1.5 font-semibold text-brand-soft-fg hover:underline"
-                >
-                  <span className="shrink-0 text-fg-muted">對方：</span>
-                  <span className="truncate">{m.evidence_target.title}</span>
-                </Link>
-              </div>
+                <div className="space-y-1 text-sm text-fg-secondary">
+                  {roleLines.map((line, idx) => {
+                    const sep = line.indexOf('：');
+                    if (sep > 0) {
+                      return (
+                        <p key={idx}>
+                          <span className="font-bold text-fg">{line.slice(0, sep + 1)}</span>
+                          {line.slice(sep + 1)}
+                        </p>
+                      );
+                    }
+                    return <p key={idx}>{line}</p>;
+                  })}
+                </div>
 
-              <div className="mt-auto flex flex-wrap items-center gap-2 border-t-2 border-line pt-3">
-                <Button
-                  variant="primary"
-                  onClick={() => setProposeMatch(m)}
-                >
-                  有興趣聊聊
-                </Button>
-                <Button
-                  variant="ghost"
-                  onClick={() => void handleDismiss(m)}
-                >
-                  先跳過
-                </Button>
-              </div>
-            </Card>
-          ))}
+                <div className="flex flex-wrap items-center gap-x-2 text-xs text-fg-muted">
+                  <span>參考：</span>
+                  <Link
+                    href={m.evidence_self.url}
+                    className="inline-flex min-h-11 max-w-[14rem] items-center font-semibold text-brand-soft-fg hover:underline"
+                    title={m.evidence_self.title}
+                  >
+                    <span className="truncate">你們《{m.evidence_self.title}》</span>
+                  </Link>
+                  <span aria-hidden="true">×</span>
+                  <Link
+                    href={m.evidence_target.url}
+                    className="inline-flex min-h-11 max-w-[14rem] items-center font-semibold text-brand-soft-fg hover:underline"
+                    title={m.evidence_target.title}
+                  >
+                    <span className="truncate">對方《{m.evidence_target.title}》</span>
+                  </Link>
+                </div>
+
+                <div className="mt-auto flex flex-wrap items-center gap-2 border-t-2 border-line pt-3">
+                  <Button
+                    variant="primary"
+                    onClick={() => setProposeMatch(m)}
+                  >
+                    有興趣聊聊
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => void handleDismiss(m)}
+                  >
+                    先跳過
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
         </div>
       )}
 

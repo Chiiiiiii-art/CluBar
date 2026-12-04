@@ -38,10 +38,11 @@ const llmMatchPlanSchema = z.object({
     .array(
       z.object({
         target_club_id: z.string(),
-        match_mode: z.enum(['skill_complement', 'theme_overlap']),
-        idea_title: z.string().min(2).max(28),
-        idea_pitch: z.string().min(8).max(90),
-        why_text: z.string().min(4).max(70),
+        match_mode: z.enum(['skill_complement', 'theme_overlap']).optional(),
+        idea_title: z.string().min(2).max(24),
+        self_role: z.string().min(4).max(32),
+        target_role: z.string().min(4).max(32),
+        why_text: z.string().min(4).max(50).optional().default(''),
         evidence_self_ref: z.string(),
         evidence_target_ref: z.string(),
         suggested_need_tags: z.array(z.string()).max(5).default([]),
@@ -592,15 +593,16 @@ export async function getOrGenerateRadarMatches(
 
     const plan = await chatJson({
       systemPrompt: [
-        '你是台灣大專社團「跨校合辦雷達」策展人。語氣精簡直白，像學生幹部聊天，絕不出現百分比、分數或英文代號。',
-        '從 candidates 挑出 2 至 3 組真正有化學反應的跨校組合（優先選 skill_complement 技能互補）。若某社團硬湊很牽強就不要選。',
+        '你是台灣大專社團「跨校合辦雷達」策展人。語氣極簡直白，像學生幹部 3 秒看完就懂，絕不出現百分比、分數或英文代號。',
+        '從 candidates 挑出 2 至 3 組真正有化學反應的跨校組合（優先選 skill_complement 技能互補）。硬湊或無關的不要選。',
         '依台灣各校距離判斷形式：近校推實體活動／市集／演出；遠校推線上共作或聯合徵件。',
-        '嚴格字數與禁止重複規則：',
-        '- idea_title：具體活動名（6–16字，例：「山林不插電營火夜」；禁用「跨校共創企劃」「跨校體驗或聯展」等空泛詞）',
-        '- idea_pitch：一句話寫清楚具體玩法＋「你們出什麼、對方出什麼」（30–65字，禁止照抄貼文標題）',
-        '- why_text：一句話點出兩邊能力的互補關聯（15–40字，禁止重複貼文標題，因為介面下方已經會列出貼文連結）',
-        '- target_club_id 填 C1/C2...，evidence_self_ref 填 S1/S2...，evidence_target_ref 填 T1/T2...',
-        '- suggested_need_tags 從 allowed_need_tags 選 1–3 個。回傳 JSON { matches: [...] }。',
+        '嚴格欄位規格（禁止照抄貼文標題）：',
+        '- idea_title：具體活動名稱（6–14字，例：「山林不插電營火夜」；禁用「跨校共創企劃」等空泛詞）',
+        '- self_role：你們社團負責出什麼（8–22字，例：「帶隊路線規劃與無痕山林體驗」）',
+        '- target_role：對方社團負責出什麼（8–22字，例：「營地不插電樂團現場演出」）',
+        '- why_text：一句話點出互補點（10–28字，可簡短）',
+        '- target_club_id 填 C1/C2...，match_mode 填 "skill_complement" 或 "theme_overlap"，evidence_self_ref 填 S1/S2...，evidence_target_ref 填 T1/T2...',
+        '- suggested_need_tags 從 allowed_need_tags 選 1–3 個。回傳 JSON { "matches": [{ "target_club_id", "match_mode", "idea_title", "self_role", "target_role", "why_text", "evidence_self_ref", "evidence_target_ref", "suggested_need_tags" }] }。',
       ].join('\n'),
       userPrompt: JSON.stringify(promptPayload),
       schema: llmMatchPlanSchema,
@@ -631,9 +633,9 @@ export async function getOrGenerateRadarMatches(
       const tags = item.suggested_need_tags.filter(isCollabTag).slice(0, 3);
       verifiedDrafts.push({
         targetClub: target,
-        matchMode: item.match_mode,
+        matchMode: item.match_mode ?? target.preferredMode,
         ideaTitle: item.idea_title.trim(),
-        ideaPitch: item.idea_pitch.trim(),
+        ideaPitch: `你們出：${item.self_role.trim()}\n對方出：${item.target_role.trim()}`,
         whyText: item.why_text.trim(),
         evidenceSelf: evSelf,
         evidenceTarget: evTarget,
