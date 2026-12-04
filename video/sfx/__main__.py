@@ -1,4 +1,4 @@
-"""python -m sfx [--list | --selftest]: render video/public/audio/v6-mix.wav from cues/v6-cues.json."""
+"""python -m sfx [v7] [--list | --selftest]: render video/public/audio/v6-mix.wav (or v7-mix.wav with `v7`) from cues/*.json."""
 import sys
 
 import numpy as np
@@ -26,7 +26,10 @@ def main():
         return
     if "--selftest" in a:
         return selftest()
-    from .cues import v6
+    if "v7" in a:
+        from .cues import v7 as v6
+    else:
+        from .cues import v6
     from .mix import Mix, write_wav
 
     mix = Mix(v6.TOTAL)
