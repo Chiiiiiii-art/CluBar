@@ -90,6 +90,7 @@ function toForm(p: CollabProfileDTO): ProfileForm {
     pitch: p.pitch,
     showcase: p.showcase.map((s) => ({ type: s.type as 'post' | 'event' | 'together_item', id: s.id })),
     push_enabled: p.push_enabled,
+    radar_opt_out: p.radar_opt_out ?? false,
   };
 }
 
@@ -394,6 +395,16 @@ export function CollabManagePanel({
                   onChange={(e) => setForm({ ...form, push_enabled: e.target.checked })}
                 />
                 有社團需要時通知我們（只有社長能改）
+              </label>
+
+              <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm text-fg-secondary">
+                <input
+                  type="checkbox"
+                  checked={Boolean(form.radar_opt_out)}
+                  disabled={!isOwner}
+                  onChange={(e) => setForm({ ...form, radar_opt_out: e.target.checked })}
+                />
+                暫停出現在其他社團的跨校合辦雷達（只有社長能改）
               </label>
 
               {form.is_open && (
