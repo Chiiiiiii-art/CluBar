@@ -363,3 +363,17 @@ ALTER TYPE report_target_type ADD VALUE 'collab_proposal';
 - **資料庫遷移**：`drizzle/0008_collab_radar.sql`（新增 `club_radar_profiles`、`collab_radar_matches`、`club_collab_profiles.radar_opt_out`）。
 - **API**：`GET /api/collab/radar?club_id=...[&refresh=1]`、`PATCH /api/collab/radar/[id]`。
 - **前端元件**：`src/components/collab/CollabRadarSection.tsx`（含 `ClubMark` 扇貝章、雙欄專長與作品出處、票根底欄，由 `FindCollabTab.tsx` 嵌入）。
+
+### 12.3 配對演算法與實作細節（3-Stage Pipeline）
+1. **Stage 1｜雙面向側寫抽取（Aspect-split Embeddings）**：
+   - 聚合社團簡介、近 5 篇已發布貼文、近 5 場活動與合作名片，計算 `source_hash`（雙軌 FNV-1a）；內容未變更直接複用快取。
+   - 透過 `chatJson` 拆成兩個獨立面向文字：`theme_summary`（主題／受眾）與 `skill_summary`（技能／形式），各自呼叫 `generateEmbedding` 轉成 1536 維向量存入 `club_radar_profiles`（PostgreSQL `pgvector`＋HNSW 索引）。
+2. **Stage 2｜跨校互補召回（Repulsion Regularization）**：
+   - 參考 *TeamUp* 互補團隊模型，避免單一餘弦相似度只召回同質社團（濾泡效應）。
+   - 以 `pgvector` 計算 `themeSim = 1 - (theme_A <=> theme_B)` 與 `skillSim = 1 - (skill_A <=> skill_B)`：
+     - **技能互補組（優先，Top 5）**：門檻 `themeSim >= 0.45` 且 `skillSim <= 0.78`，排序分數 `score = 0.65 * themeSim - 0.35 * skillSim`（獎勵主題受眾相關、懲罰技能過度重疊）。
+     - **主題重疊組（補充，Top 3）**：門檻 `themeSim >= 0.65`。
+   - **降級路徑**：無 embedding 環境改以「不同 `category`＋`domain_ids` 交集」召回。
+3. **Stage 3｜批次重排與防幻覺驗證**：
+   - 單次 `chatJson` 輸入自社與最多 8 間候選社團（以短代號 `C1`/`S1`/`T1` 對應真實貼文／活動），僅輸出客觀「A × B 交集切入點」與雙方現有專長（避免過度規定活動細節造成 Design Fixation 與老梗坍縮）。
+   - 後端以 `validateRadarEvidence` 強制驗證每筆出處皆存在於真實語料，寫入 `collab_radar_matches` 快取 7 天。
