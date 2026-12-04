@@ -1235,6 +1235,7 @@ export const clubCollabProfiles = pgTable('club_collab_profiles', {
   pitch: text('pitch').notNull().default(''),
   showcaseRefs: jsonb('showcase_refs').$type<CollabShowcaseRef[]>().notNull().default([]),
   pushEnabled: boolean('push_enabled').notNull().default(true),
+  radarOptOut: boolean('radar_opt_out').notNull().default(false),
   updatedBy: uuid('updated_by').references(() => users.id),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
@@ -1432,6 +1433,59 @@ export const campusProcedureTips = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('idx_procedure_tips_proc').on(t.procedureId, t.createdAt)]
+);
+
+export interface RadarEvidenceRef {
+  type: 'post' | 'event';
+  id: string;
+  title: string;
+  url: string;
+}
+
+export type RadarMatchMode = 'skill_complement' | 'theme_overlap';
+export type RadarMatchStatus = 'active' | 'interested' | 'dismissed';
+
+export const clubRadarProfiles = pgTable('club_radar_profiles', {
+  clubId: uuid('club_id')
+    .primaryKey()
+    .references(() => clubs.id, { onDelete: 'cascade' }),
+  themeSummary: text('theme_summary').notNull().default(''),
+  skillSummary: text('skill_summary').notNull().default(''),
+  potentialNeeds: text('potential_needs').array().notNull().default(sql`'{}'::text[]`),
+  themeEmbedding: vector('theme_embedding', { dimensions: 1536 }),
+  skillEmbedding: vector('skill_embedding', { dimensions: 1536 }),
+  evidenceRefs: jsonb('evidence_refs').$type<RadarEvidenceRef[]>().notNull().default([]),
+  sourceHash: text('source_hash').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const collabRadarMatches = pgTable(
+  'collab_radar_matches',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    forClubId: uuid('for_club_id')
+      .notNull()
+      .references(() => clubs.id, { onDelete: 'cascade' }),
+    targetClubId: uuid('target_club_id')
+      .notNull()
+      .references(() => clubs.id, { onDelete: 'cascade' }),
+    matchMode: text('match_mode').$type<RadarMatchMode>().notNull(),
+    ideaTitle: text('idea_title').notNull(),
+    ideaPitch: text('idea_pitch').notNull(),
+    whyText: text('why_text').notNull(),
+    suggestedNeedTags: text('suggested_need_tags').array().notNull().default(sql`'{}'::text[]`),
+    evidenceSelf: jsonb('evidence_self').$type<RadarEvidenceRef>().notNull(),
+    evidenceTarget: jsonb('evidence_target').$type<RadarEvidenceRef>().notNull(),
+    status: text('status').$type<RadarMatchStatus>().notNull().default('active'),
+    proposalId: uuid('proposal_id').references(() => collabProposals.id, { onDelete: 'set null' }),
+    dismissedAt: timestamp('dismissed_at', { withTimezone: true }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('chk_radar_distinct_clubs', sql`${t.forClubId} <> ${t.targetClubId}`),
+    index('idx_radar_matches_for_club').on(t.forClubId, t.status, t.expiresAt),
+  ]
 );
 
 export type CollabProposalStatus = (typeof collabProposalStatusEnum.enumValues)[number];

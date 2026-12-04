@@ -43,6 +43,7 @@ export interface CollabProfileDTO {
   pitch: string;
   showcase: { type: string; id: string; title: string; url: string }[];
   push_enabled: boolean;
+  radar_opt_out?: boolean;
   updated_at: string;
 }
 
@@ -246,6 +247,7 @@ export function ProposalDialog({
   toClub,
   fromClubs,
   defaultTags = [],
+  defaultWhat = '',
   refTarget,
   onSent,
 }: {
@@ -254,11 +256,12 @@ export function ProposalDialog({
   toClub: { id: string; name: string };
   fromClubs: ProposerClub[];
   defaultTags?: string[];
+  defaultWhat?: string;
   refTarget?: { type: 'event' | 'together_jam'; id: string; title: string } | null;
-  onSent?: () => void;
+  onSent?: (proposalId?: string) => void;
 }) {
   const [fromClubId, setFromClubId] = useState(fromClubs[0]?.id ?? '');
-  const [what, setWhat] = useState('');
+  const [what, setWhat] = useState(defaultWhat);
   const [tags, setTags] = useState<string[]>(defaultTags.slice(0, COLLAB_LIMITS.proposalTags));
   const [period, setPeriod] = useState('');
   const [attachRef, setAttachRef] = useState(Boolean(refTarget));
@@ -269,6 +272,15 @@ export function ProposalDialog({
   const [introFor, setIntroFor] = useState<string | null>(null);
   const [introNote, setIntroNote] = useState('');
   const [introMsg, setIntroMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setDone(false);
+    setErr(null);
+    setWhat(defaultWhat);
+    setTags(defaultTags.slice(0, COLLAB_LIMITS.proposalTags));
+    if (fromClubs[0]?.id) setFromClubId(fromClubs[0].id);
+  }, [open, toClub.id, defaultWhat, defaultTags, fromClubs]);
 
   useEffect(() => {
     if (!open || !fromClubId) return;
@@ -285,7 +297,7 @@ export function ProposalDialog({
     setBusy(true);
     setErr(null);
     try {
-      await apiJson('/api/collab/proposals', {
+      const res = await apiJson<{ proposal?: { id: string } }>('/api/collab/proposals', {
         method: 'POST',
         body: JSON.stringify({
           from_club_id: fromClubId,
@@ -298,7 +310,7 @@ export function ProposalDialog({
         }),
       });
       setDone(true);
-      onSent?.();
+      onSent?.(res.proposal?.id);
     } catch (e2) {
       setErr(e2 instanceof Error ? e2.message : '送出失敗');
     } finally {

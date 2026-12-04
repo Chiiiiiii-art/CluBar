@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Handshake } from 'lucide-react';
 import { COLLAB_TAGS, collabTagLabels } from '@/lib/collab';
 import { Button, Card, EmptyState, Field, Notice, Select } from '@/components/ui';
+import { CollabRadarSection } from './CollabRadarSection';
 import {
   CollabProfileBody,
   ProposalDialog,
@@ -54,6 +55,8 @@ export function FindCollabTab() {
 
   return (
     <div className="space-y-6">
+      <CollabRadarSection viewerClubs={viewerClubs} />
+
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="找能提供…的社團">
           {(p) => (
