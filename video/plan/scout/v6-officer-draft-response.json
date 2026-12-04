@@ -1,0 +1,28 @@
+{
+ "recordedAt": "2026-12-02T17:17:20.534Z",
+ "draft": {
+  "draft": {
+   "title": "中央美術社 115-1 行事曆（暫定）",
+   "summary": "中央美術社 115-1 學期行事曆公開！包含素描、壓克力、水墨等豐富社課，社課地點於據德樓 B1 美術社辦，一學期社費 350 元。",
+   "content_md": "# (暫定) 中央美術社115-1行事曆\n\n歡迎對繪畫有興趣的同學加入中央美術社！本學期社課行事曆如下：\n\n### 社課日程規劃\n- **09/15** 期初社大\n- **09/22** 素描\n- **09/29** 素描\n- **10/06** 壓克力\n- **10/13** 壓克力\n- **11/03** 彈性\n- **11/10** 水墨\n- **11/17** 水墨\n- **11/24** 水墨\n- **12/01** 水墨\n- **12/08** 水墨\n\n### 課程時間\n- **水墨課程**：18:30 ～ 20:30\n- **其他課程**：19:00 ～ 21:00\n\n### 社課地點與費用\n- **社課地點**：據德樓B1 美術社辦\n- **一學期社費**：350 NTD\n\n詳細資訊與意見調查表單歡迎關注 FB 粉絲專頁！",
+   "post_kind": "nrc_moment",
+   "extracted_event": {
+    "starts_at_hint": "09/15 起（水墨課程 18:30~20:30，其他課程 19:00~21:00）",
+    "location_text": "據德樓B1 美術社辦",
+    "fee_ntd": 350,
+    "beginner_friendly": null,
+    "non_members_welcome": null,
+    "learning_hours_hint": null
+   },
+   "missing_beginner_fields": [
+    "零基礎可否",
+    "非社員可否",
+    "時數"
+   ],
+   "poster_text_heavy": false
+  },
+  "degraded": false,
+  "warnings": [],
+  "extracted_source": "vision_poster"
+ }
+}

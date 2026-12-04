@@ -1,0 +1,1386 @@
+/* ==========================================================================
+   CluBar Pitch Deck — v2.5 "Campus Sticker Book & Club Pass"
+   Soft Neubrutalism × Tactile Sticker UI (docs/design/02-tokens.md)
+   ========================================================================== */
+
+:root {
+  /* Neutrals (OKLCH -> sRGB calibrated from src/app/globals.css) */
+  --canvas: oklch(97.4% 0.008 85);         /* #f9f6f0 warm dot-grid paper */
+  --surface: oklch(99.6% 0.002 85);        /* #fefefc crisp card white */
+  --surface-subtle: oklch(94.2% 0.012 82); /* #f0ebe3 subtle card/stub */
+  --surface-sunken: oklch(91.5% 0.014 82); /* #e7e1d7 posterboard backdrop */
+  --fg: oklch(19% 0.022 260);              /* #0e141e slate-espresso ink */
+  --fg-body: oklch(28% 0.022 260);         /* #232933 primary body */
+  --fg-secondary: oklch(33% 0.020 260);    /* #2f3640 secondary copy */
+  --fg-muted: oklch(41.5% 0.020 260);      /* #454c57 labels/footnotes */
+  --fg-subtle: oklch(45.5% 0.020 260);     /* #505762 lightest readable */
+  --border-ink: var(--fg);                 /* #0e141e 2px ink outline */
+  --line: oklch(86% 0.012 82);             /* #d4cec3 hairline */
+
+  /* Brand Triangle Accents */
+  --brand: oklch(54.5% 0.210 27);          /* #ce1a1f vermilion — primary CTA/emphasis ONLY */
+  --brand-hover: oklch(48.0% 0.195 27);    /* #b20111 */
+  --on-brand: oklch(99.6% 0.002 85);       /* #fefefc */
+  --brand-soft: oklch(94.5% 0.024 32);     /* #fde7e3 */
+  --brand-soft-fg: oklch(42.0% 0.155 27);  /* #8f1617 */
+
+  --spark: oklch(92.0% 0.135 98);          /* #fce575 lemon yellow highlight */
+  --spark-fg: var(--fg);
+
+  --cobalt: oklch(49.0% 0.165 258);        /* #155cbb electric cobalt */
+  --cobalt-soft: oklch(91.5% 0.042 250);   /* #cfe6ff */
+  --cobalt-soft-fg: oklch(30% 0.095 255);  /* #032d5c */
+
+  /* Domain Sticker Pairs (6 domains, contrast >= 9.75:1) */
+  --domain-academic: oklch(30% 0.095 255);
+  --domain-academic-soft: oklch(91.5% 0.042 250);
+  --domain-arts: oklch(30% 0.125 335);
+  --domain-arts-soft: oklch(90.5% 0.068 335);
+  --domain-recreation: oklch(25% 0.050 70);
+  --domain-recreation-soft: oklch(92.0% 0.124 95);
+  --domain-sports: oklch(33% 0.125 28);
+  --domain-sports-soft: oklch(91.0% 0.043 28);
+  --domain-service: oklch(28% 0.069 155);
+  --domain-service-soft: oklch(91.0% 0.082 152);
+  --domain-social: oklch(28% 0.048 200);
+  --domain-social-soft: oklch(91.0% 0.062 198);
+
+  /* Typography (Traditional Chinese primary + crisp Latin display/mono) */
+  --font-display: "Chiron GoRound TC", "Bricolage Grotesque", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-sans: "Noto Sans TC", "DM Sans", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Sans TC", ui-monospace, SFMono-Regular, monospace;
+
+  /* Motion */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background-color: var(--surface-sunken);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+button, a, [role="button"] { cursor: pointer; font-family: inherit; }
+
+::selection {
+  background: var(--spark);
+  color: var(--fg);
+}
+
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Viewport Wrapper & 1280×720 Virtual Stage
+   ========================================================================== */
+
+.deck-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  background-color: var(--surface-sunken);
+  background-image: radial-gradient(circle, oklch(19% 0.022 260 / 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+  padding-bottom: 52px; /* room for bottom HUD */
+}
+
+.stage-frame {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  transform-origin: center center;
+  border: 2.5px solid var(--border-ink);
+  border-radius: 16px;
+  box-shadow: 8px 8px 0 var(--border-ink);
+  overflow: hidden;
+  background-color: var(--canvas);
+}
+
+.slides-container {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 720px;
+  padding: 30px 48px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--canvas);
+  background-image: radial-gradient(circle, oklch(19% 0.022 260 / 0.09) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out-soft);
+}
+
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.slide.is-skipped { display: none !important; }
+
+/* Slide Chromatic Variants */
+.slide--cover {
+  background-color: var(--canvas);
+}
+
+.slide--appendix {
+  background-color: var(--surface);
+  background-image: radial-gradient(circle, oklch(19% 0.022 260 / 0.07) 1px, transparent 1px);
+}
+
+/* ==========================================================================
+   Global Slide Header & Footer (LinkedIn Discipline + CluBar Stickers)
+   ========================================================================== */
+
+.slide-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.slide-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px 3px 6px;
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  border-radius: 9999px;
+  box-shadow: 2px 2px 0 var(--border-ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--fg);
+}
+
+.brand-pill img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.slide-index-badge {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border: 2px solid var(--border-ink);
+  border-radius: 8px;
+  background: var(--fg);
+  color: var(--spark);
+}
+
+.assertion-headline {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--border-ink);
+}
+
+.assertion-headline .em-brand { color: var(--brand); }
+.assertion-headline .em-cobalt { color: var(--cobalt); }
+.assertion-headline .hl-spark {
+  background: var(--spark);
+  padding: 0 6px;
+  border-radius: 5px;
+}
+
+.slide-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px 0;
+  gap: 16px;
+}
+
+.slide-body > *,
+.tactile-card {
+  min-height: 0;
+}
+
+.slide-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 1.5px solid var(--line);
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--fg-muted);
+  flex-shrink: 0;
+}
+
+.slide-footer .source-text {
+  font-family: var(--font-sans);
+  max-width: 86%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slide-footer .footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13.5px;
+  color: var(--fg);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.slide-footer .footer-brand img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+/* ==========================================================================
+   Tactile Sticker & Card Primitives (CluBar v2.5)
+   ========================================================================== */
+
+.sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 2px solid var(--border-ink);
+  box-shadow: 2px 2px 0 var(--border-ink);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.sticker-shape-0 { border-radius: 9999px; }
+.sticker-shape-1 { border-radius: 14px 4px 14px 4px; }
+.sticker-shape-2 { border-radius: 9px; }
+.sticker-shape-3 { border-radius: 4px 14px 4px 14px; }
+.sticker-shape-4 { border-radius: 12px 12px 4px 12px; }
+
+.sticker--ink { background: var(--fg); color: var(--spark); }
+.sticker--brand { background: var(--brand); color: var(--on-brand); }
+.sticker--spark { background: var(--spark); color: var(--fg); }
+.sticker--cobalt { background: var(--cobalt-soft); color: var(--cobalt-soft-fg); }
+.sticker--academic { background: var(--domain-academic-soft); color: var(--domain-academic); }
+.sticker--arts { background: var(--domain-arts-soft); color: var(--domain-arts); }
+.sticker--recreation { background: var(--domain-recreation-soft); color: var(--domain-recreation); }
+.sticker--sports { background: var(--domain-sports-soft); color: var(--domain-sports); }
+.sticker--service { background: var(--domain-service-soft); color: var(--domain-service); }
+.sticker--social { background: var(--domain-social-soft); color: var(--domain-social); }
+.sticker--surface { background: var(--surface); color: var(--fg); }
+
+.tactile-card {
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--border-ink);
+  padding: 16px 18px;
+}
+
+.tactile-card--lg {
+  box-shadow: 5px 5px 0 var(--border-ink);
+}
+
+.tactile-card--subtle {
+  background: var(--surface-subtle);
+}
+
+.tactile-card--spark {
+  background: var(--spark);
+  color: var(--fg);
+}
+
+.tactile-card--ink {
+  background: var(--fg);
+  color: var(--surface);
+}
+
+.tactile-card--brand-soft {
+  background: var(--brand-soft);
+}
+
+.tactile-card--cobalt-soft {
+  background: var(--cobalt-soft);
+}
+
+/* Ticket Stub (Event / Flow Cards) */
+.ticket-stub {
+  position: relative;
+  border-top: 2px dashed var(--border-ink);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.ticket-stub::before,
+.ticket-stub::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--canvas);
+  border: 2px solid var(--border-ink);
+}
+.ticket-stub::before { left: -27px; }
+.ticket-stub::after { right: -27px; }
+
+/* Scalloped SVG Badge */
+.scallop-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(2px 2px 0 var(--border-ink));
+  font-family: var(--font-display);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.scallop-wrap svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scallop-wrap span { position: relative; z-index: 1; }
+
+/* ==========================================================================
+   Typography Utilities (YC Legibility: headline >=32px, body >=18-22px)
+   ========================================================================== */
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.big-num {
+  font-family: var(--font-display);
+  font-size: 54px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.big-num--brand { color: var(--brand); }
+.big-num--cobalt { color: var(--cobalt); }
+
+.body-lg { font-size: 19px; line-height: 1.45; color: var(--fg-body); }
+.body-md { font-size: 17px; line-height: 1.42; color: var(--fg-body); }
+.body-sm { font-size: 14.5px; line-height: 1.4; color: var(--fg-secondary); }
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--fg);
+}
+
+/* Uncropped Media Frame (Non-negotiable rule: natural aspect ratio) */
+.media-frame {
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--border-ink);
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.media-frame img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+/* ==========================================================================
+   Grid Layouts
+   ========================================================================== */
+
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.grid-2-45 { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 22px; }
+.grid-2-58 { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr); gap: 20px; }
+.grid-2-72 { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.grid-2x2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+
+.grid-2 > *,
+.grid-2-45 > *,
+.grid-2-58 > *,
+.grid-2-72 > *,
+.grid-3 > *,
+.grid-4 > *,
+.grid-2x2 > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ==========================================================================
+   Slide-Specific Layouts & Components
+   ========================================================================== */
+
+/* Slide 1: Ultra-Clean Centered Classic Pitch Deck Cover */
+.cover-minimal {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  height: 100%;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  gap: 18px;
+}
+
+.cover-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.cover-logo-box {
+  width: 76px;
+  height: 76px;
+  background: var(--surface);
+  border: 2.5px solid var(--border-ink);
+  border-radius: 18px;
+  box-shadow: 5px 5px 0 var(--border-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.cover-logo-box img { width: 100%; height: 100%; object-fit: contain; }
+
+.cover-title {
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+.cover-tagline {
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--brand);
+  margin-top: 4px;
+}
+
+.cover-en-deco {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.cover-sub {
+  font-size: 23px;
+  line-height: 1.48;
+  color: var(--fg-body);
+  max-width: 720px;
+  font-weight: 500;
+}
+
+.cover-meta-card {
+  margin-top: 18px;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 12px 20px;
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 var(--border-ink);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Pull Quote Banner (Facebook p4 style) */
+.quote-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background: var(--fg);
+  color: var(--surface);
+  border: 2px solid var(--border-ink);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--border-ink);
+  padding: 14px 20px;
+}
+
+.quote-mark {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1;
+  color: var(--spark);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.quote-text {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.38;
+  flex: 1;
+}
+
+.quote-text .zh-sub {
+  display: block;
+  font-size: 14.5px;
+  color: var(--spark);
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.quote-source {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--spark);
+  color: var(--fg);
+  padding: 5px 11px;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+/* LinkedIn "3 Fails" Column Card */
+.fail-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  height: 100%;
+}
+
+.fail-heading {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--fg);
+}
+
+.fail-heading u {
+  text-decoration: none;
+  border-bottom: 3.5px solid var(--brand);
+  padding-bottom: 1px;
+}
+
+.fail-stat {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-quote-box {
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--border-ink);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  line-height: 1.38;
+  color: var(--fg-body);
+}
+
+/* Tactile Sticker Cluster (CluBar Product Vocabulary) */
+.pain-stickers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.pain-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 2px solid var(--border-ink);
+  box-shadow: 3px 3px 0 var(--border-ink);
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--fg);
+  align-self: flex-start;
+}
+
+.pain-sticker--l { transform: rotate(-1deg); }
+.pain-sticker--r { transform: rotate(0.8deg); }
+
+/* Chart Containers */
+.chart-box {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow: hidden;
+}
+
+.chart-box canvas {
+  max-width: 100% !important;
+}
+
+/* KaTeX Math Callout Box */
+.math-box {
+  background: var(--surface-subtle);
+  border: 2px solid var(--border-ink);
+  border-radius: 12px;
+  padding: 10px 14px;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+.math-box .katex-display {
+  margin: 2px 0;
+}
+
+.math-box .katex {
+  font-size: 1.04em;
+  color: var(--fg);
+}
+
+/* Slide 4: 1.0 vs 2.0 Comparison */
+.vs-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 10px;
+}
+
+.vs-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 17px;
+  line-height: 1.38;
+}
+
+.vs-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 2px solid var(--border-ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.vs-icon--bad { background: var(--surface-subtle); color: var(--fg-muted); }
+.vs-icon--good { background: var(--spark); color: var(--fg); }
+
+/* Snapchat Definition Block + Callout Arrow */
+.def-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+
+.pipeline-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pipeline-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  border-radius: 10px;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: var(--fg);
+  color: var(--spark);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.callout-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--brand);
+  color: var(--on-brand);
+  border: 2px solid var(--border-ink);
+  border-radius: 10px;
+  box-shadow: 2px 2px 0 var(--border-ink);
+  padding: 6px 12px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+/* Slide 7 Static Complementary Meter */
+.meter-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.meter-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.meter-track {
+  height: 14px;
+  background: var(--surface-subtle);
+  border: 2px solid var(--border-ink);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  transition: width 280ms var(--ease-spring);
+}
+
+/* LinkedIn 2-Layer Sustainability Stack */
+.stack-2layer {
+  display: flex;
+  flex-direction: column;
+  border: 2.5px solid var(--border-ink);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 4px 4px 0 var(--border-ink);
+}
+
+.stack-top {
+  background: var(--spark);
+  color: var(--fg);
+  padding: 12px 16px;
+  border-bottom: 2px dashed var(--border-ink);
+}
+
+.stack-bottom {
+  background: var(--fg);
+  color: var(--surface);
+  padding: 13px 16px;
+}
+
+/* Tables (Appendix A1 & A3) */
+.tactile-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 3px 3px 0 var(--border-ink);
+  font-size: 14.5px;
+}
+
+.tactile-table th {
+  background: var(--fg);
+  color: var(--spark);
+  text-align: left;
+  padding: 9px 12px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13.5px;
+  border-bottom: 2px solid var(--border-ink);
+}
+
+.tactile-table td {
+  padding: 8.5px 12px;
+  border-bottom: 1.5px solid var(--line);
+  vertical-align: top;
+  line-height: 1.35;
+}
+
+.tactile-table tr:last-child td { border-bottom: none; }
+
+.tactile-table .col-clubar {
+  background: var(--brand-soft);
+  font-weight: 700;
+  color: var(--fg);
+}
+
+.tactile-table th.col-clubar-th {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.badge-ok {
+  display: inline-block;
+  padding: 2px 7px;
+  background: var(--domain-service-soft);
+  color: var(--domain-service);
+  border: 1.5px solid var(--border-ink);
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 12.5px;
+}
+
+.badge-no {
+  display: inline-block;
+  padding: 2px 7px;
+  background: var(--surface-subtle);
+  color: var(--fg-muted);
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 12.5px;
+}
+
+.badge-partial {
+  display: inline-block;
+  padding: 2px 7px;
+  background: var(--spark);
+  color: var(--fg);
+  border: 1.5px solid var(--border-ink);
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 12.5px;
+}
+
+/* ==========================================================================
+   Deck Navigation HUD & Drawers
+   ========================================================================== */
+
+.deck-hud {
+  position: fixed;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  border-radius: 9999px;
+  box-shadow: 4px 4px 0 var(--border-ink);
+  z-index: 50;
+}
+
+.hud-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border: 2px solid var(--border-ink);
+  border-radius: 9999px;
+  background: var(--surface-subtle);
+  color: var(--fg);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 140ms var(--ease-spring), box-shadow 140ms var(--ease-spring), background 120ms;
+}
+
+.hud-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 var(--border-ink);
+  background: var(--surface);
+}
+
+.hud-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.hud-btn.is-active {
+  background: var(--fg);
+  color: var(--spark);
+}
+
+.hud-btn--brand {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+.hud-btn--brand:hover {
+  background: var(--brand-hover);
+}
+
+.hud-counter {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 64px;
+  text-align: center;
+  color: var(--fg);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.hud-sep {
+  width: 1.5px;
+  height: 20px;
+  background: var(--line);
+}
+
+/* Progress Bar */
+.progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  background: var(--brand);
+  transition: width 220ms var(--ease-out-soft);
+  z-index: 60;
+}
+
+/* Speaker Notes Drawer */
+.notes-drawer {
+  position: fixed;
+  bottom: 62px;
+  right: 20px;
+  width: min(480px, calc(100vw - 32px));
+  background: var(--surface);
+  border: 2.5px solid var(--border-ink);
+  border-radius: 16px;
+  box-shadow: 6px 6px 0 var(--border-ink);
+  padding: 16px 18px;
+  z-index: 55;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notes-drawer.open { display: flex; }
+
+.notes-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1.5px solid var(--line);
+  padding-bottom: 6px;
+}
+
+.notes-drawer-title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.notes-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.notes-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--border-ink);
+  background: var(--spark);
+  color: var(--fg);
+}
+
+.notes-body {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fg-body);
+}
+
+/* Grid Overview Modal */
+.overview-modal {
+  position: fixed;
+  inset: 0;
+  background: oklch(19% 0.022 260 / 0.72);
+  z-index: 70;
+  display: none;
+  padding: 28px;
+  overflow-y: auto;
+}
+
+.overview-modal.open { display: block; }
+
+.overview-panel {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: var(--canvas);
+  border: 2.5px solid var(--border-ink);
+  border-radius: 20px;
+  box-shadow: 8px 8px 0 var(--border-ink);
+  padding: 22px;
+}
+
+.overview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--border-ink);
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.overview-card {
+  text-align: left;
+  background: var(--surface);
+  border: 2px solid var(--border-ink);
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 var(--border-ink);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 140ms var(--ease-spring), box-shadow 140ms var(--ease-spring);
+}
+
+.overview-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--border-ink);
+}
+
+.overview-card.is-current {
+  background: var(--fg);
+  color: var(--surface);
+}
+
+.overview-card.is-current .ov-headline { color: var(--surface); }
+.overview-card.is-current .ov-num { background: var(--spark); color: var(--fg); }
+
+.overview-card.is-skipped { opacity: 0.42; }
+
+.ov-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.ov-num {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  color: var(--fg);
+  border: 1.5px solid var(--border-ink);
+}
+
+.ov-headline {
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--fg);
+}
+
+/* ==========================================================================
+   Responsive Mobile Support (390×844)
+   ========================================================================== */
+
+@media screen and (max-width: 768px) {
+  html, body {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .deck-viewport {
+    display: block;
+    width: 100%;
+    min-height: 100vh;
+    height: auto;
+    padding: 10px 10px 74px;
+  }
+
+  .stage-frame {
+    width: 100%;
+    height: auto;
+    transform: none !important;
+    border-radius: 14px;
+    box-shadow: 4px 4px 0 var(--border-ink);
+    overflow: visible;
+  }
+
+  .slides-container {
+    width: 100%;
+    height: auto;
+  }
+
+  .slide {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: auto;
+    min-height: calc(100vh - 90px);
+    padding: 16px 16px 14px;
+    display: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    border-radius: 12px;
+  }
+
+  .slide.active {
+    display: flex;
+  }
+
+  .slide-topbar {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .brand-pill { display: none; }
+
+  .assertion-headline {
+    font-size: 21px;
+    line-height: 1.25;
+  }
+
+  .cover-title { font-size: 34px; }
+  .cover-tagline { font-size: 22px; }
+  .cover-sub { font-size: 15.5px; }
+  .big-num { font-size: 36px; }
+  .fail-stat { font-size: 34px; }
+
+  .grid-2,
+  .grid-2-45,
+  .grid-2-58,
+  .grid-2-72,
+  .grid-3,
+  .grid-4,
+  .grid-2x2,
+  .cover-layout {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: auto !important;
+    gap: 12px;
+  }
+
+  .slide-body [style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  .hero-works-strip {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+  .hero-work-item { height: 104px; }
+
+  .quote-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .tactile-table {
+    display: block;
+    overflow-x: auto;
+    font-size: 13px;
+  }
+
+  .overview-grid { grid-template-columns: repeat(2, 1fr); }
+  .hud-label-hide-sm { display: none; }
+
+  .deck-hud {
+    gap: 4px;
+    padding: 5px 8px;
+    max-width: calc(100vw - 16px);
+  }
+  .hud-btn {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+  .hud-counter {
+    min-width: 48px;
+    font-size: 11.5px;
+  }
+}
+
+/* ==========================================================================
+   Reduced Motion (WCAG 2.3.3)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Print / Export to 16:9 PDF
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: 13.333in 7.5in;
+    margin: 0;
+  }
+
+  html, body {
+    width: 1280px !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: var(--canvas) !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .deck-hud, .progress-bar, .notes-drawer, .overview-modal {
+    display: none !important;
+  }
+
+  .deck-viewport {
+    display: block !important;
+    width: 1280px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: none !important;
+  }
+
+  .stage-frame {
+    width: 1280px !important;
+    height: auto !important;
+    transform: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+
+  .slides-container {
+    width: 1280px !important;
+    height: auto !important;
+  }
+
+  .slide {
+    position: relative !important;
+    inset: auto !important;
+    display: flex !important;
+    width: 1280px !important;
+    height: 720px !important;
+    min-height: 720px !important;
+    max-height: 720px !important;
+    overflow: hidden !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    page-break-after: always !important;
+    break-after: page !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .slide:last-child {
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+
+  .slide.is-skipped { display: none !important; }
+}

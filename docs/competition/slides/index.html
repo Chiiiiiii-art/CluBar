@@ -1,0 +1,1049 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CluBar 社團聚 — Microsoft × NCU AI 創新應用挑戰賽 2026</title>
+  <link rel="icon" type="image/png" href="./assets/clubar-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Chiron+GoRound+TC:wght@700;900&family=DM+Sans:wght@500;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+  <script src="./deck.js" defer></script>
+</head>
+<body>
+  <div class="progress-bar" id="progressBar"></div>
+
+  <main class="deck-viewport" aria-label="CluBar 社團聚簡報">
+    <div class="stage-frame" id="stageFrame">
+      <div class="slides-container">
+
+        <!-- =================================================================
+             SLIDE 1 — 極簡置中封面
+             ================================================================= -->
+        <section class="slide slide--cover active" id="slide-1" data-section="main">
+          <header class="slide-header" style="border:none;">
+            <div class="slide-topbar">
+              <div class="topbar-left">
+                <span class="sticker sticker--ink sticker-shape-0">Microsoft × NCU AI 創新應用挑戰賽 2026</span>
+              </div>
+              <div class="topbar-right">
+                <span class="slide-index-badge">01 / 08</span>
+              </div>
+            </div>
+          </header>
+
+          <div class="slide-body" style="padding: 8px 0;">
+            <div class="cover-minimal">
+              <div class="cover-en-deco">AI FOR BETTER CAMPUS &amp; LIFE</div>
+
+              <div class="cover-brand-row">
+                <div class="cover-logo-box">
+                  <img src="./assets/clubar-mark.png" alt="CluBar 社團聚標誌" />
+                </div>
+                <h1 class="cover-title">CluBar <span style="font-weight:800; color:var(--fg-secondary);">社團聚</span></h1>
+              </div>
+
+              <p class="cover-tagline">找社團，不如玩社團</p>
+
+              <p class="cover-sub">
+                以 AI 驅動的大專社團內容探索與跨校協作平台
+              </p>
+
+              <div class="cover-meta-card">
+                <span>Chiiiiiii</span>
+                <span style="color:var(--line);">|</span>
+                <span>梁祐齊・國立中央大學 資訊管理學系 碩一</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span class="source-text">Microsoft × NCU AI Innovation Demo Day 2026</span>
+            <span class="footer-brand"><img src="./assets/clubar-mark.png" alt="" />CluBar</span>
+          </footer>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 2 — 問題 1：反轉數據（36% 近三月未發文）＋漏斗圖
+             ================================================================= -->
+        <section class="slide" id="slide-2" data-section="main">
+          <header class="slide-header">
+            <div class="slide-topbar">
+              <div class="topbar-left">
+                <span class="sticker sticker--brand sticker-shape-1">問題現況・中大盤點</span>
+              </div>
+              <div class="topbar-right">
+                <span class="slide-index-badge">02 / 08</span>
+              </div>
+            </div>
+            <h2 class="assertion-headline">
+              中大 119 個社團有 <span class="em-cobalt">36%</span> 近三個月沒有發文，從學校總覽點得到且有更新的只剩 <span class="em-brand">35%</span>
+            </h2>
+          </header>
+
+          <div class="slide-body">
+            <div class="grid-3">
+              <div class="tactile-card" style="padding:14px 18px;">
+                <div class="big-num">36%</div>
+                <div class="mono" style="font-size:14px; font-weight:700; color:var(--fg-muted); margin:4px 0;">43 / 119 個社團</div>
+                <p class="body-sm">近三個月沒有公開貼文</p>
+              </div>
+
+              <div class="tactile-card tactile-card--brand-soft" style="padding:14px 18px;">
+                <div class="big-num big-num--brand">35%</div>
+                <div class="mono" style="font-size:14px; font-weight:700; color:var(--brand-soft-fg); margin:4px 0;">42 / 119 總覽可達且活躍</div>
+                <p class="body-sm">27 個活躍社團未附連結，還要自己找</p>
+              </div>
+
+              <div class="tactile-card tactile-card--spark" style="padding:14px 18px;">
+                <div class="big-num">11%</div>
+                <div class="mono" style="font-size:14px; font-weight:700; color:var(--fg-body); margin:4px 0;">12 / 113 個公開粉專</div>
+                <p class="body-sm">有公開寫出固定社課時間，資訊封閉</p>
+              </div>
+            </div>
+
+            <div class="tactile-card" style="padding:14px 20px; display:flex; flex-direction:column; gap:6px; flex:1 1 auto; min-height:175px;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-family:var(--font-display); font-weight:800; font-size:15px;">中央大學全校社團能見度漏斗（119 社）</span>
+                <span class="mono" style="font-size:12.5px; color:var(--fg-muted);">119 → 76 → 42 → 12</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chartSlide2" aria-label="中央大學 119 社能見度漏斗圖"></canvas>
+              </div>
+            </div>
+
+            <div class="quote-strip">
+              <span class="quote-mark" aria-hidden="true">“</span>
+              <div class="quote-text">透過社團博覽會認識社團，但沒有很清楚在幹嘛</div>
+              <span class="quote-source">來自中大學生</span>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span class="source-text">來源：中大課外活動組總覽盤點（n=119，2026/11/30）＆ 中大學生問卷（n=73，2026/12/4）</span>
+            <span class="footer-brand"><img src="./assets/clubar-mark.png" alt="" />CluBar</span>
+          </footer>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 3 — 問題 2：三個結構斷點（左欄緊湊直觀、40% 語意清楚）
+             ================================================================= -->
+        <section class="slide" id="slide-3" data-section="main">
+          <header class="slide-header">
+            <div class="slide-topbar">
+              <div class="topbar-left">
+                <span class="sticker sticker--brand sticker-shape-1">問題現況・一手證據</span>
+              </div>
+              <div class="topbar-right">
+                <span class="slide-index-badge">03 / 08</span>
+              </div>
+            </div>
+            <h2 class="assertion-headline">
+              新生看不清社團、入社後才遇到落差；幹部每年換屆又得從頭摸索
+            </h2>
+          </header>
+
+          <div class="slide-body" style="gap:12px;">
+            <div class="grid-3" style="flex:1 1 auto;">
+              <!-- 斷點 1：40% 緊接主因與兩張貼紙，消除中間白洞 -->
+              <article class="tactile-card fail-card" style="padding:18px 20px; justify-content:flex-start; gap:10px;">
+                <span class="sticker sticker--arts sticker-shape-3" style="align-self:flex-start;">01・找不進去</span>
+                <h3 class="fail-heading">探索<u>找不到</u></h3>
+                <div>
+                  <div class="fail-stat" style="font-size:42px;">40%</div>
+                  <p class="body-sm" style="font-weight:700; color:var(--fg-body); margin-top:4px;">從沒入社的學生中，有 4 成不是沒興趣（6 / 15 人）</p>
+                </div>
+                <p class="body-sm" style="color:var(--fg-muted); margin-top:2px;">他們卡住的主因是：</p>
+                <div class="pain-stickers" style="margin-top:0;">
+                  <span class="pain-sticker sticker-shape-1 pain-sticker--l" style="background:var(--domain-arts-soft); color:var(--domain-arts);">看不出社團實際在做什麼</span>
+                  <span class="pain-sticker sticker-shape-3 pain-sticker--r" style="background:var(--spark); color:var(--fg);">不知道哪個社團適合我</span>
+                </div>
+              </article>
+
+              <!-- 斷點 2：入社落差 -->
+              <article class="tactile-card fail-card" style="padding:18px 20px; justify-content:space-between;">
+                <div>
+                  <span class="sticker sticker--recreation sticker-shape-1" style="margin-bottom:8px;">02・入社落差</span>
+                  <h3 class="fail-heading">資訊<u>不透明</u></h3>
+                  <div class="fail-stat" style="margin-top:6px; font-size:42px;">74%</div>
+                  <p class="body-sm" style="font-weight:700; color:var(--fg-body); margin-top:4px;">現役社員入社後才發現落差（20 / 27 人）</p>
+                </div>
+                <div class="chart-box" style="height:122px; min-height:0; flex:0 0 auto;">
+                  <canvas id="chartSlide3" aria-label="入社後期待落差來源圖"></canvas>
+                </div>
+                <p class="body-sm">落差集中在<strong>時間投入、程度要求與氣氛</strong></p>
+              </article>
+
+              <!-- 斷點 3：幹部交接斷層 -->
+              <article class="tactile-card fail-card" style="padding:18px 20px; justify-content:flex-start; gap:12px;">
+                <span class="sticker sticker--service sticker-shape-4" style="align-self:flex-start;">03・交接斷層</span>
+                <h3 class="fail-heading">經驗<u>留不住</u></h3>
+                <div>
+                  <div class="fail-stat" style="font-size:42px;">3 / 3</div>
+                  <p class="body-sm" style="font-weight:700; color:var(--fg-body); margin-top:4px;">受訪中大幹部全部踩雷（涵蓋 4 社團）</p>
+                </div>
+                <ul class="vs-list" style="gap:10px; margin-top:4px;">
+                  <li style="font-size:15px;"><span class="vs-icon vs-icon--bad">×</span><span><strong>報帳、申請沒留紀錄：</strong>每屆重頭爬文問學長姐</span></li>
+                  <li style="font-size:15px;"><span class="vs-icon vs-icon--bad">×</span><span><strong>粉專權限綁個人：</strong>負責幹部一忙全社就斷更</span></li>
+                </ul>
+              </article>
+            </div>
+
+            <div class="quote-strip">
+              <span class="quote-mark" aria-hidden="true">“</span>
+              <div class="quote-text">行政流程實際的處理方法……還是得靠自己去搜尋資料研究才行</div>
+              <span class="quote-source">來自中大社團幹部</span>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span class="source-text">來源：中大資管大學部問卷（n=73，2026/12/4；其餘見 A1）＆ 幹部訪談（n=3，2026/12/1）</span>
+            <span class="footer-brand"><img src="./assets/clubar-mark.png" alt="" />CluBar</span>
+          </footer>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 4 — 典範轉移（新手盲區移至社團端；右側寫三大上層價值主張）
+             ================================================================= -->
+        <section class="slide" id="slide-4" data-section="main" data-skip-final="true">
+          <header class="slide-header">
+            <div class="slide-topbar">
+              <div class="topbar-left">
+                <span class="sticker sticker--cobalt sticker-shape-2">典範轉移</span>
+              </div>
+              <div class="topbar-right">
+                <span class="slide-index-badge">04 / 08</span>
+              </div>
+            </div>
+            <h2 class="assertion-headline">
+              找社團 <span style="color:var(--fg-muted);">1.0</span> 靠記名字碰運氣；<span class="em-brand">2.0</span> 讓 AI 讀懂內容與需求
+            </h2>
+          </header>
+
+          <div class="slide-body" style="justify-content:space-between; gap:16px;">
+            <div class="grid-2" style="flex:1 1 auto; gap:26px;">
+              <!-- 1.0 現況：學生 2 條、社團 3 條（新手盲區歸社團端） -->
+              <div style="display:flex; flex-direction:column; justify-content:center; gap:16px; padding:8px 10px;">
+                <span class="sticker sticker--surface sticker-shape-2" style="align-self:flex-start;">現況・1.0</span>
+
+                <div>
+                  <div class="mono" style="font-size:12.5px; font-weight:700; color:var(--fg-muted); margin-bottom:7px;">學生端</div>
+                  <ul class="vs-list" style="gap:11px; margin-top:0;">
+                    <li style="font-size:17.5px;"><span class="vs-icon vs-icon--bad">×</span><span><strong>資訊四散：</strong>活動分散在各個平台，得逐一翻找</span></li>
+                    <li style="font-size:17.5px;"><span class="vs-icon vs-icon--bad">×</span><span><strong>先知其名：</strong>要知道社團名稱才搜得到粉專</span></li>
+                  </ul>
+                </div>
+
+                <div style="border-top:1.5px dashed var(--line); padding-top:14px;">
+                  <div class="mono" style="font-size:12.5px; font-weight:700; color:var(--fg-muted); margin-bottom:7px;">社團端</div>
+                  <ul class="vs-list" style="gap:11px; margin-top:0;">
+                    <li style="font-size:17.5px;"><span class="vs-icon vs-icon--bad">×</span><span><strong>新手盲區：</strong>海報常漏寫時間、費用與零基礎條件</span></li>
+                    <li style="font-size:17.5px;"><span class="vs-icon vs-icon--bad">×</span><span><strong>換屆歸零：</strong>行政做法與帳號權限隨幹部畢業消失</span></li>
+                    <li style="font-size:17.5px;"><span class="vs-icon vs-icon--bad">×</span><span><strong>人脈孤島：</strong>跨校合辦全靠私下剛好認識人</span></li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- 2.0 CluBar：源自商業提案書三大上層價值主張（不先爆細節功能） -->
+              <div class="tactile-card tactile-card--lg" style="display:flex; flex-direction:column; justify-content:center; gap:18px; padding:24px 26px;">
+                <span class="sticker sticker--brand sticker-shape-1" style="align-self:flex-start;">CluBar・2.0</span>
+
+                <div>
+                  <div class="mono" style="font-size:12.5px; font-weight:700; color:var(--brand); margin-bottom:7px;">給學生</div>
+                  <ul class="vs-list" style="gap:12px; margin-top:0;">
+                    <li style="font-size:18px;">
+                      <span class="vs-icon vs-icon--good">1</span>
+                      <span><strong>別的聚｜內容即入口：</strong>打破先知其名門檻，看作品就能認識陌生社團</span>
+                    </li>
+                  </ul>
+                </div>
+
+                <div style="border-top:1.5px dashed var(--line); padding-top:14px;">
+                  <div class="mono" style="font-size:12.5px; font-weight:700; color:var(--brand); margin-bottom:7px;">給社團</div>
+                  <ul class="vs-list" style="gap:14px; margin-top:0;">
+                    <li style="font-size:18px;">
+                      <span class="vs-icon vs-icon--good">2</span>
+                      <span><strong>我的聚｜成果可累積：</strong>日常作品與活動跨屆留存，形成社團公開履歷</span>
+                    </li>
+                    <li style="font-size:18px;">
+                      <span class="vs-icon vs-icon--good">3</span>
+                      <span><strong>一起聚｜經驗可流動：</strong>跨校同領域社團交換實務經驗，自然延伸合作</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div style="padding:11px 20px; background:var(--fg); color:var(--spark); border-radius:12px; font-size:16px; font-weight:700; text-align:center;">
+              不取代 FB 與 Discord 內部聊天；CluBar 補上「對外探索」與「跨屆跨校」缺口
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span class="source-text">詳細工具對照見附錄 A3</span>
+            <span class="footer-brand"><img src="./assets/clubar-mark.png" alt="" />CluBar</span>
+          </footer>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 5 — AI 應用 1：別的聚（短標題：一句白話，AI 幫忙找）
+             ================================================================= -->
+        <section class="slide" id="slide-5" data-section="main">
+          <header class="slide-header">
+            <div class="slide-topbar">
+              <div class="topbar-left">
+                <span class="sticker sticker--academic sticker-shape-0">別的聚・白話探索</span>
+                <span class="sticker sticker--brand sticker-shape-1">AI 應用 1</span>
+              </div>
+              <div class="topbar-right">
+                <span class="slide-index-badge">05 / 08</span>
+              </div>
+            </div>
+            <h2 class="assertion-headline">
+              一句白話，AI 幫忙找
+            </h2>
+          </header>
+
+          <div class="slide-body">
+            <div class="grid-2-45" style="flex:1 1 auto; align-items:center; gap:28px;">
+              <div style="display:flex; flex-direction:column; gap:26px;">
+                <div style="display:flex; align-items:flex-start; gap:14px;">
+                  <span class="step-num" style="width:36px; height:36px; font-size:16px;">1</span>
+                  <div>
+                    <h3 class="card-title" style="font-size:21px;">輸入白話需求</h3>
+                    <p class="body-md" style="margin-top:4px;">「想學畫畫，沒基礎，晚上才有空」</p>
+                  </div>
+                </div>
+
+                <div style="display:flex; align-items:flex-start; gap:14px;">
+                  <span class="step-num" style="width:36px; height:36px; font-size:16px;">2</span>
+                  <div>
+                    <h3 class="card-title" style="font-size:21px;">AI 讀懂作品與條件</h3>
+                    <p class="body-md" style="margin-top:4px;">語意理解興趣、時間限制與新手門檻</p>
+                  </div>
+                </div>
+
+                <div style="display:flex; align-items:flex-start; gap:14px;">
+                  <span class="step-num" style="width:36px; height:36px; font-size:16px;">3</span>
+                  <div>
+                    <h3 class="card-title" style="font-size:21px;">直接列出符合活動</h3>
+                    <p class="body-md" style="margin-top:4px;">挖出符合條件的活動，直接標出零基礎與資格</p>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:14px;">
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                  <span class="sticker sticker--brand sticker-shape-0" style="align-self:flex-start; font-size:11.5px; padding:3px 10px;">① 不必知道社團名稱，直接打需求</span>
+                  <div class="media-frame" style="padding:5px; width:100%;">
+                    <img src="./assets/search-bar.png" alt="CluBar 搜尋列輸入白話需求" style="width:100%;" />
+                  </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; align-items:start;">
+                  <div class="media-frame" style="height:336px; padding:6px;">
+                    <img src="./assets/search-result.png" alt="中大松風美術與插畫社原比例作品與 AI 推薦理由" />
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:12px;">
+                    <span class="sticker sticker--spark sticker-shape-1" style="align-self:flex-start; font-size:11.5px; padding:4px 10px;">② 說明符合原因＋新手資格</span>
+                    <div class="media-frame" style="padding:10px;">
+                      <img src="./assets/ev-level.png" alt="參加條件：零基礎可、非社員可參加、藝文時數 2 小時" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span class="source-text">已於 CluBar「別的聚」上線運作</span>
+            <span class="footer-brand"><img src="./assets/clubar-mark.png" alt="" />CluBar</span>
+          </footer>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 6 — AI 應用 2：我的聚（標題純文字無螢光底、統一中央美術社）
+             ================================================================= -->
+        <section class="slide" id="slide-6" data-section="main">
+          <header class="slide-header">
+            <div class="slide-topbar">
+              <div class="topbar-left">
+                <span class="sticker sticker--recreation sticker-shape-1">我的聚・海報轉貼文</span>
+                <span class="sticker sticker--brand sticker-shape-0">AI 應用 2</span>
+              </div>
+              <div class="topbar-right">
+                <span class="slide-index-badge">06 / 08</span>
+              </div>
+            </div>
+            <h2 class="assertion-headline">
+              丟入海報，AI 整理活動資訊，並主動提醒漏填的項目
+            </h2>
+          </header>
+
+          <div class="slide-body">
+            <div style="display:grid; grid-template-columns:minmax(0,0.82fr) auto minmax(0,1.28fr); gap:18px; align-items:center; flex:1 1 auto; min-height:0;">
+              <div class="tactile-card" style="height:100%; display:flex; flex-direction:column; gap:8px; padding:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="sticker sticker--surface sticker-shape-2" style="font-size:11px;">原始海報</span>
+                  <span class="mono" style="font-size:12px; color:var(--fg-muted);">中央美術社</span>
+                </div>
+                <div class="media-frame" style="flex:1 1 auto; min-height:0; background:var(--surface-subtle);">
+                  <img src="./assets/art-calendar-poster.jpg" alt="中央美術社 115-1 學期行事曆原始海報（未裁切）" style="max-height:385px;" />
+                </div>
+              </div>
+
+              <div class="callout-arrow" style="text-align:center; padding:10px 14px;">
+                視覺 AI<br/>自動解析 →
+              </div>
+
+              <div style="display:flex; flex-direction:column; justify-content:center; gap:16px;">
+                <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px;">
+                  <div class="tactile-card" style="padding:14px 16px;">
+                    <div class="mono" style="font-size:12px; color:var(--fg-muted); font-weight:700;">抽出原文</div>
+                    <div style="font-size:15.5px; font-weight:800; margin-top:6px;">中央美術社 115-1 行事曆</div>
+                    <div style="font-size:13.5px; color:var(--fg-secondary); margin-top:4px;">據德樓 B1 美術社辦・社費 350 元</div>
+                  </div>
+                  <div class="tactile-card tactile-card--spark" style="padding:14px 16px;">
+                    <div class="mono" style="font-size:12px; color:var(--fg); font-weight:700;">漏填提醒</div>
+                    <div style="font-size:15.5px; font-weight:800; margin-top:6px;">還缺：零基礎可否・非社員可否・時數</div>
+                    <div style="font-size:13.5px; font-weight:600; margin-top:4px;">幹部補齊確認後才發布</div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="mono" style="font-size:12px; color:var(--fg-muted); font-weight:700; margin-bottom:6px;">CluBar 實機草稿畫面</div>
+                  <div class="media-frame" style="padding:8px 10px; width:100%;">
+                    <img src="./assets/po-result.png" alt="CluBar 實機 AI 草稿畫面：抽出中央美術社行事曆並提醒漏填項目" style="max-height:190px; width:auto; max-width:100%;" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span class="source-text">示範海報：中央美術社 115-1 行事曆；中大 5 社海報實測見附錄 A1</span>
+            <span class="footer-brand"><img src="./assets/clubar-mark.png" alt="" />CluBar</span>
+          </footer>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 7 — AI 應用 3：一起聚（收緊右卡垂直間距、刪底字、更新文案）
+             ================================================================= -->
+        <section class="slide" id="slide-7" data-section="main">
+          <header class="slide-header">
+            <div class="slide-topbar">
+              <div class="topbar-left">
+                <span class="sticker sticker--service sticker-shape-4">一起聚・跨校合作</span>
+                <span class="sticker sticker--brand sticker-shape-0">AI 應用 3</span>
+              </div>
+              <div class="topbar-right">
+                <span class="slide-index-badge">07 / 08</span>
+              </div>
+            </div>
+            <h2 class="assertion-headline">
+              跨校合作，與主題相近、技能互補的社團碰面
+            </h2>
+          </header>
+
+          <div class="slide-body" style="gap:14px;">
+            <div class="grid-3">
+              <div class="tactile-card" style="padding:12px 16px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                  <span class="step-num">1</span>
+                  <span style="font-family:var(--font-display); font-weight:800; font-size:16.5px;">拆開主題與專長</span>
+                </div>
+                <p class="body-sm">把「關心什麼受眾」與「會做什麼技術」分開看</p>
+              </div>
+              <div class="tactile-card" style="padding:12px 16px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                  <span class="step-num">2</span>
+                  <span style="font-family:var(--font-display); font-weight:800; font-size:16.5px;">找互補不找複製</span>
+                </div>
+                <p class="body-sm">受眾相近、專長不同的跨校社團優先碰面</p>
+              </div>
+              <div class="tactile-card" style="padding:12px 16px;">
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                  <span class="step-num">3</span>
+                  <span style="font-family:var(--font-display); font-weight:800; font-size:16.5px;">附上真實作品出處</span>
+                </div>
+                <p class="body-sm">每句「你們出／對方出」都能點回真實貼文驗證</p>
+              </div>
+            </div>
+
+            <div class="grid-2-58" style="flex:1 1 auto; min-height:0; align-items:stretch;">
+              <div class="media-frame" style="height:100%; padding:10px;">
+                <img src="./assets/radar-card.png" alt="跨校合辦雷達實機畫面：中大創遊社與清大創客智造社" style="max-height:290px;" />
+              </div>
+
+              <!-- 收緊垂直間距（justify-content: center + gap: 14px） -->
+              <div class="tactile-card" style="display:flex; flex-direction:column; justify-content:center; gap:14px; padding:20px 22px;">
+                <h3 class="card-title" style="font-size:19.5px;">為什麼不用傳統「找相似」</h3>
+
+                <div style="background:var(--surface-subtle); border:1.5px solid var(--border-ink); border-radius:10px; padding:12px 15px;">
+                  <div class="mono" style="font-size:12px; font-weight:700; color:var(--fg-muted);">過去做法・只找同質社團</div>
+                  <p style="font-size:15.5px; font-weight:800; margin-top:4px; color:var(--fg);">遊戲社 × 另一個遊戲社</p>
+                  <p class="body-sm" style="margin-top:3px;">兩邊性質相同，已有其他功能可達成</p>
+                </div>
+
+                <div style="background:var(--spark); border:2px solid var(--border-ink); border-radius:10px; padding:12px 15px;">
+                  <div class="mono" style="font-size:12px; font-weight:700; color:var(--brand);">CluBar 做法・主題相近＋技能互補</div>
+                  <p style="font-size:15.5px; font-weight:800; margin-top:4px; color:var(--fg);">中大創遊社 × 清大創客智造社</p>
+                  <p class="body-sm" style="margin-top:3px; color:var(--fg);">遊戲 + 3D 列印，跨領域碰撞出新創意</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span class="source-text">詳細雙層向量模型與數學推導見附錄 A4</span>
+            <span class="footer-brand"><img src="./assets/clubar-mark.png" alt="" />CluBar</span>
+          </footer>
+        </section>
+
+        <!-- =================================================================
+             SLIDE 8 — 結尾總結與中大試辦（原 P9 刪除，此頁為壓軸主簡報）
+             ================================================================= -->
+        <section class="slide" id="slide-8" data-section="main">
+          <header class="slide-header">
+            <div class="slide-topbar">
+              <div class="topbar-left">
+                <span class="sticker sticker--brand sticker-shape-1">上線現況與試辦計畫</span>
+              </div>
+              <div class="topbar-right">
+                <span class="slide-index-badge">08 / 08</span>
+              </div>
+            </div>
+            <h2 class="assertion-headline">
+              <span class="em-brand">麻煩的，給 AI；好玩的，留給你</span>
+            </h2>
+          </header>
+
+          <div class="slide-body">
+            <div class="grid-2" style="flex:1 1 auto; gap:26px; align-items:stretch;">
+              <div style="display:flex; flex-direction:column; gap:16px;">
+                <div class="tactile-card" style="padding:18px 22px; display:flex; align-items:center; justify-content:space-between; gap:16px;">
+                  <div>
+                    <span class="sticker sticker--brand sticker-shape-2" style="margin-bottom:8px;">已上線測試版</span>
+                    <div class="mono" style="font-size:20px; font-weight:700;">clubar-kappa.vercel.app</div>
+                    <p class="body-sm" style="margin-top:4px;">掃描即可體驗白話探索與海報解析</p>
+                  </div>
+                  <div class="media-frame" style="width:92px; height:92px; padding:5px; flex-shrink:0;">
+                    <img src="./assets/qr-live.png" alt="CluBar 線上測試站 QR Code" />
+                  </div>
+                </div>
+
+                <div class="tactile-card tactile-card--cobalt-soft" style="flex:1 1 auto; padding:20px 22px; display:flex; flex-direction:column; justify-content:center; gap:14px;">
+                  <span class="sticker sticker--ink sticker-shape-1" style="align-self:flex-start;">採用的 Microsoft 技術</span>
+                  <ul class="vs-list" style="gap:12px; margin-top:2px;">
+                    <li style="font-size:16.5px;"><span class="vs-icon vs-icon--good">✓</span><span><strong>Azure OpenAI：</strong>白話探索、海報解析與跨校配對</span></li>
+                    <li style="font-size:16.5px;"><span class="vs-icon vs-icon--good">✓</span><span><strong>Azure Blob Storage：</strong>海報原圖與社團檔案儲存</span></li>
+                    <li style="font-size:16.5px;"><span class="vs-icon vs-icon--good">✓</span><span><strong>Microsoft Entra ID：</strong>校園單一登入與身分驗證</span></li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="tactile-card tactile-card--lg" style="display:flex; flex-direction:column; justify-content:center; gap:22px; padding:26px 28px;">
+                <span class="sticker sticker--ink sticker-shape-0" style="align-self:flex-start;">中大 3 階段試辦計畫</span>
+
+                <div style="display:flex; align-items:flex-start; gap:14px;">
+                  <span class="step-num" style="background:var(--brand); color:var(--on-brand); width:32px; height:32px; font-size:14px;">01</span>
+                  <div>
+                    <div class="mono" style="font-size:12px; font-weight:700; color:var(--brand);">下學期・中央大學單校試辦</div>
+                    <h3 class="card-title" style="margin-top:2px;">導入 20 個先導社團</h3>
+                    <p class="body-md" style="margin-top:4px;">社團匯入既有海報和貼文，學生馬上有活動和日常動態可看</p>
+                  </div>
+                </div>
+
+                <div style="display:flex; align-items:flex-start; gap:14px;">
+                  <span class="step-num" style="background:var(--cobalt); color:var(--on-brand); width:32px; height:32px; font-size:14px;">02</span>
+                  <div>
+                    <div class="mono" style="font-size:12px; font-weight:700; color:var(--cobalt);">跨校串聯</div>
+                    <h3 class="card-title" style="margin-top:2px;">啟動同領域跨校社群</h3>
+                    <p class="body-md" style="margin-top:4px;">鎖定創遊、攝影、音樂與服務性社團開啟跨校合作配對</p>
+                  </div>
+                </div>
+
+                <div style="display:flex; align-items:flex-start; gap:14px;">
+                  <span class="step-num" style="width:32px; height:32px; font-size:14px;">03</span>
+                  <div>
+                    <div class="mono" style="font-size:12px; font-weight:700; color:var(--fg-muted);">永續商轉</div>
+                    <h3 class="card-title" style="margin-top:2px;">學生免費、校方機構訂閱</h3>
+                    <p class="body-md" style="margin-top:4px;">於中大試辦期驗證學務處管理方案價值（詳見附錄 A2）</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span class="source-text">開發進度見附錄 A6；商業模式與市場規模見附錄 A2</span>
+            <span class="footer-brand"><img src="./assets/clubar-mark.png" alt="" />CluBar</span>
+          </footer>
+        </section>
+
+        <!-- =================================================================
+             APPENDIX A1 — 中大一手調查
+             ================================================================= -->
+        <section class="slide slide--appendix" id="A1" data-section="appendix">
+          <header class="slide-header">
+            <div class="slide-topbar">
+              <div class="topbar-left">
+                <span class="sticker sticker--ink sticker-shape-2">附錄 A1・校園一手調查</span>
+              </div>
+              <div class="topbar-right">
+                <span class="slide-index-badge">A1 / A6</span>
+              </div>
+            </div>
+            <h2 class="assertion-headline">
+              中大一手調查，最直接的校園現場體驗
+            </h2>
+          </header>
+
+          <div class="slide-body">
+            <table class="tactile-table">
+              <thead>
+                <tr>
+                  <th style="width:20%;">調查項目</th>
+                  <th style="width:16%;">樣本與日期</th>
+                  <th style="width:36%;">執行方式</th>
+                  <th style="width:28%;">備註</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. 中大社團盤點</strong></td>
+                  <td class="mono"><strong>n = 119</strong><br/>2026/11/30</td>
+                  <td>擷取課外活動組總覽全數名單，人工檢視公開 FB／IG 並補查未列網址社團</td>
+                  <td>未登入受粉專登入牆限制，停更與未寫社課時間為保守下限</td>
+                </tr>
+                <tr>
+                  <td><strong>2. 學生經驗問卷</strong></td>
+                  <td class="mono"><strong>n = 73</strong><br/>2026/12/04</td>
+                  <td>中大資管系大學部必修課現場填寫；含現役 27 人、曾參加 31 人、未參加 15 人</td>
+                  <td>單一課堂取樣；未參加與退出者另有 52% 填「沒時間」</td>
+                </tr>
+                <tr>
+                  <td><strong>3. 社團幹部訪談</strong></td>
+                  <td class="mono"><strong>n = 3（4 社）</strong><br/>2026/12/01</td>
+                  <td>訪談創遊、動畫、音遊與美術社幹部，聚焦發文步驟與實際交接物</td>
+                  <td>三人皆指出行政流程未交接、發文權限集中於少數人</td>
+                </tr>
+                <tr>
+                  <td><strong>4. 真實海報實測</strong></td>
+                  <td class="mono"><strong>n = 7 / 15</strong><br/>2026/12/04</td>
+                  <td>取中大 5 個社團公開海報實測 AI 抽取與新手資訊漏填提醒（86% 檢出缺漏、0 誤報）</td>
+                  <td>7 張高解析 PNG 觸發逾時，列為前端壓圖優化項目</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <footer class="slide-footer">
+            <span class="source-text">完整紀錄存檔於專案研究資料夾</span>
+            <span class="footer-brand"><img src="./assets/clubar-mark.png" alt="" />CluBar</span>
+          </footer>
+        </section>
+
+        <!-- =================================================================
+             APPENDIX A2 — 商業模式與市場規模（minmax(0,1fr) 根治左欄擠扁）
+             ================================================================= -->
+        <section class="slide slide--appendix" id="A2" data-section="appendix">
+          <header class="slide-header">
+            <div class="slide-topbar">
+              <div class="topbar-left">
+                <span class="sticker sticker--ink sticker-shape-2">附錄 A2・商業模式與市場規模</span>
+              </div>
+              <div class="topbar-right">
+                <span class="slide-index-badge">A2 / A6</span>
+              </div>
+            </div>
+            <h2 class="assertion-headline">
+              學生免費，以學校機構管理訂閱
+            </h2>
+          </header>
+
+          <div class="slide-body">
+            <div class="grid-2" style="flex:1 1 auto; align-items:stretch;">
+              <div class="tactile-card" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px; padding:16px 18px;">
+                <span class="sticker sticker--brand sticker-shape-1" style="align-self:flex-start;">雙層永續模式</span>
+
+                <div class="stack-2layer">
+                  <div class="stack-top" style="padding:11px 14px;">
+                    <div style="font-family:var(--font-display); font-weight:800; font-size:15.5px;">上層・學校機構訂閱方案</div>
+                    <ul style="margin:5px 0 0 18px; font-size:13.5px; line-height:1.45;">
+                      <li>全校社團數位評鑑資料自動彙整</li>
+                      <li>社團總覽即時同步與跨屆交接治理</li>
+                      <li>校級活動參與彙總報表</li>
+                    </ul>
+                  </div>
+                  <div class="stack-bottom" style="padding:11px 14px;">
+                    <div style="font-family:var(--font-display); font-weight:800; font-size:15.5px; color:var(--spark);">底層・學生與社團永久免費</div>
+                    <p style="font-size:13px; margin-top:3px; line-height:1.4;">社團經費有限，零門檻才能最大化全校內容供給</p>
+                  </div>
+                </div>
+
+                <div class="mini-quote-box" style="padding:9px 12px; font-size:13px; line-height:1.42;">
+                  <strong>輔助收入：</strong>與校園競賽、大型展演合作主題曝光（不干擾一般社團排序）；校方方案定價於試辦期與學校共訂
+                </div>
+              </div>
+
+              <div class="tactile-card" style="display:flex; flex-direction:column; justify-content:space-between; padding:16px 18px;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span class="sticker sticker--academic sticker-shape-2">台灣大專由下而上推估</span>
+                    <span class="mono" style="font-size:12px; color:var(--fg-muted);">教育部 114 學年</span>
+                  </div>
+                  <p class="body-sm">全台共 <strong>139 所大專校院</strong>、<strong>105.7 萬名學生</strong>（單校約百餘社團）</p>
+                </div>
+                <div class="chart-box" style="height:195px; min-height:0; flex:0 0 auto; margin:4px 0;">
+                  <canvas id="chartAppendixA2" aria-label="台灣大專校園市場規模柱狀圖"></canvas>
+                </div>
+                <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; text-align:center;">
+                  <div style="background:var(--spark); border:1.5px solid var(--border-ink); border-radius:8px; padding:6px;">
+                    <div class="mono" style="font-weight:700; font-size:15px;">1 校</div>
+                    <div style="font-size:11.5px;">試辦（中大 20 社）</div>
+                  </div>
+                  <div style="background:var(--domain-academic-soft); border:1.5px solid var(--border-ink); border-radius:8px; padding:6px;">
+                    <div class="mono" style="font-weight:700; font-size:15px;">5–10 校</div>
+                    <div style="font-size:11.5px;">首年跨校推展</div>
+                  </div>
+                  <div style="background:var(--brand-soft); border:1.5px solid var(--border-ink); border-radius:8px; padding:6px;">
+                    <div class="mono" style="font-weight:700; font-size:15px;">139 校</div>
+                    <div style="font-size:11.5px;">全台大專（105.7 萬人）</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span class="source-text">來源：教育部統計處 114 學年度大專校院概況統計</span>
+            <span class="footer-brand"><img src="./assets/clubar-mark.png" alt="" />CluBar</span>
+          </footer>
+        </section>
+
+        <!-- =================================================================
+             APPENDIX A3 — 競品對照矩陣
+             ================================================================= -->
+        <section class="slide slide--appendix" id="A3" data-section="appendix">
+          <header class="slide-header">
+            <div class="slide-topbar">
+              <div class="topbar-left">
+                <span class="sticker sticker--ink sticker-shape-2">附錄 A3・競品與既有工具對照</span>
+              </div>
+              <div class="topbar-right">
+                <span class="slide-index-badge">A3 / A6</span>
+              </div>
+            </div>
+            <h2 class="assertion-headline">
+              FB 與 Discord 服務既有社員；CluBar 補上探索、交接與跨校配對層
+            </h2>
+          </header>
+
+          <div class="slide-body">
+            <table class="tactile-table">
+              <thead>
+                <tr>
+                  <th style="width:26%;">核心能力</th>
+                  <th class="col-clubar-th" style="width:20%;">CluBar 社團聚</th>
+                  <th style="width:14%;">校網名錄</th>
+                  <th style="width:14%;">IG / FB</th>
+                  <th style="width:14%;">Discord / LINE</th>
+                  <th style="width:12%;">Linktree</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>不知社團名稱也能依興趣找到</strong></td>
+                  <td class="col-clubar"><span class="badge-ok">✓ AI 語意搜尋</span></td>
+                  <td><span class="badge-no">✗ 僅名稱清單</span></td>
+                  <td><span class="badge-no">✗ 須搜社團名稱</span></td>
+                  <td><span class="badge-no">✗ 邀請制封閉</span></td>
+                  <td><span class="badge-no">✗ 無索引</span></td>
+                </tr>
+                <tr>
+                  <td><strong>主動檢核新手資訊（時間／費用／程度）</strong></td>
+                  <td class="col-clubar"><span class="badge-ok">✓ AI 漏填提醒</span></td>
+                  <td><span class="badge-no">✗ 靜態連結</span></td>
+                  <td><span class="badge-no">✗ 常遺漏</span></td>
+                  <td><span class="badge-no">✗ 內部對話</span></td>
+                  <td><span class="badge-no">✗ 僅外連</span></td>
+                </tr>
+                <tr>
+                  <td><strong>零人氣偏誤（對小社團公平）</strong></td>
+                  <td class="col-clubar"><span class="badge-ok">✓ 無讚數排名</span></td>
+                  <td><span class="badge-partial">△ 依編號排序</span></td>
+                  <td><span class="badge-no">✗ 演算法偏大社</span></td>
+                  <td><span class="badge-no">不適用</span></td>
+                  <td><span class="badge-no">不適用</span></td>
+                </tr>
+                <tr>
+                  <td><strong>跨屆角色交接與長期紀錄</strong></td>
+                  <td class="col-clubar"><span class="badge-ok">✓ 權限歸社團</span></td>
+                  <td><span class="badge-no">✗ 僅聯絡人</span></td>
+                  <td><span class="badge-no">✗ 綁個人管理員</span></td>
+                  <td><span class="badge-partial">△ 訊息洗版</span></td>
+                  <td><span class="badge-no">✗ 單一帳密</span></td>
+                </tr>
+                <tr>
+                  <td><strong>一鍵彙整年度社團評鑑包</strong></td>
+                  <td class="col-clubar"><span class="badge-ok">✓ PDF / MD</span></td>
+                  <td><span class="badge-no">✗ 人工重整</span></td>
+                  <td><span class="badge-no">✗ 無</span></td>
+                  <td><span class="badge-no">✗ 無</span></td>
+                  <td><span class="badge-no">✗ 無</span></td>
+                </tr>
+                <tr>
+                  <td><strong>跨校技能互補合辦媒合</strong></td>
+                  <td class="col-clubar"><span class="badge-ok">✓ AI 跨校配對</span></td>
+                  <td><span class="badge-no">✗ 限單一學校</span></td>
+                  <td><span class="badge-no">✗ 陌生私訊</span></td>
+                  <td><span class="badge-no">✗ 各自孤島</span></td>
+                  <td><span class="badge-no">✗ 無</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <footer class="slide-footer">
+            <span class="source-text">來源：中大 119 社盤點與 CluBar 已實作功能對照</span>
+            <span class="footer-brand"><img src="./assets/clubar-mark.png" alt="" />CluBar</span>
+          </footer>
+        </section>
+
+        <!-- =================================================================
+             APPENDIX A4 — AI 跨校配對技術實作：雙層向量＋KaTeX 數學模型＋緊湊右欄
+             ================================================================= -->
+        <section class="slide slide--appendix" id="A4" data-section="appendix">
+          <header class="slide-header">
+            <div class="slide-topbar">
+              <div class="topbar-left">
+                <span class="sticker sticker--ink sticker-shape-2">附錄 A4・AI 跨校配對模型</span>
+              </div>
+              <div class="topbar-right">
+                <span class="slide-index-badge">A4 / A6</span>
+              </div>
+            </div>
+            <h2 class="assertion-headline">
+              雙層向量拆解主題與技能，以排斥正則找出跨校互補夥伴
+            </h2>
+          </header>
+
+          <div class="slide-body">
+            <div class="grid-2" style="flex:1 1 auto; gap:22px; align-items:stretch;">
+              <!-- 左：雙層拆分＋KaTeX 數學模型＋三階段實作 -->
+              <div class="tactile-card" style="display:flex; flex-direction:column; justify-content:center; gap:12px; padding:18px 20px;">
+                <span class="sticker sticker--service sticker-shape-1" style="align-self:flex-start;">雙層向量與數學模型</span>
+
+                <div style="display:flex; flex-direction:column; gap:8px; font-size:14px; line-height:1.42;">
+                  <div><strong>Stage 1｜雙面向向量拆分：</strong>將社團簡介與近 5 篇貼文／活動拆成「主題受眾向量 $\mathbf{v}_{\text{theme}}$」與「實作技能向量 $\mathbf{v}_{\text{skill}}$」（各 1536 維，存入 PostgreSQL <code class="mono">pgvector</code> HNSW 索引）</div>
+                  <div><strong>Stage 2｜排斥正則召回（參考 TeamUp 互補模型）：</strong></div>
+                </div>
+
+                <div class="math-box">
+                  $$S_{\text{comp}}(A,B) = 0.65\,\cos(\mathbf{v}_{\text{theme}}^A,\mathbf{v}_{\text{theme}}^B) - 0.35\,\cos(\mathbf{v}_{\text{skill}}^A,\mathbf{v}_{\text{skill}}^B)$$
+                  <div style="font-size:12.5px; color:var(--fg-secondary); margin-top:4px;">
+                    門檻：$\cos_{\text{theme}} \ge 0.45$ 且 $\cos_{\text{skill}} \le 0.78$（獎勵共同受眾、懲罰技能重疊）
+                  </div>
+                </div>
+
+                <div style="font-size:14px; line-height:1.42;">
+                  <strong>Stage 3｜防幻覺驗證：</strong>僅輸出客觀「A × B 交集」與雙邊現有專長，後端核對每筆引用貼文 ID 皆真實存在，結果快取 7 天
+                </div>
+              </div>
+
+              <!-- 右：緊湊垂直間距（justify-content: center + gap: 14px，消除空白） -->
+              <div class="tactile-card tactile-card--subtle" style="display:flex; flex-direction:column; justify-content:center; gap:14px; padding:18px 20px;">
+                <span class="sticker sticker--brand sticker-shape-2" style="align-self:flex-start;">實際配對範例</span>
+
+                <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px;">
+                  <div class="tactile-card" style="padding:12px 14px;">
+                    <div class="mono" style="font-size:11.5px; color:var(--fg-muted); font-weight:700;">社團 A・中央大學</div>
+                    <div style="font-family:var(--font-display); font-weight:800; font-size:16px; margin-top:2px;">創遊社</div>
+                    <p class="body-sm" style="margin-top:4px;"><strong>主題：</strong>互動娛樂體驗<br/><strong>技能：</strong>Unity／Godot、2D 美術</p>
+                  </div>
+                  <div class="tactile-card" style="padding:12px 14px;">
+                    <div class="mono" style="font-size:11.5px; color:var(--fg-muted); font-weight:700;">社團 B・清華大學</div>
+                    <div style="font-family:var(--font-display); font-weight:800; font-size:16px; margin-top:2px;">創客智造社</div>
+                    <p class="body-sm" style="margin-top:4px;"><strong>主題：</strong>互動硬體創作<br/><strong>技能：</strong>3D 列印、嵌入式控制器</p>
+                  </div>
+                </div>
+
+                <div class="tactile-card tactile-card--spark" style="padding:14px 16px;">
+                  <div class="mono" style="font-size:12px; font-weight:700; color:var(--brand);">雙層計算結果 → 跨校交集切入點</div>
+                  <div style="font-family:var(--font-display); font-weight:800; font-size:17.5px; margin-top:4px;">遊戲原型 × 實體互動控制器整合裝置</div>
+                  <p class="body-sm" style="color:var(--fg); margin-top:4px;">共同受眾相近、實作技能完全互補——系統附上雙邊真實貼文連結與開頭招呼草稿，由幹部決定是否送出</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span class="source-text">此為 CluBar「一起聚」已上線之跨校合辦雷達實作架構</span>
+            <span class="footer-brand"><img src="./assets/clubar-mark.png" alt="" />CluBar</span>
+          </footer>
+        </section>
+
+        <!-- =================================================================
+             APPENDIX A5 — AI 成本與冷啟動（minmax(0,1fr) 根治右欄擠扁）
+             ================================================================= -->
+        <section class="slide slide--appendix" id="A5" data-section="appendix">
+          <header class="slide-header">
+            <div class="slide-topbar">
+              <div class="topbar-left">
+                <span class="sticker sticker--ink sticker-shape-2">附錄 A5・AI 成本與冷啟動</span>
+              </div>
+              <div class="topbar-right">
+                <span class="slide-index-badge">A5 / A6</span>
+              </div>
+            </div>
+            <h2 class="assertion-headline">
+              快取機制讓單校每月 AI 成本僅約數美元；既有海報解冷啟動
+            </h2>
+          </header>
+
+          <div class="slide-body">
+            <div class="grid-2" style="flex:1 1 auto; align-items:stretch;">
+              <div class="tactile-card" style="display:flex; flex-direction:column; justify-content:space-between; padding:16px 18px;">
+                <div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                    <span class="sticker sticker--cobalt sticker-shape-1">單校每月 AI 推估成本</span>
+                    <span class="mono" style="font-size:13px; color:var(--brand); font-weight:700;">約 US$2.80 / 月</span>
+                  </div>
+                  <p class="body-sm">以 100 社估算（每月 200 篇海報解析、300 筆向量、每週跨校配對，使用 <code class="mono">gpt-4o-mini</code> 與 <code class="mono">text-embedding-3-small</code>）</p>
+                </div>
+                <div class="chart-box" style="height:185px; min-height:0; flex:0 0 auto; margin:6px 0;">
+                  <canvas id="chartAppendixA5" aria-label="單校每月 AI 成本結構圖"></canvas>
+                </div>
+                <div class="mini-quote-box"><strong>省錢設計：</strong>內容未異動不重算、跨校配對快取 7 天、每次上限 3 組</div>
+              </div>
+
+              <div class="tactile-card" style="display:flex; flex-direction:column; justify-content:center; gap:14px; padding:16px 18px;">
+                <span class="sticker sticker--brand sticker-shape-2" style="align-self:flex-start;">冷啟動三大作法</span>
+
+                <ul class="vs-list" style="gap:9px; margin-top:0;">
+                  <li style="font-size:14.5px;"><span class="vs-icon vs-icon--good">1</span><span><strong>既有海報直接建檔：</strong>丟入 IG／FB 現成海報，不必重寫文案</span></li>
+                  <li style="font-size:14.5px;"><span class="vs-icon vs-icon--good">2</span><span><strong>一鍵輸出評鑑報告：</strong>對接中大 115 社團評鑑數位化需求</span></li>
+                  <li style="font-size:14.5px;"><span class="vs-icon vs-icon--good">3</span><span><strong>換屆無痛交接：</strong>共享行政清單與角色權限留住下屆幹部</span></li>
+                </ul>
+
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <div class="media-frame" style="height:76px; padding:5px 8px;">
+                    <img src="./assets/m-eval.png" alt="一鍵匯出年度評鑑報告實機介面" />
+                  </div>
+                  <div class="media-frame" style="height:102px; padding:5px 8px;">
+                    <img src="./assets/m-publish.png" alt="幹部活動工具列與多平台發布實機介面" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span class="source-text">成本依公開 API 單價推估，實際花費將於中大試辦期量測</span>
+            <span class="footer-brand"><img src="./assets/clubar-mark.png" alt="" />CluBar</span>
+          </footer>
+        </section>
+
+        <!-- =================================================================
+             APPENDIX A6 — 專案完整開發進度與里程碑（補齊全平台已實作功能）
+             ================================================================= -->
+        <section class="slide slide--appendix" id="A6" data-section="appendix">
+          <header class="slide-header">
+            <div class="slide-topbar">
+              <div class="topbar-left">
+                <span class="sticker sticker--ink sticker-shape-2">附錄 A6・專案開發進度</span>
+              </div>
+              <div class="topbar-right">
+                <span class="slide-index-badge">A6 / A6</span>
+              </div>
+            </div>
+            <h2 class="assertion-headline">
+              探索、報名、社團治理與跨校協作皆已完整上線
+            </h2>
+          </header>
+
+          <div class="slide-body">
+            <div class="grid-2-58" style="flex:1 1 auto; gap:24px; align-items:stretch;">
+              <!-- 左：完整已上線功能盤點（涵蓋全站 18 個頁面與微軟雲端整合） -->
+              <div class="tactile-card tactile-card--lg" style="display:flex; flex-direction:column; justify-content:center; gap:14px; padding:22px 24px;">
+                <span class="sticker sticker--service sticker-shape-1" style="align-self:flex-start;">已完成並上線（全站完整版）</span>
+                <ul class="vs-list" style="gap:11px; margin-top:2px;">
+                  <li style="font-size:15.5px;"><span class="vs-icon vs-icon--good">✓</span><span><strong>探索與個人體驗：</strong>白話語意探索、免登入興趣特調測驗、好友合拍 Blend、個人社團足跡</span></li>
+                  <li style="font-size:15.5px;"><span class="vs-icon vs-icon--good">✓</span><span><strong>活動與報名流程：</strong>票根活動頁、時段投票自動轉報名、一鍵加 Google 日曆、活動共享相簿</span></li>
+                  <li style="font-size:15.5px;"><span class="vs-icon vs-icon--good">✓</span><span><strong>社團經營與交接：</strong>海報 AI 解析與漏填提醒、Discord 直發、社長交接邀請、共享行政流程、一鍵評鑑包</span></li>
+                  <li style="font-size:15.5px;"><span class="vs-icon vs-icon--good">✓</span><span><strong>跨校交流（一起聚）：</strong>AI 跨校配對、跨校共作企劃、共享範本、前輩請益與雙向合作提案</span></li>
+                  <li style="font-size:15.5px;"><span class="vs-icon vs-icon--good">✓</span><span><strong>治理與微軟雲端：</strong>校方後台、Azure OpenAI・Blob Storage・Microsoft Entra ID 登入、94 項自動化測試通過</span></li>
+                </ul>
+              </div>
+
+              <!-- 右：下一階段 -->
+              <div class="tactile-card tactile-card--subtle" style="display:flex; flex-direction:column; justify-content:center; gap:18px; padding:24px 26px;">
+                <span class="sticker sticker--cobalt sticker-shape-2" style="align-self:flex-start;">下一階段</span>
+                <ul class="vs-list" style="gap:16px; margin-top:4px;">
+                  <li style="font-size:17px;"><span class="vs-icon vs-icon--bad">1</span><span><strong>海報上傳前自動壓縮：</strong>解決高解析大圖解析逾時</span></li>
+                  <li style="font-size:17px;"><span class="vs-icon vs-icon--bad">2</span><span><strong>中大 20 社先導試辦：</strong>追蹤探索成效並與校方共訂機構方案</span></li>
+                  <li style="font-size:17px;"><span class="vs-icon vs-icon--bad">3</span><span><strong>多平台同步擴充：</strong>FB／IG 同步貼文</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span class="source-text">進度盤點基準：2026/12/4 線上測試版（clubar-kappa.vercel.app）</span>
+            <span class="footer-brand"><img src="./assets/clubar-mark.png" alt="" />CluBar</span>
+          </footer>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating Navigation HUD (Hidden in Print/PDF) -->
+  <nav class="deck-hud" aria-label="簡報控制列">
+    <button type="button" class="hud-btn" id="btnPrev" aria-label="上一頁">←</button>
+    <span class="hud-counter" id="hudCounter">01 · 1/14</span>
+    <button type="button" class="hud-btn hud-btn--brand" id="btnNext" aria-label="下一頁">→</button>
+    <span class="hud-sep" aria-hidden="true"></span>
+    <button type="button" class="hud-btn" id="btnFinalMode" aria-pressed="false" title="切換 3 分鐘決賽模式 (P)">完整版 (14)</button>
+    <button type="button" class="hud-btn" id="btnOverview" title="14 頁總覽 (G)">總覽</button>
+    <button type="button" class="hud-btn" id="btnNotes" aria-pressed="false" title="講者備忘稿 (N)">備忘</button>
+    <a class="hud-btn hud-label-hide-sm" id="btnPrint" href="./CluBar-Pitch-Deck.pdf" download="CluBar-Pitch-Deck.pdf" style="text-decoration:none;" title="下載 14 頁橫式 16:9 PDF">PDF ↓</a>
+    <button type="button" class="hud-btn hud-label-hide-sm" id="btnFullscreen" title="全螢幕 (F)">⛶</button>
+  </nav>
+
+  <!-- Speaker Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer" aria-label="講者備忘稿">
+    <div class="notes-drawer-head">
+      <span class="notes-drawer-title" id="notesTitle">第 01 / 08 頁</span>
+      <button type="button" class="hud-btn" id="btnCloseNotes" style="height:26px; padding:0 9px;" aria-label="關閉備忘稿">×</button>
+    </div>
+    <div class="notes-meta-pills">
+      <span class="notes-pill" id="notesRubric">封面</span>
+      <span class="notes-pill" id="notesPacing" style="background:var(--domain-academic-soft); color:var(--domain-academic);">0:00 – 0:15</span>
+    </div>
+    <p class="notes-body" id="notesText"></p>
+  </aside>
+
+  <!-- 14-Slide Overview Modal -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="全部 14 頁總覽">
+    <div class="overview-panel">
+      <div class="overview-head">
+        <div>
+          <span class="sticker sticker--ink sticker-shape-1">CluBar 社團聚簡報・8 頁主簡報＋6 頁附錄</span>
+        </div>
+        <button type="button" class="hud-btn" id="btnCloseOverview">關閉 (Esc)</button>
+      </div>
+      <div class="overview-grid" id="overviewGrid"></div>
+    </div>
+  </div>
+</body>
+</html>
