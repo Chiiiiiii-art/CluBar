@@ -309,6 +309,7 @@ export interface CollabProfileDTO {
   pitch: string;
   showcase: { type: CollabShowcaseRef['type']; id: string; title: string; url: string }[];
   push_enabled: boolean;
+  radar_opt_out: boolean;
   updated_at: string;
 }
 
@@ -364,6 +365,7 @@ async function toProfileDTO(
     pitch: profile.pitch,
     showcase: await resolveShowcase(club.id, profile.showcaseRefs),
     push_enabled: profile.pushEnabled,
+    radar_opt_out: profile.radarOptOut,
     updated_at: profile.updatedAt.toISOString(),
   };
 }
@@ -437,6 +439,7 @@ export async function readProfileForViewer(params: {
           pitch: '',
           showcaseRefs: [],
           pushEnabled: true,
+          radarOptOut: false,
           updatedBy: null,
           updatedAt: new Date(0),
         },
@@ -497,6 +500,7 @@ export interface ProfileInput {
   pitch: string;
   showcase: CollabShowcaseRef[];
   push_enabled: boolean;
+  radar_opt_out?: boolean;
 }
 
 export async function saveProfile(params: {
@@ -520,6 +524,7 @@ export async function saveProfile(params: {
     pitch: input.pitch,
     showcaseRefs: input.showcase.slice(0, COLLAB_LIMITS.showcase),
     pushEnabled: input.push_enabled,
+    radarOptOut: input.radar_opt_out ?? false,
     updatedBy: params.userId,
     updatedAt: new Date(),
   };

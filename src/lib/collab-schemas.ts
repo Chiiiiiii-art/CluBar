@@ -24,6 +24,7 @@ export const profileSchema = z
       .max(COLLAB_LIMITS.showcase, '代表作品最多 3 件')
       .default([]),
     push_enabled: z.boolean().default(true),
+    radar_opt_out: z.boolean().default(false),
   })
   .refine(
     (v) => !v.available_from || !v.available_until || v.available_from <= v.available_until,
