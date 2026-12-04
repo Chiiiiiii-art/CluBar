@@ -1,14 +1,36 @@
+# Dependencies & build outputs
 node_modules
 .next
 out
-.env
-.env.local
-.env*.local
-npm-debug.log*
+video/out/
+video/public/rec/
 tsconfig.tsbuildinfo
+npm-debug.log*
+**/__pycache__/
+*.pyc
+
+# Environment & deployment
+.env
+.env*
+!.env.example
+.vercel
+
+# OS
 .DS_Store
 
-.vercel
-.env*
-
+# Local worktrees, scratch & baselines
+.worktrees/
 .ui-baseline/
+scripts/tmp/
+
+# Local AI / editor tooling (keep AGENTS.md, GEMINI.md, CLAUDE.md, .claude/launch.json)
+.agents/
+.claude/skills/
+.impeccable/
+.superpowers/
+*skills-lock.json
+start-remote-control.bat
+
+# External third-party & generated large PDFs (kept locally)
+reference/*.pdf
+docs/competition/slides/*.pdf
