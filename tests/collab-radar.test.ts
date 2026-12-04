@@ -36,12 +36,13 @@ test('validateRadarEvidence returns real artifact and rejects hallucinated IDs',
   assert.equal(validateRadarEvidence(null, allowed), null);
 });
 
-test('buildProposalDraftFromRadar formats title and caps length at proposalWhat limit', () => {
-  const short = buildProposalDraftFromRadar('午茶市集', '你們出甜點、我們出手沖咖啡。');
-  assert.equal(short, '「午茶市集」你們出甜點、我們出手沖咖啡。');
+test('buildProposalDraftFromRadar formats open-ended icebreaker and caps length at proposalWhat limit', () => {
+  const short = buildProposalDraftFromRadar('郊山帶隊 × 現場演出');
+  assert.ok(short.includes('「郊山帶隊 × 現場演出」'));
+  assert.ok(short.length <= COLLAB_LIMITS.proposalWhat);
 
-  const longPitch = '企劃內容'.repeat(70);
-  const capped = buildProposalDraftFromRadar('超長標題', longPitch);
+  const longTitle = '超長切入點'.repeat(50);
+  const capped = buildProposalDraftFromRadar(longTitle);
   assert.ok(capped.length <= COLLAB_LIMITS.proposalWhat);
   assert.ok(capped.endsWith('…'));
 });

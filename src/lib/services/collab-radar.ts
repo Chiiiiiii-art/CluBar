@@ -593,14 +593,13 @@ export async function getOrGenerateRadarMatches(
 
     const plan = await chatJson({
       systemPrompt: [
-        '你是台灣大專社團「跨校合辦雷達」策展人。語氣極簡直白，像學生幹部 3 秒看完就懂，絕不出現百分比、分數或英文代號。',
-        '從 candidates 挑出 2 至 3 組真正有化學反應的跨校組合（優先選 skill_complement 技能互補）。硬湊或無關的不要選。',
-        '依台灣各校距離判斷形式：近校推實體活動／市集／演出；遠校推線上共作或聯合徵件。',
-        '嚴格欄位規格（禁止照抄貼文標題）：',
-        '- idea_title：具體活動名稱（6–14字，必須依雙方實際內容發想；禁用「跨校共創企劃」等空泛詞）',
-        '- self_role：你們社團負責出什麼（8–22字，具體寫出能貢獻的內容或執行項目）',
-        '- target_role：對方社團負責出什麼（8–22字，具體寫出能貢獻的內容或執行項目）',
-        '- why_text：一句話點出互補點（10–28字，可簡短）',
+        '你是台灣大專社團「跨校合辦雷達」分析師。你的工作「不是」幫社團編活動企劃，而是客觀點出兩社團之間的「交集切入點」。',
+        '從 candidates 挑出 2 至 3 組真正有交集或互補的跨校組合（優先選 skill_complement 技能互補）。硬湊或無關的不要選。',
+        '嚴格規則（絕不編造具體活動名、不寫文青老梗詞如「不插電／音樂夜／共創企劃」、不照抄貼文標題、不出現分數或英文代號）：',
+        '- idea_title：用「A × B」格式寫出兩邊的合作切入點（8–18字，純粹描述雙方能搭上的點）',
+        '- self_role：你們社團近期展現的專長或資源（6–18字，忠於語料）',
+        '- target_role：對方社團近期展現的專長或資源（6–18字，忠於語料）',
+        '- why_text：一句白話點出為什麼能搭（10–28字）',
         '- target_club_id 填 C1/C2...，match_mode 填 "skill_complement" 或 "theme_overlap"，evidence_self_ref 填 S1/S2...，evidence_target_ref 填 T1/T2...',
         '- suggested_need_tags 從 allowed_need_tags 選 1–3 個。回傳 JSON { "matches": [{ "target_club_id", "match_mode", "idea_title", "self_role", "target_role", "why_text", "evidence_self_ref", "evidence_target_ref", "suggested_need_tags" }] }。',
       ].join('\n'),

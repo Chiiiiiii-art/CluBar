@@ -91,11 +91,12 @@ export function validateRadarEvidence<T extends { id: string }>(
   return allowed.get(id) ?? null;
 }
 
-/** Format AI idea into a pre-filled proposal draft within COLLAB_LIMITS.proposalWhat (200 chars). */
-export function buildProposalDraftFromRadar(ideaTitle: string, ideaPitch: string): string {
+/** Format radar intersection into an open-ended, low-pressure icebreaker within COLLAB_LIMITS.proposalWhat (200 chars). */
+export function buildProposalDraftFromRadar(ideaTitle: string, _ideaPitch?: string): string {
   const cleanTitle = ideaTitle.trim();
-  const cleanPitch = ideaPitch.trim();
-  const full = cleanTitle ? `「${cleanTitle}」${cleanPitch}` : cleanPitch;
+  const full = cleanTitle
+    ? `嗨！在社團聚看到你們最近的動態，覺得「${cleanTitle}」這個方向有機會合作，不知道這學期有沒有興趣先聊聊看？`
+    : '嗨！在社團聚看到你們最近的動態，覺得兩邊專長有機會互補，不知道這學期有沒有興趣先聊聊看？';
   if (full.length <= COLLAB_LIMITS.proposalWhat) return full;
   return `${full.slice(0, COLLAB_LIMITS.proposalWhat - 1)}…`;
 }
