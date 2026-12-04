@@ -109,7 +109,7 @@ export const Shimmer: React.FC<{ t: number; w: number; h: number; r?: number; st
 
 // ───────────────────────── 第一段：搜尋頁 ─────────────────────────
 
-const QUERY = '想學畫畫，沒有基礎，一週只有一個晚上有空';
+const QUERY = '想學畫畫，沒有基礎，只有晚上有空';
 const REASON: { s: string; mark?: boolean }[] = [
   { s: '零基礎', mark: true }, { s: '可參加的繪畫社課，' }, { s: '晚上舉辦', mark: true }, { s: '。' },
 ];
@@ -130,7 +130,7 @@ const photoH = (i: number) => {
 };
 // 每個時間點（秒）
 const S = {
-  typeAt: 0.4, typePer: 0.128,
+  typeAt: 0.4, typePer: 0.155,
   cursorIn: 3.15, press1: 4.0,
   barMove: [4.25, 5.05] as const,
   skel: 4.95, reveal: [5.6, 5.8, 6.0],
