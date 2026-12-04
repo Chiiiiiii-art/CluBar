@@ -1,66 +1,53 @@
 # 社團聚 Demo 影片（Remotion）
 
-規格：`docs/competition/video-brief.md`；分鏡：`plan/04-storyboard.md`（《119 張貼紙》，82 秒）。
+規格：`docs/competition/video-brief.md`；視覺準則：`DESIGN.md` §5；製作回顧：[RETRO.md](./RETRO.md)。
+
+## 版本與 Composition（`src/Root.tsx`）
+
+- **`V8`（現行主版本，`src/v8/V8.tsx`）**：介面全用程式重繪、鏡頭跟隨單一焦點、零說明字卡；配樂 `sub_clair-disco-626295.mp3`（116.0 BPM），剪點嚴格對齊 4 拍小節線與曲中三處 `1 2 3 go`。
+- **`V7`（三幕版，`src/v7/V7.tsx`）**：學生找得到／幹部傳得下／社團走出去，搭配 `sfx/` 程式合成音效母帶 `public/audio/v7-mix.wav`。
+- **`V6`（實機錄影重演版，`src/v6/V6.tsx`）**：手機＋桌機分段錄影與貼紙重演，字幕時間軸由根目錄 `tests/video-v6-copy.test.ts` 自動守門。
+- **`Full` / `Sample`**：早期《119 張貼紙》原型與 10 秒樣片。
 
 ## 結構
 
 ```
 src/
-  index.ts          entry（registerRoot）
-  Root.tsx          Composition：Full（2460 格）、Sample（Full 的 14.0–24.0 秒，300 格）
-  Full.tsx          全片時間軸＋字幕表（載入時驗停留秒數）
-  tokens.ts         色彩 token 對照（只抄 src/app/globals.css @theme 的語意 token）
-  font.ts           Noto Sans TC（@remotion/google-fonts）
-  time.ts           useT()＝全片絕對秒數、緩動（ease-spring 等）
-  timeline.ts       配樂常數（MUSIC）、拍點吸附 snap()、第一幕剪點 CUT（分析見 plan/05-music-map.md）
-  components/       A1 ScallopStamp、A2 StampWall、A3 EntryStub、A4 Flicker、A5 PeelReveal、
-                    A6 Subtitle、A7 SourceNote／A8 CornerNote（Notes.tsx）、A9 ZoomPan、A12 Cursor（Recording.tsx）
-  scenes/           Act1（0–21）、Act2（21–25 搜尋框錄影）、Placeholder（未做段落）、r1.ts（錄影資料）
-scripts/rec-r1.mjs  R1 語意探索錄影（Playwright＋CDP）
-public/music/       配樂（Pixabay Content License，見 plan/05-music-map.md）
-public/rec/r1/      R1 錄影格（2560×1600 JPEG，相同畫面去重）＋ manifest.json
+  index.ts          Remotion 入口（registerRoot）
+  Root.tsx          所有 Composition 註冊表（V8、V7、V6、Full、Sample 與元件預覽）
+  v8/               V8 程式重繪介面與鏡頭運動（V8.tsx、StudentTrial.tsx）
+  v7/               V7 三幕時間軸與文案（V7.tsx、copy.ts）
+  v6/               V6 錄影重演與音效對位（V6.tsx、copy.ts、V6Sfx.tsx）
+  tokens.ts         色彩 token 對照（同步根目錄 src/app/globals.css @theme）
+  font.ts           Chiron GoRound TC（標題）＋ Noto Sans TC（內文／字幕）
+  subtitle-rules.ts 字幕字數與停留秒數純函式（由 npm test 守門）
+  components/       ScallopStamp、EntryStub、CompareCard、HandoverBox、EndCard 等共用元件
+sfx/                Python 程式合成音效引擎與 LUFS 母帶混音（python -m sfx）
+scripts/            Playwright 實機錄影與音訊節拍分析腳本
+plan/               分鏡演進、配樂候選與 API 探測紀錄
+public/             配樂（見 public/music/CREDITS.md）、混音母帶與靜態素材
 ```
 
-元件一律用「全片秒數」寫時間；Sample 把畫面平移 420 格，配樂用 `<Music fromFrame={420}>` 另外對位（不放進負 from 的 Sequence，否則音量包絡會錯位）。
-
-## 錄影
-
-需要本機 `npm run dev`（localhost:3000）在跑。Chromium 用本機快取的 1248 版（見 `plan/scout/common.mjs`），不下載瀏覽器。
+## 預覽與正式渲染
 
 ```bash
 cd video
-node scripts/rec-r1.mjs   # 前三張不是 創遊社／美術社／創遊社、前兩張含數字、或兩張卡不在畫面內，以代碼 2 結束（重跑即可，查詢句不換）
-node scripts/rec-r2.mjs   # 核對開始時間原本是空的、地點、費用 350
-node scripts/rec-r3.mjs   # 結束時一定把報名設回取消
-```
+npx remotion studio src/index.ts
 
-- 逐格 `Page.captureScreenshot`（scale 2），用虛擬時間每格 1/30 秒；headless screencast 只給 1280×800，不夠放大。
-- 注入 CSS 隱藏 Next.js dev 指示器，只影響錄影畫面。
-- 游標不在擷取畫面裡，manifest 記錄路徑與點擊，`Cursor` 重畫。
-
-## 渲染
-
-```bash
-cd video
-npx remotion studio src/index.ts      # 預覽
-npx remotion render src/index.ts Sample out/sample-v2.mp4 \
+# 渲染現行主版本 V8（H.264 / yuv420p / bt709 / AAC）
+npx remotion render src/index.ts V8 out/clubar-demo-v8.mp4 \
   --codec=h264 --pixel-format=yuv420p --color-space=bt709 --video-bitrate=1200k --x264-preset=slow \
   --audio-codec=aac --audio-bitrate=128k
-npx remotion ffprobe out/sample-v2.mp4
 ```
 
-`--video-bitrate=1200k` 在樣片實得約 790 kb/s（x264 ABR 會低於設定）。`--color-space=bt709` 必加，否則輸出是 yuvj420p（全幅色域），不合規格。faststart 已是預設（moov 在檔頭）。
+`--color-space=bt709` 必加，避免輸出落入 `yuvj420p` 全幅色域；`out/` 與 `public/rec/` 已列入 `.gitignore` 不進版控。
 
-## v6
+## 實機錄影腳本（V6／V7 素材重錄用）
 
-- 錄影 dev 站用 3100 埠（本機 3000 被占用）：`.claude/launch.json` 的 `clubar-dev-3100`，錄影指令前加 `BASE=http://localhost:3100`。
-- 錄影指令（在 `video/` 下）：
-  - 學生段：`BASE=http://localhost:3100 node scripts/rec-v6-student.mjs`（390×844；結束代碼 2 表示 AI 結果漂移，直接重跑）。
-  - 幹部段：`BASE=http://localhost:3100 node scripts/rec-v6-officer.mjs`（三段：v6-handover、v6-procedures、v6-poster；不可兩份同時跑；腳本結束會還原交接與流程進度）。
-- 預覽：`npx remotion render src/index.ts V6 out/v6-preview.mp4 --scale=0.5`
-- 正式渲染：`npx remotion render src/index.ts V6 out/clubar-demo-v6.mp4 --codec=h264 --pixel-format=yuv420p --color-space=bt709 --video-bitrate=1000k --x264-preset=slow --audio-codec=aac --audio-bitrate=128k`
-- 字幕與時間軸唯一來源：`src/v6/copy.ts`，由 `tests/video-v6-copy.test.ts` 守門。
+需先啟動本機站台（若 3000 埠被占用，可用 `.claude/launch.json` 的 `clubar-dev-3100` 並加上 `BASE=http://localhost:3100`）：
 
-## 尚未做
-
-- 第一幕 v2（延長約 2.9 秒）尚未套用；套用時改 `src/timeline.ts` 的 ACT，第二幕以後會跟著平移，字幕表另改。
+```bash
+cd video
+BASE=http://localhost:3100 node scripts/rec-v6-student.mjs
+BASE=http://localhost:3100 node scripts/rec-v6-officer.mjs
+```

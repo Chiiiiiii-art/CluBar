@@ -1,6 +1,6 @@
 # Microsoft × NCU AI 創新應用挑戰賽｜社團聚參賽準備書
 
-> 依據：[競賽規章](../ms-ncu-ai-competition-rules.md)｜建立日期：2026-11-30
+> 依據：[競賽規章](./ms-ncu-ai-competition-rules.md)｜建立日期：2026-11-30
 > 關聯：[clubar-pitch-deck.md](../clubar-pitch-deck.md)、[clubar-user-research.md](../clubar-user-research.md)、[microsoft-app-ai-products.md](../../reference/microsoft-app-ai-products.md)、參考 deck：`reference/FaceBook.pdf`、`LinkedIn.pdf`、`SnapChat.pdf`
 
 ## 0. 一頁結論

@@ -17,9 +17,11 @@
 
 **視覺對照（現行定案）**：[v2.5 整合原型](../ui-redesign/style-tiles-v2/01-modern-tactile-v2.html)
 
-**已棄置的 v1 歷史文件（DEPRECATED — 僅供溯源，請勿作為視覺／文案依據）**：
-- [設計參考分析（v1 舊版，已棄置）](./research/reference-analysis.md)
-- [UX 稽核報告（Phase 1-2 功能缺陷清單，視覺已取代）](../ux-audit-and-benchmark.md)
+**單頁視覺與影片速查**：[DESIGN.md](../../DESIGN.md)（含 Remotion 影片專用視覺規則）
+
+**已棄置的 v1 歷史文件（歸檔於 `docs/archive/` — 僅供溯源，請勿作為視覺／文案依據）**：
+- [設計參考分析（v1 舊版，已棄置）](../archive/v1-reference-analysis.md)
+- [UX 稽核報告（Phase 1-2 功能缺陷清單，視覺已取代）](../archive/ux-audit-and-benchmark.md)
 
 ## 真實來源的優先順序
 

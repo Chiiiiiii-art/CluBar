@@ -6,7 +6,7 @@
 
 為「Microsoft × NCU AI 創新應用挑戰賽」製作一支補充資料影片，附在提案簡報旁交件，進決賽後也作為現場 Demo 的備援。目標是讓評審在看完後記得這個作品，並理解它用 AI 解決了什麼問題。
 
-- 規章：`docs/ms-ncu-ai-competition-rules.md`
+- 規章：`docs/competition/ms-ncu-ai-competition-rules.md`
 - 參賽準備書：`docs/competition/ms-ncu-ai-2026-prep.md`。其中第 4.2 節的影片腳本**不採用**，故事由團隊重新發想。第 1、4.0、4.1 節可用來了解產品與評分標準。
 - 產品：社團聚（CluBar），大專社團的內容探索與交流平台。產品文件在 `docs/`，介面規範在 `docs/design/README.md`。
 

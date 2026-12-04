@@ -1,7 +1,7 @@
 # 01｜品牌與設計原則
 
 > 所有設計決策的最上層依據。遇到規範沒寫到的情況，回到本頁的原則與形容詞表判斷。
-> 依據：[提案書價值主張](../clubar-pitch-deck.md)、[v2 視覺重設研究報告](../ui-redesign/v2-tactile-research.md)、[參考分析](./research/reference-analysis.md)。
+> 依據：[提案書價值主張](../clubar-pitch-deck.md)、[v2 視覺重設研究報告](../ui-redesign/v2-tactile-research.md)、[參考分析](../archive/v1-reference-analysis.md)。
 
 ## 1. 我們是誰
 

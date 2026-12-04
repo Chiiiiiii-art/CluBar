@@ -13,7 +13,7 @@
 
 **Tech Stack:** Remotion 4、React 19、Playwright（本機快取的 Chromium 1248）、node:test（根目錄 `npm test` 用 tsx 跑 `tests/*.test.ts`）。
 
-**Spec:** [docs/superpowers/specs/2026-12-02-demo-video-design.md](../specs/2026-12-02-demo-video-design.md)（設計與證據）、[video/plan/13-copy-v3.md](../../../video/plan/13-copy-v3.md)（現行文案與文案原則）。
+**Spec:** [docs/archive/2026-12-02-demo-video-design.md](./2026-12-02-demo-video-design.md)（設計與證據）、[video/plan/13-copy-v3.md](../../video/plan/13-copy-v3.md)（現行文案與文案原則）。
 
 ---
 
