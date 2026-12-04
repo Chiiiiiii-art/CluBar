@@ -2,18 +2,30 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { RefreshCw, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Handshake, RefreshCw, Sparkles } from 'lucide-react';
 import {
   RADAR_MODE_LABELS,
   buildProposalDraftFromRadar,
   type RadarMatchDTO,
 } from '@/lib/collab-radar';
-import { Badge, Button, Card, EmptyState, Notice, Select } from '@/components/ui';
+import { Badge, Button, Card, ClubMark, EmptyState, Notice, Select } from '@/components/ui';
 import { ProposalDialog, apiJson, type ProposerClub } from './CollabShared';
+
+function parseRoles(ideaPitch: string): { selfRole: string; targetRole: string } {
+  const lines = ideaPitch
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const stripPrefix = (s: string) => s.replace(/^(你們出|對方出)[：:]\s*/, '').trim();
+  return {
+    selfRole: lines[0] ? stripPrefix(lines[0]) : ideaPitch.trim(),
+    targetRole: lines[1] ? stripPrefix(lines[1]) : '',
+  };
+}
 
 /**
  * 一起聚「跨校合辦雷達」卡片區塊：
- * 由 AI 從各社團公開貼文與活動抽取「主題 × 技能」，推薦跨校技能互補或主題重疊的合辦點子。
+ * 以 CluBar 貼紙通行證語彙呈現跨校交集切入點、雙邊專長分工與真實作品出處。
  */
 export function CollabRadarSection({ viewerClubs }: { viewerClubs: ProposerClub[] }) {
   const [selectedClubId, setSelectedClubId] = useState(viewerClubs[0]?.id ?? '');
@@ -113,12 +125,16 @@ export function CollabRadarSection({ viewerClubs }: { viewerClubs: ProposerClub[
   }
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-display text-lg font-bold text-fg">
-          <Sparkles className="h-5 w-5 text-brand" aria-hidden="true" />
-          跨校合辦雷達
-        </h2>
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-border-ink bg-spark text-spark-fg tactile-shadow-sm">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <h2 className="font-display text-lg font-black tracking-tight text-fg">
+            跨校合辦雷達
+          </h2>
+        </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {viewerClubs.length > 1 && (
@@ -151,7 +167,10 @@ export function CollabRadarSection({ viewerClubs }: { viewerClubs: ProposerClub[
       {dismissedUndo && (
         <Notice tone="info">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span>已先跳過「{dismissedUndo.match.target_club.university_short_name} {dismissedUndo.match.target_club.name}」。</span>
+            <span>
+              已先跳過「{dismissedUndo.match.target_club.university_short_name}{' '}
+              {dismissedUndo.match.target_club.name}」。
+            </span>
             <Button variant="secondary" onClick={() => void handleUndoDismiss()}>
               復原
             </Button>
@@ -160,7 +179,21 @@ export function CollabRadarSection({ viewerClubs }: { viewerClubs: ProposerClub[
       )}
 
       {loading && matches === null ? (
-        <p className="text-sm text-fg-muted">正在掃描跨校社團近期動態…</p>
+        <div className="grid gap-4 sm:grid-cols-2" aria-busy="true" aria-label="載入跨校合辦雷達">
+          {[0, 1].map((i) => (
+            <Card key={i} className="space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-surface-subtle" />
+                <div className="h-5 w-40 rounded-md bg-surface-subtle" />
+              </div>
+              <div className="h-6 w-3/4 rounded-md bg-surface-subtle" />
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                <div className="h-20 rounded-xl bg-surface-subtle" />
+                <div className="h-20 rounded-xl bg-surface-subtle" />
+              </div>
+            </Card>
+          ))}
+        </div>
       ) : !matches || matches.length === 0 ? (
         <EmptyState
           title="這批雷達點子都看完了"
@@ -169,60 +202,87 @@ export function CollabRadarSection({ viewerClubs }: { viewerClubs: ProposerClub[
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {matches.map((m) => {
-            const roleLines = m.idea_pitch.split('\n').filter(Boolean);
+            const { selfRole, targetRole } = parseRoles(m.idea_pitch);
             return (
-              <Card key={m.id} className="flex flex-col gap-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link
-                    href={`/clubs/${m.target_club.slug}`}
-                    className="inline-flex min-h-11 items-center font-display text-base font-bold text-fg hover:underline"
-                  >
-                    {m.target_club.university_short_name} {m.target_club.name}
-                  </Link>
-                  <Badge tone={m.match_mode === 'skill_complement' ? 'accent' : 'neutral'}>
-                    {RADAR_MODE_LABELS[m.match_mode]}
-                  </Badge>
-                </div>
-
-                <p className="font-display text-base font-bold text-fg">{m.idea_title}</p>
-
-                <div className="space-y-1 text-sm text-fg-secondary">
-                  {roleLines.map((line, idx) => {
-                    const sep = line.indexOf('：');
-                    if (sep > 0) {
-                      return (
-                        <p key={idx}>
-                          <span className="font-bold text-fg">{line.slice(0, sep + 1)}</span>
-                          {line.slice(sep + 1)}
+              <Card
+                key={m.id}
+                interactive
+                padded={false}
+                className="flex flex-col overflow-hidden"
+              >
+                <div className="flex flex-1 flex-col gap-4 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <Link
+                      href={`/clubs/${m.target_club.slug}`}
+                      className="group flex min-h-11 min-w-0 items-center gap-3"
+                    >
+                      <ClubMark
+                        name={m.target_club.name}
+                        seed={m.target_club.slug}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-fg-muted">
+                          {m.target_club.university_short_name}
                         </p>
-                      );
-                    }
-                    return <p key={idx}>{line}</p>;
-                  })}
+                        <p className="truncate font-display text-base font-bold text-fg group-hover:underline">
+                          {m.target_club.name}
+                        </p>
+                      </div>
+                    </Link>
+                    <Badge
+                      tone={m.match_mode === 'skill_complement' ? 'accent' : 'neutral'}
+                      className="shrink-0"
+                    >
+                      {RADAR_MODE_LABELS[m.match_mode]}
+                    </Badge>
+                  </div>
+
+                  <h3 className="font-display text-xl font-black leading-snug tracking-tight text-fg">
+                    {m.idea_title}
+                  </h3>
+
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <div className="flex flex-col justify-between gap-2 rounded-xl bg-surface-subtle p-3">
+                      <div className="space-y-1">
+                        <p className="text-xs font-bold text-fg-muted">你們出</p>
+                        <p className="text-sm font-medium leading-snug text-fg">
+                          {selfRole}
+                        </p>
+                      </div>
+                      <Link
+                        href={m.evidence_self.url}
+                        title={m.evidence_self.title}
+                        className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-brand-soft-fg hover:underline"
+                      >
+                        <span className="truncate">{m.evidence_self.title}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </Link>
+                    </div>
+
+                    <div className="flex flex-col justify-between gap-2 rounded-xl bg-surface-subtle p-3">
+                      <div className="space-y-1">
+                        <p className="text-xs font-bold text-fg-muted">對方出</p>
+                        <p className="text-sm font-medium leading-snug text-fg">
+                          {targetRole || m.target_club.name}
+                        </p>
+                      </div>
+                      <Link
+                        href={m.evidence_target.url}
+                        title={m.evidence_target.title}
+                        className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-brand-soft-fg hover:underline"
+                      >
+                        <span className="truncate">{m.evidence_target.title}</span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-2 text-xs text-fg-muted">
-                  <span>參考：</span>
-                  <Link
-                    href={m.evidence_self.url}
-                    className="inline-flex min-h-11 max-w-[14rem] items-center font-semibold text-brand-soft-fg hover:underline"
-                    title={m.evidence_self.title}
-                  >
-                    <span className="truncate">你們《{m.evidence_self.title}》</span>
-                  </Link>
-                  <span aria-hidden="true">×</span>
-                  <Link
-                    href={m.evidence_target.url}
-                    className="inline-flex min-h-11 max-w-[14rem] items-center font-semibold text-brand-soft-fg hover:underline"
-                    title={m.evidence_target.title}
-                  >
-                    <span className="truncate">對方《{m.evidence_target.title}》</span>
-                  </Link>
-                </div>
-
-                <div className="mt-auto flex flex-wrap items-center gap-2 border-t-2 border-line pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-line bg-surface-subtle px-5 py-3">
                   <Button
-                    variant="primary"
+                    variant="secondary"
+                    icon={<Handshake className="h-4 w-4" aria-hidden="true" />}
                     onClick={() => setProposeMatch(m)}
                   >
                     有興趣聊聊
@@ -247,7 +307,7 @@ export function CollabRadarSection({ viewerClubs }: { viewerClubs: ProposerClub[
           toClub={proposeMatch.target_club}
           fromClubs={[activeClub, ...viewerClubs.filter((c) => c.id !== activeClub.id)]}
           defaultTags={proposeMatch.suggested_need_tags}
-          defaultWhat={buildProposalDraftFromRadar(proposeMatch.idea_title, proposeMatch.idea_pitch)}
+          defaultWhat={buildProposalDraftFromRadar(proposeMatch.idea_title)}
           onSent={(proposalId) => void handleProposalSent(proposeMatch, proposalId)}
         />
       )}
