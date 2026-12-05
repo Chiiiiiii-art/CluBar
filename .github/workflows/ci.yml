@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Typecheck & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install video package dependencies (for shared subtitle tests)
+        run: npm --prefix video ci
+
+      - name: Typecheck app & tests
+        run: npm run typecheck
+
+      - name: Typecheck video project
+        run: npx --prefix video tsc --noEmit
+
+      - name: Run test suite & design token gates
+        run: npm test
