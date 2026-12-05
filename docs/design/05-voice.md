@@ -1,6 +1,6 @@
 # 05｜文案與語氣
 
-> 基礎是既有的 Smart Brevity 精簡原則（[UX 稽核 §三](../archive/ux-audit-and-benchmark.md)）；本頁加上品牌語氣的使用範圍。
+> 基礎是 Smart Brevity 精簡原則；本頁加上品牌語氣的使用範圍。
 
 ## 1. 基本原則
 

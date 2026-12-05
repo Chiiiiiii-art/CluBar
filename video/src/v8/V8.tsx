@@ -4,12 +4,36 @@ import { color, dotPaper } from '../tokens';
 import { display, fontFamily } from '../font';
 import { prog, useT } from '../time';
 import { ScallopStamp } from '../components/ScallopStamp';
-import { STUDENT_QUOTES, OFFICER_QUOTES } from '../v7/copy';
-import meta from '../../public/v7/v7.json';
 import {
   StudentTrial, easeOut, easeIn, easeInOut, lerp, clamp01, ui, bold, track, drift, camStyle, cursorAt, Cursor, pressAt,
   TactileBtn, Brush, Sparkle, Check, Panel, pop, type Pose, type Move, type Way,
 } from './StudentTrial';
+
+/** 學生端問卷開放題原文（n＝73） */
+const STUDENT_QUOTES: { text: string; pile: 0 | 1 | 2 | null }[] = [
+  { text: '因為時間對不上故放棄', pile: 0 },
+  { text: '我想加吉他，最後沒加因為我沒吉他', pile: 1 },
+  { text: '有認識的人才選擇一起加入', pile: 2 },
+  { text: '時間太少，很麻煩', pile: 0 },
+  { text: '我在網路上看一看別人評價，然後後來懶得去', pile: null },
+  { text: '想知道對自己有沒有幫助', pile: 1 },
+  { text: '感覺不好相處', pile: 2 },
+  { text: '有大概先去他的ig/fb帳號看看有沒有在經營', pile: null },
+  { text: '後來有去試聽但因為時間問題沒有積極參與', pile: 0 },
+  { text: '去參加過幾次社課 覺得不太有興趣', pile: null },
+];
+
+/** 幹部端訪談痛點（前五句來自真人幹部訪談 n＝3） */
+const OFFICER_QUOTES = [
+  '報帳單怎麼填？',
+  '微課程經費怎麼申請？',
+  '只拿到出納盒跟帳本',
+  '粉專權限還在前社長手上',
+  '副社好久沒發文了',
+  'FB、IG、Discord 各發一遍',
+  '2FA 綁在前社長手機',
+  '這學期要跑哪些流程？',
+];
 
 /**
  * V8 全片：介面全用程式重做，鏡頭跟焦點走，零字卡。
@@ -26,7 +50,10 @@ export const V8_SCENES = {
 } as const;
 export const V8_TOTAL = +(V8_SCENES.end + 4.1).toFixed(2);
 const SC = V8_SCENES;
-const RADAR = (meta as unknown as { radar: { idea_title: string; icebreaker: string } }).radar;
+const RADAR = {
+  idea_title: '遊戲原型與互動控制器實體裝置整合',
+  icebreaker: '嗨！在社團聚看到你們最近的動態，覺得「遊戲原型與互動控制器實體裝置整合」這個方向有機會合作，不知道這學期有沒有興趣先聊聊看？',
+};
 
 /** 場景：前後各多留 OV 秒做交疊；進場淡入、出場淡出（出場快） */
 const OV = 0.3;

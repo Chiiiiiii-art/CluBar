@@ -1,7 +1,7 @@
 # 01｜品牌與設計原則
 
 > 所有設計決策的最上層依據。遇到規範沒寫到的情況，回到本頁的原則與形容詞表判斷。
-> 依據：[提案書價值主張](../clubar-pitch-deck.md)、[v2 視覺重設研究報告](../ui-redesign/v2-tactile-research.md)、[參考分析](../archive/v1-reference-analysis.md)。
+> 依據：[提案書價值主張](../clubar-pitch-deck.md)、[DESIGN.md](../../DESIGN.md)。
 
 ## 1. 我們是誰
 
@@ -47,4 +47,4 @@
 
 ## 6. 視覺參考
 
-定案方向是 **v2.5：精修潮流貼紙風（Soft Neubrutalism × 非圓形貼紙）**。原型：[01-modern-tactile-v2.html](../ui-redesign/style-tiles-v2/01-modern-tactile-v2.html)。
+定案方向是 **v2.5：精修潮流貼紙風（Soft Neubrutalism × 非圓形貼紙）**，單頁速查見 [DESIGN.md](../../DESIGN.md)。

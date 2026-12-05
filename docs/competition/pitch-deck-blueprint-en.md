@@ -212,3 +212,40 @@
 - [ ] **G3 Zero Meta-Leaks:** Zero internal rubric tags (`B4`, `Rule G3`, `LINKEDIN PATTERN`, `SOCIAL IMPACT HOOK`, `Honesty check:`, `CORRELATION CITED HONESTLY`) or internal TODOs (`verify prod env vars`).
 - [ ] **G4 Brand & Accuracy:** Exact spelling `CluBar` everywhere; Slide 6 example clearly labeled; zero popularity metrics; uncropped club photos; every number cited with `n` & date.
 - [ ] **G5 5-Pillar Coverage:** All 5 competition sections (Cover, Problem, AI, Solution, Impact) covered cleanly; ≥ 90 / 100 on competition + VC benchmark.
+
+---
+
+## 5. Official Judging Rubric, Finals 3-Min Script & Q&A Playbook
+
+### 5.1 Competition Rubric Alignment (100 Points — 5 Pillars × 20%)
+
+| Pillar (20 pts) | What Earns 5/5 (Zero Judge Doubt) | CluBar Deck Proof |
+| :--- | :--- | :--- |
+| **A. Problem & Need** | Concrete persona + step where they stall, backed by primary NCU data and clear gaps in existing tools (School Directory, IG/FB, Discord, Club Fair). | Slides 2–3 + Appendix A1 & A3 (`n=119` audit, `n=73` survey, `n=3` officer interviews; [empirical-research-2026-12.md](./empirical-research-2026-12.md)) |
+| **B. AI Innovation** | Removing AI breaks the workflow; right model for each task; reshapes entry point rather than adding a generic chatbot; concrete Responsible AI guardrails. | Slides 4–8 + Appendix A4 (Plain-language semantic discovery, Vision poster missing-field guard, 3-stage Cross-Campus Collab Radar, human-in-the-loop & grounding) |
+| **C. Solution** | End-to-end live loop from officer upload to student RSVP; working beta URL; concrete NCU 20-club pilot rollout and cold-start mitigation. | Slides 4–7, Slide 9 + Appendix A5 & A6 (`clubar-kappa.vercel.app`, 90+ automated tests) |
+| **D. Impact** | Quantified before/after friction reduction; multi-role value (students, officers, Student Affairs, partner schools); clear short-to-long-term campus path. | Slide 9–10 + Appendix A2 & A5 (`~US$2.80/mo` per 100 clubs, 1-click 115 digital evaluation pack) |
+| **E. Expression** | Scannable in 3 seconds per slide (assertion headline + visual proof); standalone clarity for written review; crisp 3-minute live pacing. | Slides 1–10 + V8 Demo Video (`video/`) |
+
+### 5.2 Finals 3-Minute Live Pitch Pacing (~700 Chinese Characters)
+
+| Time | Slides | Core Spoken Beat |
+| :--- | :--- | :--- |
+| `0:00–0:20` | 1–2 | Hook with NCU 119-club audit vs. student survey gap + one verbatim student quote. |
+| `0:20–0:50` | 3 | Three structural bottlenecks (student entry, officer handover amnesia, closed collab circles) — one sentence + one number each. |
+| `0:50–1:50` | 4–6 | Core Demo: plain-language student search → beginner checklist & RSVP; officer poster upload → missing-field AI guard → handover & evaluation pack. |
+| `1:50–2:15` | 7–8 | Cross-Campus Collab Radar (complementary vs. peer matching) + Responsible AI ("AI only extracts grounded facts; officers confirm every publish/invite"). |
+| `2:15–2:40` | 9 | Live beta today on Azure OpenAI + Azure Blob Storage, backed by automated guard tests and NCU 115 Evaluation Pack wedge. |
+| `2:40–3:00` | 10 | Theory of change + concrete ask: partner with NCU Extracurricular Activities Division on a 20-club pilot next semester. |
+
+### 5.3 Rapid Q&A Defense Matrix (≤ 20 Seconds per Answer)
+
+| Likely Judge Question | Crisp Answer | Backup Slide |
+| :--- | :--- | :--- |
+| **How is this different from IG + Linktree + Discord?** | IG/Linktree require knowing the club's name first, and Discord locks records inside private chats. CluBar lets students discover unfamiliar clubs by plain-language intent and preserves cross-term institutional memory. | A3 |
+| **What if AI hallucinates event details?** | Prompts treat raw text/posters as untrusted `<raw_material>`, extract only grounded fields, flag missing beginner info instead of guessing, and require human confirmation before publishing. | Slide 8, A4 |
+| **Who pays, and does it violate university accounting rules?** | Free forever for students and clubs; no ad slots or transaction cuts. Sustainable via lightweight B2B Student Affairs annual SaaS/maintenance aligned with digital club evaluation. | A2 |
+| **How do you solve cold start?** | Officers don't write from scratch—uploading existing semester posters populates events, works, and their end-of-year NCU 115 Evaluation Pack in one step. | Slide 9, A5 |
+| **What is AI unit cost at campus scale?** | Using `gpt-4o-mini` + `text-embedding-3-small` with FNV-1a content-hash and 7-day Radar caching costs `~US$2.80/month` for a 100-club campus. | A5 |
+| **Why hide likes, follower counts, and rankings?** | Vanity counts bury small hands-on clubs under big performance clubs. CluBar uses fairness-constrained interleaving and active-event signals instead. | Slide 8, A4 |
+| **How does this map to the Microsoft Azure ecosystem?** | Live today on **Azure OpenAI** (`gpt-4o-mini`, `text-embedding-3-small`) and **Azure Blob Storage** (public media + private SAS archive); roadmap adds **Microsoft Entra ID** campus SSO and **Azure AI Search** hybrid BM25 + vector indexing at >50k posts. | Slide 9, A6 |

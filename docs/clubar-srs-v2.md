@@ -1255,3 +1255,651 @@ const DraftExtractSchema = z.object({
 | **相簿原圖雙檔** | 瀏覽器端產出 WebP 預覽並雙檔直傳 Blob | 依賴客戶端瀏覽器解碼 HEIC（不支援時僅存原檔並提示） | 加上 Azure Function（`sharp`/`libvips`）非同步生成縮圖 |
 | **評鑑套表匯出** | A4 `@media print` 另存 PDF + Markdown/JSON | 依賴瀏覽器列印引擎，未直接產出各校客製 Word 表格 | 簽約校方後依官方範本新增 `docx` 模板生成器 |
 | **校方 SSO** | Auth.js（Entra ID / Google）+ `.edu.tw` OTP | 非微軟校園信箱須多一步收 OTP 信 | 啟用 `universities.sso_config` 掛載校方 OIDC / SAML 2.0 |
+
+---
+
+## 9. 增補規格：一起聚「合作媒合」與「跨校合辦雷達」（`SRS-COL`）
+
+> 版本：v0.2（2026-12-04，增補 §12 跨校合辦雷達 `SRS-COL-090`–`095`）
+> 範圍：補在 本文件 §4.7 之後，新增需求編號 `SRS-COL-*`。既有 `SRS-TOG-001`–`005` 不變。
+> 依據：[together-cross-school-research.md](./research/together-cross-school-research.md) §6–§8。
+> 驗證方式沿用 v2：`[T]` 自動測試、`[D]` 展示、`[I]` 檢查、`[A]` 分析。
+> 介面文字以本文件「介面用詞」欄為準，需求陳述中的英文代號不得出現在畫面上（AGENTS.md 規則 6）。
+
+---
+
+### 1. 目的與範圍
+
+#### 1.1 目的
+
+讓「原本不會發生」的跨校與跨領域社團合作有機會發生。做法是把社團的合作意向變成固定格式的訊號，在需求出現時立刻配對，並以既有的信任關係與合作紀錄降低陌生聯絡的成本。
+
+#### 1.2 範圍內
+
+| 階段 | 功能 | 研究排名 |
+|---|---|---|
+| P1 打底 | 合作名片（能提供／在找）、可見範圍 | 第 5、6 名 |
+| P2 先拿成果 | 發起時標缺口並配對；徵集推播給同領域社團 | 第 2、3 名 |
+| P3 加速 | 共同社員提示與引介；合作提案；合作成果雙方出現 | 第 1、3 名 |
+| P4 規模化 | 社團層級合作紀錄跨屆延續；少量主動推播 | 第 6、8 名 |
+| P5 評估後再做 | 雙向文字回顧 | 第 9 名 |
+
+#### 1.3 範圍外
+
+- 星等、分數、成功率、契合度百分比、排名：一律不做。
+- 滑卡式配對。
+- 社團之間的即時聊天室（合作細節回到雙方既有的 LINE、Discord）。
+- 以 AI 自動替社團寫合作名片或提案並代為送出。
+
+#### 1.4 名詞
+
+| 代號 | 介面用詞 | 說明 |
+|---|---|---|
+| `collab_profile` | 合作名片 | 社團層級的合作意向 |
+| `collab_tags` | 合作標籤 | 固定清單，分「能提供」與「在找」兩種用途 |
+| `visibility` | 誰看得到 | `officers_only`＝只給其他社團的幹部；`public`＝所有人 |
+| `collab_need` | 這次缺什麼 | 綁在一場活動或 Jam 上的缺口 |
+| `collab_proposal` | 合作提案 | 一個社團向另一個社團提出的合作邀請 |
+| `club_relation` | 合作過的社團 | 兩社之間跨屆保留的合作紀錄 |
+| `shared_members` | 共同社員 | 同時在兩社有有效社員資格的人 |
+
+---
+
+### 2. 角色與權限
+
+| 動作 | 訪客 | 登入學生 | 認證社員 | 幹部／社長 | 平台管理 |
+|---|:---:|:---:|:---:|:---:|:---:|
+| 看公開的合作名片 | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 看「只給幹部」的合作名片 | ✗ | ✗ | ✗ | ✓（須為其他認證社團的幹部） | ✓ |
+| 編輯本社合作名片 | ✗ | ✗ | ✗ | ✓ | ✗ |
+| 在活動或 Jam 標「這次缺什麼」 | ✗ | ✗ | ✗ | ✓ | ✗ |
+| 送出、回覆合作提案 | ✗ | ✗ | ✗ | ✓ | ✗ |
+| 看共同社員提示 | ✗ | ✗ | ✗ | ✓（只顯示人數與已同意露名者） | ✗ |
+| 被請求引介 | ✗ | ✗ | ✓（本人為共同社員） | ✓ | ✗ |
+| 下架名片或提案 | ✗ | ✗ | ✗ | ✗ | ✓ |
+
+只有 `clubs.status = 'active'` 且為認證社團者，可以開啟合作名片。
+
+---
+
+### 3. 功能需求
+
+#### 3.1 P1｜合作名片（`FR-COL-01`）
+
+| 需求 ID | EARS 需求陳述 | 驗證 |
+|---|---|---|
+| `SRS-COL-001` | 系統**必須**為每個社團提供至多一張合作名片，欄位包含：是否開放合作、誰看得到、能提供（合作標籤 0–8 個）、在找（合作標籤 0–8 個）、可合作形式（多選）、可合作期間（學期或日期區間）、一句話說明（≤ 80 字）、代表作品（引用本社已發布的貼文、活動或一起聚項目，0–3 件）。 | `[T][D]` |
+| `SRS-COL-002` | 系統**必須**以平台維護的固定清單提供合作標籤；幹部**不得**自由新增標籤。標籤清單須涵蓋至少六類：場地與器材、技能（如配樂、美術、程式、攝影、剪輯、主持）、講師與知識、人力、觀眾與宣傳、經費與贊助窗口。 | `[T][I]` |
+| `SRS-COL-003` | 當幹部第一次開啟合作名片時，系統**必須**預設「誰看得到」為「只給其他社團的幹部」，並允許改為「所有人」。 | `[T]` |
+| `SRS-COL-004` | 當合作名片設為「只給其他社團的幹部」時，系統**必須**僅對具有其他認證社團 `owner` 或 `editor` 身分的使用者回傳名片內容；其他人呼叫 API 時**必須**回傳 404，不得透露名片存在。 | `[T]` |
+| `SRS-COL-005` | 系統**必須**在社團頁顯示公開名片時，以文字列出「能提供」「在找」標籤；**不得**顯示收到的提案數、合作次數或任何排序徽章。 | `[T][I]` |
+| `SRS-COL-006` | 當合作名片的「可合作期間」已過期時，系統**必須**自動將「是否開放合作」設為關閉，並通知社長更新。 | `[T]` |
+| `SRS-COL-007` | 當社團完成換屆交接時，系統**必須**在交接流程中提示新社長確認合作名片內容（沿用、修改或關閉）。 | `[T][D]` |
+
+#### 3.2 P2｜發起時標缺口並配對（`FR-COL-02`）
+
+| 需求 ID | EARS 需求陳述 | 驗證 |
+|---|---|---|
+| `SRS-COL-010` | 系統**必須**在建立或編輯活動、Jam 的表單中，提供選填區塊「這次缺什麼」，選項使用與合作名片相同的合作標籤清單（0–5 個），並可加一句說明（≤ 80 字）。 | `[T][D]` |
+| `SRS-COL-011` | 系統**必須**將 `together_jams.needed_roles` 的自由文字資料遷移為合作標籤；無法對應的舊值保留在說明欄，不得遺失。 | `[T]` |
+| `SRS-COL-012` | 當幹部送出含缺口的活動或 Jam 時，系統**必須**在 3 秒內列出至多 8 個候選社團，條件為：合作名片已開放、「能提供」與缺口至少一個標籤相符、可合作期間涵蓋活動日期、不是本社。 | `[T]` |
+| `SRS-COL-013` | 系統**必須**在每個候選社團旁以文字說明列出原因（例：「能提供：配樂」「近期發布過原創曲」「你們有 2 位共同社員」），**不得**顯示分數或百分比。 | `[T][I]` |
+| `SRS-COL-014` | 系統**必須**依以下順序排列候選社團，且排序依據不得外露：相符標籤數 → 有共同社員 → 曾合作過 → 同校 → 近 60 天有發布。 | `[T]` |
+| `SRS-COL-015` | 當候選社團少於 1 個時，系統**必須**顯示白話空狀態（例：「目前還沒有社團能提供這項，發布後有新社團開放時會通知你」），並在 30 天內有相符的新名片開放時通知該幹部一次。 | `[T][D]` |
+
+#### 3.3 P2｜徵集推播給同領域社團（`FR-COL-03`）
+
+| 需求 ID | EARS 需求陳述 | 驗證 |
+|---|---|---|
+| `SRS-COL-020` | 當幹部發布 Jam 或設為「歡迎他校參加」的活動時，系統**必須**列出所有「合作名片已開放」且屬於同一興趣領域（`clubs.domain_ids` 有交集）的他校社團，並提供「全部邀請」與逐一勾選。 | `[T][D]` |
+| `SRS-COL-021` | 當幹部送出徵集邀請時，系統**必須**以站內通知與 Web Push（若受邀社團幹部已訂閱）各送一次給受邀社團的 `owner` 與 `editor`。 | `[T]` |
+| `SRS-COL-022` | 系統**必須**限制每個社團每 7 天至多送出 3 次徵集邀請批次，每批至多 40 個社團。 | `[T]` |
+| `SRS-COL-023` | 當受邀社團幹部按下「我們想參加」時，系統**必須**建立 `co_club_links(status='accepted')`，並使該 Jam 或活動同時出現在雙方社團頁（沿用 `SRS-TOG-003`）。 | `[T]` |
+
+#### 3.4 P3｜合作提案（`FR-COL-04`）
+
+| 需求 ID | EARS 需求陳述 | 驗證 |
+|---|---|---|
+| `SRS-COL-030` | 系統**必須**允許幹部從候選清單、合作名片、一起聚項目或社團頁對另一認證社團發出合作提案，固定欄位為：想做什麼（≤ 200 字）、需要你們什麼（合作標籤 1–5 個）、預計時間、可選擇附上一場本社活動或 Jam。 | `[T][D]` |
+| `SRS-COL-031` | 系統**必須**限制每個社團每 7 天至多送出 5 則合作提案，且對同一社團 30 天內至多 1 則未回覆的提案。 | `[T]` |
+| `SRS-COL-032` | 當提案送出時，系統**必須**通知受邀社團的 `owner` 與 `editor`；受邀方可選擇「有興趣，交換聯絡方式」「現在不方便」或不回覆。 | `[T]` |
+| `SRS-COL-033` | 當受邀方選擇「有興趣，交換聯絡方式」時，系統**必須**向雙方顯示對方填寫的社團對外聯絡方式（社團頁既有欄位），**不得**顯示個人信箱或電話。 | `[T]` |
+| `SRS-COL-034` | 當提案 14 天未回覆時，系統**必須**自動標示為「已過期」，並以白話告知發起方，不顯示「已讀未回」。 | `[T]` |
+| `SRS-COL-035` | 系統**必須**允許受邀方檢舉提案（沿用 `/api/reports`，新增 `target_type = 'collab_proposal'`）。 | `[T]` |
+| `SRS-COL-036` | 當提案促成的活動或作品建立 `co_club_links(status='accepted')` 時，系統**必須**將該提案標記為「已促成」並寫入 `club_relations`。 | `[T]` |
+
+#### 3.5 P3｜共同社員提示與引介（`FR-COL-05`）
+
+| 需求 ID | EARS 需求陳述 | 驗證 |
+|---|---|---|
+| `SRS-COL-040` | 系統**必須**計算兩社之間 `club_memberships.ended_at IS NULL` 的共同社員人數，並在候選清單、合作名片、提案畫面顯示「你們有 N 位共同社員」。 | `[T]` |
+| `SRS-COL-041` | 系統**必須**只顯示已在個人設定開啟「可以被請求引介」的共同社員姓名；其餘只計入人數。此設定預設關閉。 | `[T]` |
+| `SRS-COL-042` | 當幹部對已露名的共同社員按「請他引介」時，系統**必須**送出站內通知給該社員，內容含發起社團、目標社團與一句話來意（≤ 100 字）；每位幹部每 7 天至多請求 3 次。 | `[T]` |
+| `SRS-COL-043` | 共同社員人數**必須**只對雙方社團幹部顯示，不得出現在公開社團頁。 | `[T]` |
+
+#### 3.6 P3｜合作成果雙方出現與合作案例（`FR-COL-06`）
+
+| 需求 ID | EARS 需求陳述 | 驗證 |
+|---|---|---|
+| `SRS-COL-050` | 系統**必須**將 `co_club_target_type` 擴充為 `event`、`post`、`together_item`、`together_jam`，使合作作品與 Jam 也能雙方共同署名。 | `[T]` |
+| `SRS-COL-051` | 當一場合作活動結束且雙方都已共同署名時，系統**必須**在「一起聚」新增「合作案例」卡，內容含雙方社團、合作形式、使用到的合作標籤、成果相簿或作品連結；任一方社長可在 7 天內選擇不公開。 | `[T][D]` |
+| `SRS-COL-052` | 合作案例卡**不得**顯示按讚數、觀看數或參加人數。 | `[I]` |
+| `SRS-COL-053` | 系統**必須**將合作案例自動列入雙方評鑑歸檔（沿用 `partner_include_eval`）。 | `[T]` |
+
+#### 3.7 P4｜合作過的社團（跨屆延續）（`FR-COL-07`）
+
+| 需求 ID | EARS 需求陳述 | 驗證 |
+|---|---|---|
+| `SRS-COL-060` | 系統**必須**為每一組合作過的社團建立 `club_relations` 紀錄，綁定社團而非個人，內容含合作次數、最近一次合作的日期與項目、目前窗口職位（例：「社長」「美宣」，不存個人帳號）。 | `[T]` |
+| `SRS-COL-061` | 系統**必須**在本社後台列出「合作過的社團」，並可一鍵對其發出提案或徵集邀請。 | `[T][D]` |
+| `SRS-COL-062` | 當社團完成換屆時，系統**必須**將「合作過的社團」清單納入交接便條，新任社長接手後立即可見。 | `[T]` |
+| `SRS-COL-063` | 合作次數**只能**在本社後台顯示，不得出現在公開頁或他社可見的畫面。 | `[T]` |
+
+#### 3.8 P4｜少量主動推播（`FR-COL-08`）
+
+| 需求 ID | EARS 需求陳述 | 驗證 |
+|---|---|---|
+| `SRS-COL-070` | 當全站已開放合作名片的社團 ≥ 150 個且分布 ≥ 5 校時，系統**才可**啟用主動推播；啟用門檻由平台管理員在後台開關。 | `[T][I]` |
+| `SRS-COL-071` | 系統**必須**只在以下情況主動推播：有社團的「這次缺什麼」與本社「能提供」相符；或有同領域徵集與本社名片相符。**不得**做「你可能有興趣的社團」常態推播。 | `[T]` |
+| `SRS-COL-072` | 系統**必須**限制每個社團每 7 天至多收到 2 則主動推播，每則 7 天後失效，並以一句話寫明理由。 | `[T]` |
+| `SRS-COL-073` | 系統**必須**允許社長在合作名片設定中關閉主動推播。 | `[T]` |
+| `SRS-COL-074` | 若使用模型輔助比對（例：從作品內容推斷能力），系統**必須**只用於排序候選與產生理由文字，**不得**替社團新增合作標籤或代為送出提案；理由文字須通過本平台白話用詞檢查。 | `[I]` |
+
+#### 3.9 P5｜雙向文字回顧（`FR-COL-09`，評估後再做）
+
+| 需求 ID | EARS 需求陳述 | 驗證 |
+|---|---|---|
+| `SRS-COL-080` | 當全站促成的合作數 ≥ 100 件時，平台**才可**評估啟用本功能。 | `[A]` |
+| `SRS-COL-081` | 啟用後，合作結束時系統**必須**邀請雙方各寫一段文字回顧（≤ 200 字），雙方都送出或 14 天到期才同時公開；只放文字，不得有星等或分數。 | `[T]` |
+
+---
+
+### 4. 資料模型（增補）
+
+```sql
+-- 合作標籤固定清單
+CREATE TABLE collab_tags (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug        TEXT NOT NULL UNIQUE,
+  name_zh     TEXT NOT NULL,
+  category    TEXT NOT NULL,          -- venue_equipment / skill / mentor / manpower / audience / funding
+  sort_order  SMALLINT NOT NULL DEFAULT 0
+);
+
+CREATE TYPE collab_visibility AS ENUM ('officers_only', 'public');
+
+CREATE TABLE club_collab_profiles (
+  club_id          UUID PRIMARY KEY REFERENCES clubs(id) ON DELETE CASCADE,
+  is_open          BOOLEAN NOT NULL DEFAULT false,
+  visibility       collab_visibility NOT NULL DEFAULT 'officers_only',
+  offer_tag_ids    UUID[] NOT NULL DEFAULT '{}',   -- ≤ 8
+  seek_tag_ids     UUID[] NOT NULL DEFAULT '{}',   -- ≤ 8
+  formats          TEXT[] NOT NULL DEFAULT '{}',   -- 聯合活動、互請講師、共同創作、場地互借…
+  available_from   DATE,
+  available_until  DATE,
+  pitch            TEXT CHECK (char_length(pitch) <= 80),
+  showcase_refs    JSONB NOT NULL DEFAULT '[]',    -- [{type, id}] ≤ 3
+  push_enabled     BOOLEAN NOT NULL DEFAULT true,
+  updated_by       UUID REFERENCES users(id),
+  updated_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 活動或 Jam 的缺口
+CREATE TABLE collab_needs (
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  club_id      UUID NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  target_type  TEXT NOT NULL CHECK (target_type IN ('event', 'together_jam')),
+  target_id    UUID NOT NULL,
+  tag_ids      UUID[] NOT NULL,                    -- 1–5
+  note         TEXT CHECK (char_length(note) <= 80),
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (target_type, target_id)
+);
+
+CREATE TYPE collab_proposal_status AS ENUM ('pending', 'interested', 'declined', 'expired', 'realized', 'removed_by_admin');
+
+CREATE TABLE collab_proposals (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  from_club_id    UUID NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  to_club_id      UUID NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  kind            TEXT NOT NULL CHECK (kind IN ('proposal', 'open_call')),
+  what            TEXT NOT NULL CHECK (char_length(what) <= 200),
+  need_tag_ids    UUID[] NOT NULL DEFAULT '{}',
+  planned_period  TEXT,
+  ref_type        TEXT,                            -- event / together_jam
+  ref_id          UUID,
+  status          collab_proposal_status NOT NULL DEFAULT 'pending',
+  sent_by         UUID NOT NULL REFERENCES users(id),
+  responded_by    UUID REFERENCES users(id),
+  responded_at    TIMESTAMPTZ,
+  expires_at      TIMESTAMPTZ NOT NULL,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CHECK (from_club_id <> to_club_id)
+);
+CREATE INDEX idx_collab_proposals_to ON collab_proposals(to_club_id, status);
+
+-- 合作過的社團（無方向，club_a_id < club_b_id）
+CREATE TABLE club_relations (
+  club_a_id          UUID NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  club_b_id          UUID NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+  collab_count       INTEGER NOT NULL DEFAULT 0,
+  last_collab_at     TIMESTAMPTZ,
+  last_target_type   TEXT,
+  last_target_id     UUID,
+  contact_role_a     TEXT,                          -- 職位名稱，不存個人
+  contact_role_b     TEXT,
+  PRIMARY KEY (club_a_id, club_b_id),
+  CHECK (club_a_id < club_b_id)
+);
+
+-- 共同社員可被請求引介（個人設定）
+ALTER TABLE users ADD COLUMN allow_intro_requests BOOLEAN NOT NULL DEFAULT false;
+
+-- 共同署名擴充
+ALTER TYPE co_club_target_type ADD VALUE 'together_item';
+ALTER TYPE co_club_target_type ADD VALUE 'together_jam';
+
+-- 檢舉擴充
+ALTER TYPE report_target_type ADD VALUE 'collab_proposal';
+```
+
+`together_jams.needed_roles` 遷移：新增 `collab_needs` 紀錄對應可辨識的標籤；無法對應的原文併入 `collab_needs.note`。遷移完成並確認無遺失後，才移除 `needed_roles` 欄位（見 `SRS-COL-011`）。
+
+---
+
+### 5. API（增補）
+
+| 方法與路徑 | 權限 | 輸入 | 說明 |
+|---|---|---|---|
+| `GET /api/collab/tags` | 公開 | — | 合作標籤清單 |
+| `GET /api/clubs/[slug]/collab-profile` | 依 `visibility` | — | 讀合作名片；不可見時回 404 |
+| `PUT /api/clubs/[slug]/collab-profile` | `requireClubOfficer` | 名片欄位 | 建立或更新 |
+| `PUT /api/collab/needs` | `requireClubOfficer` | `{ target_type, target_id, tag_ids, note? }` | 設定活動或 Jam 的缺口 |
+| `GET /api/collab/candidates` | `requireClubOfficer` | `?club_id=&need_id=` 或 `?club_id=&tag_ids=` | 至多 8 個候選與理由文字 |
+| `GET /api/collab/open-call-targets` | `requireClubOfficer` | `?club_id=&target_type=&target_id=` | 同領域、已開放的他校社團 |
+| `POST /api/collab/open-calls` | `requireClubOfficer` | `{ club_id, target_type, target_id, to_club_ids[] }` | 批次徵集邀請（限流見 `SRS-COL-022`） |
+| `POST /api/collab/proposals` | `requireClubOfficer` | `{ from_club_id, to_club_id, what, need_tag_ids, planned_period?, ref_type?, ref_id? }` | 送出提案（限流見 `SRS-COL-031`） |
+| `POST /api/collab/proposals/[id]/respond` | 受邀社團 `requireClubOfficer` | `{ action: 'interested' \| 'declined' }` | 回覆提案 |
+| `GET /api/clubs/[slug]/collab/inbox` | `requireClubOfficer` | — | 收到與送出的提案 |
+| `GET /api/clubs/[slug]/relations` | `requireClubOfficer` | — | 合作過的社團 |
+| `POST /api/collab/intro-requests` | `requireClubOfficer` | `{ from_club_id, to_club_id, member_user_id, note }` | 請共同社員引介 |
+
+---
+
+### 6. 介面需求
+
+| 需求 ID | 需求 | 驗證 |
+|---|---|---|
+| `SRS-COL-UI-01` | 合作名片編輯放在「我的聚」後台；在社團頁與「一起聚」以唯讀卡片呈現。卡片使用 `src/components/ui/` 既有元件，新增元件時補 `docs/design/03-components.md`。 | `[I]` |
+| `SRS-COL-UI-02` | 「一起聚」新增分頁「找合作」，預設顯示全部領域，可用「能提供」「在找」標籤篩選；既有三個分頁不變。 | `[D]` |
+| `SRS-COL-UI-03` | 候選清單每列只顯示：社團名、學校、相符標籤、理由文字、共同社員（若有）、「提出合作」按鈕。每個區塊最多一個主要按鈕。 | `[I]` |
+| `SRS-COL-UI-04` | 所有按鈕與標籤點擊範圍 ≥ 44px；表單控制項都有可讀名稱。 | `[T][I]` |
+| `SRS-COL-UI-05` | 行動版（390×844）與桌機（1440×900）都要完成展示驗證。 | `[D]` |
+| `SRS-COL-UI-06` | 撤回提案、關閉合作名片使用「復原」提示；檢舉、刪除合作案例使用 `useConfirm()`。 | `[I]` |
+
+---
+
+### 7. 非功能需求
+
+| 需求 ID | 類別 | 需求 | 目標 |
+|---|---|---|---|
+| `NFR-COL-01` | 效能 | 候選社團查詢 | P95 ≤ 800 ms（1,000 個開放名片時） |
+| `NFR-COL-02` | 安全（限流） | 提案、徵集、引介請求 | 依 `SRS-COL-022`、`031`、`042`；超過回 429 與白話說明 |
+| `NFR-COL-03` | 隱私 | 不外露個人聯絡方式；共同社員姓名須本人同意 | 自動測試覆蓋 |
+| `NFR-COL-04` | 治理 | 提案可檢舉；管理員下架寫入 `audit_logs` | 沿用 `SRS-GOV-002` |
+| `NFR-COL-05` | 一致性 | 介面不出現 `officers_only`、`open_call`、`pending` 等代號 | `tests/` 文字檢查 |
+
+---
+
+### 8. 營運指標（只在後台）
+
+| 指標 | 定義 | 目標〔推〕 | 對應 |
+|---|---|---|---|
+| 公開合作意向比例 | 已開放名片的認證社團 ÷ 全部認證社團 | ≥ 30% | 研究 §2.5 |
+| 每 100 社每學期促成的跨校合作數 | `collab_proposals.status='realized'` 或徵集接受數 | ≥ 65 | 北極星 |
+| 其中先前無往來的比例 | 促成時 `club_relations` 不存在 | ≥ 70% | 驗證「原本不會發生」 |
+| 其中跨領域的比例 | 雙方 `domain_ids` 無交集 | ≥ 40% | 驗證跨領域 |
+| 提案回覆率 | 14 天內有回覆 ÷ 送出 | ≥ 60% | 防垃圾提案 |
+| 送出提案到雙方確認的天數中位數 | — | ≤ 7 天 | 成本 |
+| 聯合活動參與校數 | 每場 Jam 的參與學校數 | 平均 ≥ 8 | 同領域覆蓋率 |
+
+以上指標**不得**出現在任何前台畫面（AGENTS.md 規則 3）。
+
+---
+
+### 9. 驗收條件（每階段）
+
+| 階段 | 驗收 |
+|---|---|
+| P1 | 幹部能建立、修改、關閉合作名片；「只給幹部」對非幹部回 404；換屆時會提示確認；`npm run typecheck`、`npm test` 通過 |
+| P2 | 建立 Jam 標缺口後 3 秒內看到候選與理由；舊 `needed_roles` 遷移無遺失；徵集邀請會送通知且受限流 |
+| P3 | 提案送出、回覆、過期、檢舉全流程可走完；共同社員只露已同意者；合作作品與 Jam 可共同署名並產生合作案例 |
+| P4 | 合作過的社團跨換屆仍可見；主動推播只在門檻達成後開啟，且每社每週 ≤ 2 則 |
+| P5 | 達到評估門檻後另行決定 |
+
+---
+
+### 10. 追溯
+
+| 需求 | 研究依據 | 參考產品 |
+|---|---|---|
+| `SRS-COL-001`–`007` | §6.2 能力看不見；§8 第 5、6 名 | GitHub 標籤、LinkedIn Open to Work |
+| `SRS-COL-010`–`015` | §6.2 缺口出現就來不及；§8 第 2 名 | Upwork、Devpost（反例） |
+| `SRS-COL-020`–`023` | §6.1 覆蓋率低；§8 第 3 名 | Luma、Upwork Quick Invites |
+| `SRS-COL-030`–`036` | §6.2 找到了卻不能提案 | Upwork 邀請 |
+| `SRS-COL-040`–`043` | §6.2 信任橋；§8 第 1 名 | LinkedIn 共同聯絡人 |
+| `SRS-COL-050`–`053` | §6.3 缺觀眾；§8 第 3 名 | Instagram Collabs、CampusGroups |
+| `SRS-COL-060`–`063` | §6.1 關係存在人身上；§8 第 6 名 | CampusGroups 換屆、Slack Connect |
+| `SRS-COL-070`–`074` | §6.4 模型比對；§8 第 8 名 | Hinge（只借頻率）、YC 審核 |
+| `SRS-COL-080`–`081` | §6.1 可靠度；§8 第 9 名 | Airbnb 雙向評價 |
+
+---
+
+### 11. 判斷說明
+
+- **「只給幹部看」為預設**：研究中 LinkedIn 公開頭像框被認為「很急」。這和 01-brand「克制」的原則一致，所以預設不公開。
+- **合作次數只在本社後台**：合作次數可以當作社團的記憶，但公開就會變成排行，違反規則 3。
+- **理由文字取代分數**：規範沒寫推薦理由的格式。依 01-brand 白話原則，理由只寫事實（相符標籤、共同社員、近期作品），不寫評價詞。
+- **不做社團間聊天**：PRD 已定「不搶 LINE／DC」。提案只負責讓雙方交換社團聯絡方式。
+
+---
+
+### 12. 增補：跨校合辦雷達（`SRS-COL-090`–`095`，2026-12-04 已上線）
+
+將「找合作」從人工下拉篩選升級為 AI 主動跨校撮合，但嚴守「**AI 只負責發現交集切入點，不替幹部寫死活動企劃、不代送提案**」原則。
+
+#### 12.1 功能需求
+
+| 需求 ID | EARS 需求陳述 | 驗證 |
+|---|---|---|
+| `SRS-COL-090` | 系統**必須**從認證社團的公開貼文、活動與簡介抽取「主題／受眾（`theme_embedding`）」與「技能／形式（`skill_embedding`）」雙面向 1536 維向量，並以 `source_hash` 快取，語料未變動時不重算。 | `[T]` |
+| `SRS-COL-091` | 系統**必須**僅對認證社團幹部（`owner`/`editor`）在「一起聚 → 找合作」上方顯示跨校合辦雷達，每社團每次呈現至多 3 組跨校候選（排除同校、已勾選 `radar_opt_out`、30 天內已跳過及已有進行中提案之社團），優先召回「技能互補」（`0.65 * themeSim - 0.35 * skillSim`），其次「主題重疊」，並於無 embedding 環境降級。 | `[T][D]` |
+| `SRS-COL-092` | 系統**必須**在雷達卡片上呈現「交集切入點（A × B）」、雙欄「你們出／對方出」專長摘要與雙方真實作品／活動連結；所有出處 ID **必須**經後端驗證存在於真實語料（防止 AI 幻覺），且**不得**顯示契合度百分比或分數。 | `[T][I]` |
+| `SRS-COL-093` | 當幹部點擊「有興趣聊聊」時，系統**必須**開啟既有 `ProposalDialog` 並預填低壓力開放式破冰句與建議合作標籤，由幹部確認後送出成為既有 `collab_proposals(status='pending')`，維持雙向同意機制。 | `[T][D]` |
+| `SRS-COL-094` | 當幹部點擊「先跳過」時，系統**必須**於 30 天內不再推同一跨校社團，並提供即時「復原」提示；手動「換一批」受限流保護（每社團每 10 分鐘至多 5 次）。 | `[T][D]` |
+| `SRS-COL-095` | 系統**必須**於社團後台合作設定提供「暫停出現在其他社團的跨校合辦雷達」（`club_collab_profiles.radar_opt_out`，僅社長可修改）。 | `[T][D]` |
+
+#### 12.2 資料表與介面
+- **資料庫遷移**：`drizzle/0008_collab_radar.sql`（新增 `club_radar_profiles`、`collab_radar_matches`、`club_collab_profiles.radar_opt_out`）。
+- **API**：`GET /api/collab/radar?club_id=...[&refresh=1]`、`PATCH /api/collab/radar/[id]`。
+- **前端元件**：`src/components/collab/CollabRadarSection.tsx`（含 `ClubMark` 扇貝章、雙欄專長與作品出處、票根底欄，由 `FindCollabTab.tsx` 嵌入）。
+
+#### 12.3 配對演算法與實作細節（3-Stage Pipeline）
+1. **Stage 1｜雙面向側寫抽取（Aspect-split Embeddings）**：
+   - 聚合社團簡介、近 5 篇已發布貼文、近 5 場活動與合作名片，計算 `source_hash`（雙軌 FNV-1a）；內容未變更直接複用快取。
+   - 透過 `chatJson` 拆成兩個獨立面向文字：`theme_summary`（主題／受眾）與 `skill_summary`（技能／形式），各自呼叫 `generateEmbedding` 轉成 1536 維向量存入 `club_radar_profiles`（PostgreSQL `pgvector`＋HNSW 索引）。
+2. **Stage 2｜跨校互補召回（Repulsion Regularization）**：
+   - 參考 *TeamUp* 互補團隊模型，避免單一餘弦相似度只召回同質社團（濾泡效應）。
+   - 以 `pgvector` 計算 `themeSim = 1 - (theme_A <=> theme_B)` 與 `skillSim = 1 - (skill_A <=> skill_B)`：
+     - **技能互補組（優先，Top 5）**：門檻 `themeSim >= 0.45` 且 `skillSim <= 0.78`，排序分數 `score = 0.65 * themeSim - 0.35 * skillSim`（獎勵主題受眾相關、懲罰技能過度重疊）。
+     - **主題重疊組（補充，Top 3）**：門檻 `themeSim >= 0.65`。
+   - **降級路徑**：無 embedding 環境改以「不同 `category`＋`domain_ids` 交集」召回。
+3. **Stage 3｜批次重排與防幻覺驗證**：
+   - 單次 `chatJson` 輸入自社與最多 8 間候選社團（以短代號 `C1`/`S1`/`T1` 對應真實貼文／活動），僅輸出客觀「A × B 交集切入點」與雙方現有專長（避免過度規定活動細節造成 Design Fixation 與老梗坍縮）。
+   - 後端以 `validateRadarEvidence` 強制驗證每筆出處皆存在於真實語料，寫入 `collab_radar_matches` 快取 7 天。
+
+---
+
+## 10. 增補規格：企業贊助跨校 Jam 與校方承辦後台
+
+### 10.1 目標與邊界
+
+- **企業贊助跨校 Jam**：讓社團能發起附帶企業贊助資訊的跨校主題徵集（擴充 `together_jams`），集中收取參賽作品；僅將**在該場 Jam 明確勾選同意（`share_with_sponsor = true`）**的參加者名單與作品連結匯出給主辦方轉交贊助商。平台不經手金流、不抽成、不開設企業登入帳號、公開頁面不顯示報名或作品人數。
+- **校方承辦後台（最小可用）**：針對 `school_admin` 於 `/admin` 提供同校社團健康狀態清單（`60 天沒有動態`、`本學年尚未換屆`、`尚未認領`）與 UTF-8 BOM CSV 匯出，以及社團年度評鑑線上送件與審核（`通過`／`請補件`）。
+
+### 10.2 資料模型增補（`drizzle/0004_sponsored_jam.sql`）
+
+- **`together_jams` 新增欄位**：`brief_md text not null default ''`、`starts_at timestamptz null`、`sponsor_name text null`、`sponsor_url text null`、`prize_note text null`。
+- **`jam_participants`**：主鍵 `(jam_id, user_id)`；欄位含 `team_name`、`share_with_sponsor boolean not null default false`、`consent_at timestamptz null`、`joined_at`；檢查約束 `share_with_sponsor = false OR consent_at IS NOT NULL`。
+- **`jam_entries`**：主鍵 `id uuid`，唯一約束 `(jam_id, submitter_user_id)`；欄位含 `team_name`、`title`、`work_url`（強制 `https:` 且長度 ≤ 500）、`description`、`status`（`published`｜`removed_by_admin`）。
+
+### 10.3 服務與 API 契約
+
+- **Jam 路由**：
+  - `POST /api/together/jams/[id]/join`：報名或更新贊助商分享同意狀態（改為同意時寫入 `consent_at = now()`，撤回時清空）。
+  - `POST /api/together/jams/[id]/entries`：已報名者於截止前提交或更新作品；截止後回 `409 JAM_CLOSED`，非安全網址回 `400 JAM_BAD_URL`。
+  - `GET /api/together/jams/[id]/sponsor-export`：僅主辦社團幹部可下載 UTF-8 BOM CSV（欄位：`姓名, 學校, 聯絡信箱, 隊名, 作品標題, 作品連結, 同意時間`），嚴格排除未勾選該場同意者（即使開啟全域 `talent_discovery_opt_in` 亦不納入）。
+- **校方後台路由與狀態機**：
+  - `GET /api/admin/school/clubs/export`：僅限同校 `school_admin` 或 `platform_admin` 匯出該校社團健康狀態 CSV（跨校存取回 `403`）。學年起算點為台北時間每年 8 月 1 日 00:00。
+  - `POST /api/clubs/[slug]/evaluation/submit` 與 `POST /api/admin/school/evaluations/[id]/review`：狀態轉換僅允許 `null|draft|revision_requested → submitted` 及 `submitted|under_review → approved|revision_requested`（退回補件時評語必填 ≥ 5 字，並通知社長與寫入 `audit_logs`）。
+
+---
+
+## 11. 增補規格：幹部一站式發布中心與實機檢核清單
+
+> **上游**：[clubar-user-research.md](./clubar-user-research.md)（C1/C2/C3 旅程）、[clubar-prd-v2.md](./clubar-prd-v2.md) FR-MY-02/03。
+> **狀態**：第一階段已實作（發布中心面板、分享邀請卡、Discord Webhook 直發、LINE／IG 跳 App 分享；見 `src/components/publish/`），第二階段（IG OAuth 直發）未開始；標「需實機驗證」的項目仍未在真機上測過（清單見 本節末「實機測試檢核表」）。外部 API 條件以 2026-11 查到的官方文件為準，正式開發前要再確認。
+
+---
+
+### 0. 一句話
+
+**幹部只填一次活動資料，CluBar 自動產出各平台尺寸的圖與文案，按一個「發布」鈕，能直發的直發（CluBar 活動頁、Discord、已授權的 IG），不能直發的變成「一點就跳到該 App 並帶好內容」（LINE、未授權 IG）。改期時改一次，全部跟著更新。**
+
+---
+
+### 1. 現況流程與痛點（研究 C1/C2/C3）
+
+```
+Canva 做圖（每種尺寸各做一次、日期地點手打進圖）
+ → Notion/DC 打文案（每個平台改一次）
+ → IG 貼文 → IG 限動 → Discord → LINE 群組 → 改 IG Bio 連結
+ → 臨時改地點：重做圖、刪文重發、各群組再公告一次
+```
+
+| 痛點 | 來源 | 根因 |
+| :--- | :--- | :--- |
+| 日期地點要手打進圖，改期就重做 | C2、C3 | 資訊寫死在圖片裡，沒有單一資料來源 |
+| 每種尺寸各做一次 | C2 | IG 貼文 4:5、限動 9:16、DC／LINE 預覽各不同 |
+| 每個平台改一次文案 | C1、C2 | 沒有「寫一次、分平台微調」的工具 |
+| IG Bio 只能放一條連結 | C2 | 多場活動共用一個入口 |
+| 發完只有個位數讚（小社團） | C1 | 曝光只在既有追蹤者 |
+
+---
+
+### 2. 市面上的參考工具（研究結果）
+
+| 工具 | 解決了什麼 | CluBar 可以學的 | 限制 |
+| :--- | :--- | :--- | :--- |
+| **Buffer／Later** | 一個編輯器選多個平台，可「Customize for each network」分平台改文案，並預覽各平台樣子 | **分平台微調＋預覽**的編輯畫面 | 不處理做圖；免費版 3 個管道 |
+| **Canva 內容規劃（Content Planner）** | 在 Canva 做完圖直接排程發 IG | 「做圖就是發布的起點」 | 限 Pro／Teams；只能發到綁 FB 粉專的商業帳號；**不能排限動與 Reels**；24 小時內最多 25 篇 |
+| **Canva Connect API** | 自動填入：把資料填進品牌模板產生設計；可把檔案匯入成 Canva 設計；編輯完按 Return 回到原網站 | 「在 Canva 編輯 → 回到 CluBar」；用活動欄位自動填模板 | 自動填入的方案資格文件說法不一（Enterprise 或 Pro／Teams），要再確認 |
+| **Bannerbear／Placid** | 一個模板、送資料、一次產出多種社群尺寸 | 「資料驅動做圖」＝日期地點不再手打 | 付費服務；**CluBar 已有同類能力**（見 §3.2），不必外購 |
+| **Partiful／Luma** | 活動頁是主體，社群貼文只是入口；訪客免 App 就能報名 | CluBar 的 `/e/短碼` 已是此模式 | — |
+| **Linktree 類工具** | 解決 IG Bio 只有一條連結 | CluBar 社團頁本身就能當 Bio 連結 | — |
+
+#### 各平台能不能「直接發」
+
+| 平台 | 直發方式 | 條件 | 結論 |
+| :--- | :--- | :--- | :--- |
+| **Discord** | Webhook：POST 到頻道 Webhook 網址，可附圖與嵌入卡（每則最多 10 個嵌入卡） | 幹部在頻道設定貼一次網址；每個 Webhook 約每 2 秒 5 次的速率限制 | ✅ 最容易，第一階段就做 |
+| **IG 貼文／輪播／限動** | Instagram 發文 API（建立內容容器 → 發布兩步） | 限**專業帳號**（商業或創作者）；**限動只有商業帳號能發**；正式上線要 Meta App Review 給進階權限；每個帳號 24 小時內有發文上限（文件寫 100 或 50，版本不一） | ✅ 有條件，第二階段 |
+| **IG（未授權帳號）** | 手機網頁用 Web Share API 分享圖片檔，跳出系統分享選單，使用者選 Instagram | 需要 HTTPS、由點擊觸發；`navigator.canShare({files})` 先偵測；不支援就退回下載 | ⚠️ 需實機驗證 IG 是否接收 |
+| **LINE 群組** | LINE Notify 已於 **2025-03-31 停止服務**；替代的 Messaging API 要官方帳號機器人被邀進群組 | 大多數社團群組不會加機器人 | ❌ 不直發，改用「一點開啟 LINE 選群組」的分享連結＋預填文字（需實機驗證） |
+| **Threads** | 官方 API 或分享連結 | 同 Meta 授權 | 第三階段 |
+
+**決定（2026-11-28）**：PRD v2 FR-MY-03 已改為「預設不依賴 Meta API，已授權帳號可直發」。Meta 開發者帳號與商家驗證暫不申請，IG 直發列為未來方向。
+
+---
+
+### 3. 解決方案：「發布中心」
+
+#### 3.1 流程（4 步，一個畫面內完成）
+
+```mermaid
+flowchart LR
+    A["① 給素材<br/>貼文字／上傳成品圖／選模板"] --> B["② 確認活動資料<br/>（唯一資料來源）"]
+    B --> C["③ 各平台預覽與微調<br/>IG 貼文｜IG 限動｜Discord｜LINE"]
+    C --> D["④ 一個「發布」鈕"]
+    D --> E1["CluBar 活動頁 ✅ 立即"]
+    D --> E2["Discord ✅ 直發"]
+    D --> E3["IG ✅ 已授權直發<br/>或 📱 跳 IG App"]
+    D --> E4["LINE 📱 跳 LINE 選群組"]
+```
+
+#### 3.2 ① 給素材：三條入口，對應市場細分
+
+| 入口 | 給誰 | 做法 | 現有程式可重用 |
+| :--- | :--- | :--- | :--- |
+| **A. 貼文字或海報** | 習慣先在 DC／Notion 寫好的幹部 | AI 抽出時間、地點、費用、非社員可否、報名連結，提醒漏填 | `/api/ai/draft-from-raw` 已有 |
+| **B. 上傳 Canva 成品圖** | 重視美感的大社團美宣（C2） | 原比例上傳、不裁切；可一次傳多種尺寸 | `ImageUploader` 已有 |
+| **C. 不用做圖，選模板** | 一人扛全部的小社團社長（C1） | 從活動欄位**自動產生** 4:5 貼文圖、1:1、9:16 限動圖；日期地點由資料填入 | `/api/og/events/[短碼]` 已支援 1200×630 與 `?format=story` 1080×1920，**補一個 1080×1350 就能涵蓋 IG 貼文** |
+
+入口 C 就是「省掉 Canva 這一步」，用的是專案已在用的 `next/og`，不需外購 Bannerbear。
+
+後期（第三階段）可加 **「在 Canva 編輯」**：用 Canva Connect 自動填入社團品牌模板 → 美宣在 Canva 微調 → 按 Return 回到發布中心。
+
+#### 3.3 ② 活動資料是唯一資料來源
+
+- 圖上的日期、地點、費用都從欄位帶入，不再手打進圖。
+- **改期只改欄位**：入口 C 的圖自動重出；活動頁即時更新；Discord 用同一個 Webhook 編輯原訊息或補發更新；IG 已發出的圖無法替換，系統產生「更新限動圖」並提醒幹部補發。
+- 入口 B 的成品圖若內含日期，改期時提醒「你的圖上有舊日期」（AI 抽圖中文字比對）。
+
+#### 3.4 ③ 各平台預覽與微調（學 Buffer）
+
+| 分頁 | 預設內容 | 平台規則自動處理 |
+| :--- | :--- | :--- |
+| IG 貼文 | 4:5 圖＋文案；連結改寫成「報名連結在社團主頁」 | IG 文案連結不能點，所以導向 Bio |
+| IG 限動 | 9:16 圖＋短連結 | 限動 API 僅商業帳號 |
+| Discord | 嵌入卡（標題、時間、地點、報名按鈕連結）＋ Markdown | 嵌入卡字數上限 |
+| LINE | 純文字公告＋短網址（LINE 會自動出預覽卡） | — |
+
+- 每個分頁可單獨改，改過的分頁標「已自訂」。
+- **品牌規則**：產生的文案不寫報名人數、按讚數（AGENTS 規則 3）。
+
+#### 3.5 ④ 一個發布鈕，每個管道顯示狀態
+
+```
+✅ CluBar 活動頁　已上線　[複製連結]
+✅ Discord #公告　已發出
+📱 Instagram　　　[開啟 IG 分享]   ← 未授權；或 ✅ 已發出（已授權）
+📱 LINE　　　　　 [開啟 LINE 選群組]
+```
+
+- 這個面板就是落差分析 Q3／Q4 說的「發布完成面板」，取代現在只顯示一行 `/e/xxx` 的橫幅。
+- 桌機上無法跳 App 的管道：退回「下載圖片＋複製文案」。
+
+#### 3.6 IG Bio 連結
+
+在社團設定提供「放到 IG Bio 的連結」＝社團頁網址（已聚合所有近期活動），解決 C2「Bio 只能一條連結」的問題，也讓每次發 IG 都把人導回 CluBar。
+
+#### 3.7 帳號連結（一次性設定）
+
+社團管理頁新增「發布管道」：
+- Discord：貼上 Webhook 網址（伺服器端加密保存，不回傳到前端；只限幹部可設定）。
+- IG：「連結 Instagram 專業帳號」（OAuth）；權杖綁**社團**而非個人，換屆不用重新交接帳密（呼應 FR-MY-07）。
+
+---
+
+### 4. 一併處理落差分析的其他問題
+
+| 落差 | 方案 | 與發布中心的關係 |
+| :--- | :--- | :--- |
+| **Q4 一般人找不到分享** | 活動頁與活動卡加「分享邀請卡」：手機用 Web Share API 一次分享**限動圖＋連結**（不支援檔案就只分享連結，再不行就複製）；直接重用現有 `ShareButton` 並擴充 | 同一套圖（9:16 邀請卡）同時給幹部與一般學生用 |
+| Q4 登入後要再按一次報名 | 登入回跳帶 `?rsvp=1`，自動展開報名確認 | — |
+| **Q1 首屏看不到內容** | 行動版主視覺縮成一行，貼紙捷徑併入「近期活動」篩選列，首屏至少露出 1.5 張卡 | — |
+| Q1 測驗結果沒套用 | onboarding 結束帶 `domain_id`；修 `page.tsx` 沒傳入 `DiscoverClient` 的問題 | — |
+| Q1 幹部首頁 | 首頁加一條幹部待辦細條（新提問、待審照片、**草稿未發布的活動**） | 待辦條可直接進發布中心 |
+| **Q2 10 倍無證據** | 埋點：`publish_started` → 各管道 `publish_channel_done`；學生端 `landing` → `rsvp_created` | 發布中心本身產生計時資料 |
+| Q3 幹部功能藏太深 | 「我的聚」社團卡直接放「發布活動」主按鈕 | 入口從 7 步縮到 2 步 |
+
+---
+
+### 5. 10 倍怎麼證明（以幹部發布為例）
+
+| 項目 | 現況（Canva＋各平台） | 發布中心目標 |
+| :--- | :--- | :--- |
+| 做圖 | 每種尺寸各做一次，手打日期地點 | 入口 C：0 次手動做圖 |
+| 寫文案 | 每平台改一次 | 寫一次，AI 分平台改寫 |
+| 發布動作 | 4–5 個 App 各自操作 | 1 個按鈕＋至多 2 次跳 App |
+| 改期 | 重做圖＋刪文＋各群組再公告 | 改 1 個欄位 |
+
+驗證方法：找 3–5 位幹部，同一場活動分別用「Canva＋IG＋DC＋LINE」與「發布中心」各做一次，計時從「拿到活動資訊」到「四個管道都發出」。**沒有這次計時前，對外只說「目標 10 倍」。**
+
+---
+
+### 6. 分階段路線
+
+| 階段 | 內容 | 外部依賴 | 規模 |
+| :--- | :--- | :--- | :--- |
+| **第一階段** | 發布完成面板；活動頁／活動卡分享邀請卡；1080×1350 貼文圖；Discord Webhook 直發；LINE／IG 跳 App 分享；Bio 連結；計時埋點 | 無（不需任何審核） | 中 |
+| **第二階段** | IG 專業帳號 OAuth 直發（貼文、輪播、商業帳號限動）；改期同步更新 Discord 原訊息 | Meta App Review；比賽展示可先用開發模式（只對有 App 角色的測試帳號有效） | 中大 |
+| **第三階段** | 「在 Canva 編輯」＋自動填入品牌模板；Threads；排程發布 | Canva Connect 方案資格 | 大 |
+
+### 7. 待決事項
+
+1. ~~PRD FR-MY-03~~：已改為「預設不依賴，已授權可直發」。
+2. Web Share API 與 LINE 分享連結：第一階段做實機測試（iOS Safari、Android Chrome）。
+3. Meta 開發者帳號與商家驗證：暫不申請，留作未來方向。
+
+---
+
+### 參考來源
+
+- Instagram 發文 API 與發文上限：[Content Publishing](https://developers.facebook.com/docs/instagram-platform/content-publishing/)、[Content Publishing Limit](https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/content_publishing_limit)、[Instagram API with Instagram Login](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login)
+- LINE Notify 停止服務：[LINE Notify 公告](https://notify-bot.line.me/doc/en/)、[LINE Developers News](https://developers.line.biz/en/news/3)
+- Canva：[Autofill guide](https://www.canva.dev/docs/connect/autofill-guide/)、[Return navigation](https://www.canva.dev/docs/connect/return-navigation-guide/)、[Connect changelog](https://www.canva.dev/docs/connect/changelog/)、[Content Planner 排程 IG](https://www.canva.com/help/scheduling-posts-on-instagram/)
+- 資料驅動做圖：[Bannerbear 多尺寸活動圖教學](https://www.bannerbear.com/blog/how-to-generate-event-marketing-graphics-in-any-size-from-a-single-template-using-bannerbear-nodejs-tutorial/)、[Bannerbear Multi Image API](https://bannerbear.com/product/image-collections)
+- 多平台發文：[Buffer Publish](https://buffer.com/publish)、[Buffer：Using Threads](https://support.buffer.com/article/857-using-threads-with-buffer)
+- 活動頁模式：[Luma vs Partiful](https://help.luma.com/p/luma-vs-partiful)、[Luma 邀請賓客](https://help.luma.com/p/inviting-and-adding-guests-to-your-event)
+- 網頁分享：[web.dev Web Share API](https://web.dev/articles/web-share)、[web.dev 分享檔案](https://web.dev/articles/files/share-files)
+- Discord Webhook：[Hookdeck Discord Webhooks 指南](https://hookdeck.com/webhooks/platforms/guide-to-discord-webhooks-features-and-best-practices)
+
+### 實機測試檢核表（Web Share API／LINE／IG）
+
+### 0. 測試前準備
+
+**Web Share API 只在安全連線（HTTPS 或 localhost）下可用。** 手機用 `http://192.168.x.x:3000` 連開發機時，`navigator.share` 不存在，所有分享都會退回「複製連結」，測不出真正行為。三種做法擇一：
+
+| 做法 | 指令／步驟 | 注意 |
+| :--- | :--- | :--- |
+| A. Next 內建 HTTPS | `npx next dev --experimental-https -H 0.0.0.0`，手機開 `https://<電腦區網 IP>:3000` | 自簽憑證，手機要手動信任；iOS 可能仍判定不安全 |
+| B. 通道服務（cloudflared／ngrok） | 對外開一條 HTTPS 網址指向 3000 | **開發機會暫時對外公開**，測完立刻關；不要用正式資料 |
+| C. 部署到測試環境 | 有 HTTPS 的 staging | 最接近正式環境 |
+
+LINE／IG 預覽卡（OG 圖）需要**對外可連的網址**，只有 B、C 能測。
+
+裝置：iPhone（Safari）、Android（Chrome）各一台；兩台都要裝 LINE 與 Instagram 並登入。
+
+### 1. 學生端：分享邀請卡（`/e/<短碼>`）
+
+| # | 步驟 | 預期 | iOS | Android |
+| :--- | :--- | :--- | :---: | :---: |
+| S1 | 未登入，開活動頁，點「分享邀請卡」 | 跳出系統分享選單，預覽含限動圖片 | | |
+| S2 | S1 選 Instagram | IG 開啟並帶入圖片（限動或貼文） | | |
+| S3 | S1 選 LINE → 選一個聊天室 | 送出圖片＋文字（含活動網址） | | |
+| S4 | S1 按取消 | 不顯示錯誤訊息 | | |
+| S5 | 在 LINE 收到的網址點開 | 直接看到活動頁（不需登入），LINE 顯示預覽卡 | | |
+| S6 | S5 點「登入報名」→ 完成登入 | 回到同一活動頁並捲到報名區，**不會自動報名** | | |
+| S7 | 活動有「隱藏地點」 | 分享文字與預覽卡都不出現地點 | | |
+| S8 | 首頁活動卡上的分享圖示 | 分享該活動，不會誤觸進入活動頁 | | |
+| S9 | 桌機 Chrome 點「分享邀請卡」 | 有系統分享就開；沒有就顯示「已複製連結」 | — | — |
+
+### 2. 幹部端：發布中心
+
+| # | 步驟 | 預期 | iOS | Android |
+| :--- | :--- | :--- | :---: | :---: |
+| P1 | 管理頁建立活動 | 出現發布面板（不是只有一行網址） | | |
+| P2 | 「發到 LINE」 | 開啟 LINE 選擇聊天室畫面，文字已預填 | | |
+| P3 | 「發到 Instagram」 | 文案已複製提示 → 系統分享選單含限動圖 → 選 IG 可貼上文案 | | |
+| P4 | 設定 Discord Webhook 後「發到 Discord」 | 頻道出現訊息＋活動卡；顯示成功 | | |
+| P5 | Discord 文字中含 `@everyone` | 訊息送出但**不會**提醒全頻道 | | |
+| P6 | 移除 Discord 設定 | 出現確認對話框；移除後按鈕改為設定提示 | | |
+| P7 | 桌機點「發到 Instagram」 | 下載貼文圖（4:5）與限動圖（9:16），文案已複製 | — | — |
+| P8 | 「放到 IG 個人簡介的連結」複製 → 貼到 IG 個人簡介 → 從 IG 點開 | 開啟社團頁，看得到所有近期活動 | | |
+
+### 3. 記錄
+
+已知風險（測試時特別留意）：
+- 圖片在頁面載入／手指碰到按鈕時預先下載；若點擊當下還沒下載完，**這次只分享文字＋連結**（為避免 iOS 判定點擊已過期而拒絕分享）。活動卡上的小分享鈕最常遇到，屬預期行為。
+- iOS 分享「圖片＋文字」時，部分 App 只收圖片、丟掉文字。
+- IG 從系統分享選單收圖時，不一定直接進限動；可能進貼文或私訊。
+- `line.me/R/share` 在未安裝 LINE 的裝置會開網頁版。
+
+### 4. 測試紀錄
+
+| 日期 | 測試者 | 裝置 | 版本 | 項目 | 結果 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 2026-11-28 | 開發者本人 | 本人手機（型號與系統版本未記錄） | 正式站 `f765fc9` | 「分享邀請」連結在聊天 App 展開為邀請卡、點開進活動頁；「存限動圖」含 QR code 與短網址 | ✅ 通過 |
+
+失敗項目請記下：裝置／系統版本／瀏覽器、步驟編號、實際畫面（截圖）。

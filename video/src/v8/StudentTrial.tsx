@@ -120,8 +120,8 @@ const BTN = { w: 150, h: 74 };
 const CARD = { w: 420, gap: 48, y: 236, pad: 14 };
 const cardX = (i: number) => 960 - (3 * CARD.w + 2 * CARD.gap) / 2 + i * (CARD.w + CARD.gap);
 const CARDS = [
-  { photo: { src: 'v7/result.png', crop: { x: 36, y: 30, w: 654, h: 880, W: 726, H: 1298 } }, kind: '實作作品', title: '期初社課廣告顏料星空畫作分享，零基礎也能畫出漸層夜色' },
-  { photo: { src: 'v7/ev-photo.png', crop: { x: 0, y: 0, w: 676, h: 508, W: 676, H: 508 } }, kind: '活動', title: '週四晚間自由水彩速寫＆無壓力畫室' },
+  { photo: { src: 'stills/result.png', crop: { x: 36, y: 30, w: 654, h: 880, W: 726, H: 1298 } }, kind: '實作作品', title: '期初社課廣告顏料星空畫作分享，零基礎也能畫出漸層夜色' },
+  { photo: { src: 'stills/ev-photo.png', crop: { x: 0, y: 0, w: 676, h: 508, W: 676, H: 508 } }, kind: '活動', title: '週四晚間自由水彩速寫＆無壓力畫室' },
   { photo: { src: 'stills/art-calendar-poster.jpg', crop: { x: 0, y: 0, w: 1414, h: 2000, W: 1414, H: 2000 } }, kind: '海報', title: '本學期社課行事曆' },
 ];
 const photoH = (i: number) => {
@@ -278,7 +278,7 @@ const EventPage: React.FC<{ t: number; rsvpPress: number }> = ({ t, rsvpPress })
         </div>
       </Panel>
       <div style={{ position: 'absolute', left: EV.colR, top: 200, width: EV.colRW, height: ph, borderRadius: 24, overflow: 'hidden', border: `3px solid ${color.borderInk}`, boxShadow: `6px 6px 0 ${color.borderInk}`, opacity: photoIn, transform: `translateY(${(1 - photoIn) * 40}px)` }}>
-        <Img src={staticFile('v7/ev-photo.png')} style={{ width: EV.colRW, height: ph, transform: `scale(${1.02 + 0.03 * prog(t, E.photo, 16, (x) => x)})` }} />
+        <Img src={staticFile('stills/ev-photo.png')} style={{ width: EV.colRW, height: ph, transform: `scale(${1.02 + 0.03 * prog(t, E.photo, 16, (x) => x)})` }} />
       </div>
       <div style={{ position: 'absolute', left: EV.colR, top: 200 + ph + 44, opacity: prog(t, E.photo + 0.2, E.photo + 0.7, easeOut) }}>
         <TactileBtn w={EV.colRW} h={104} press={rsvpPress} bg={done ? color.surfaceSunken : color.brand} fg={done ? color.fg : color.onBrand} fs={40}>

@@ -2,7 +2,7 @@
 
 > **定位**：把現有研究資料整理成「分群 → Job → 旅程 → 期望結果 → 指標 → 現況推估 → 交付等級」，作為改版排序與判斷能不能交付的依據。
 > **修訂**：2026-11-28 第一版只產出評估計畫。2026-11-29 決定不找真人測試，改用模擬基準、實機走查、程式碼與 KLM 推估填入現況與差距（§3.2、§4）。
-> **上游**：[user-interview.txt](./user-interview.txt)（11 份訪談逐字稿）、[clubar-user-research.md](./clubar-user-research.md)、[clubar-prd-v2.md](./clubar-prd-v2.md) §6、[ux-journey-gap-analysis.md](./archive/ux-journey-gap-analysis.md)、[ux-usability-test-script.md](./archive/ux-usability-test-script.md)、[one-stop-publish-solution.md](./one-stop-publish-solution.md).
+> **上游**：[user-interview.txt](./user-interview.txt)（11 份訪談逐字稿）、[clubar-user-research.md](./clubar-user-research.md)、[clubar-prd-v2.md](./clubar-prd-v2.md) §6、[clubar-srs-v2.md](./clubar-srs-v2.md) §11。
 
 ## 0. 資料效度與引用方式（先讀）
 
@@ -26,9 +26,9 @@
 | `S3-互動習慣`、`U2-預算` | `S3` 的「滑社群時投入的時間與互動習慣」段落；`U2` 的「過去相關系統的預算來源」段落 |
 | `[R]` | [clubar-user-research.md](./clubar-user-research.md) |
 | `[P]` | [clubar-prd-v2.md](./clubar-prd-v2.md) |
-| `[G]` | [ux-journey-gap-analysis.md](./archive/ux-journey-gap-analysis.md)（程式碼走查，非使用者數據） |
-| `[T]` | [ux-usability-test-script.md](./archive/ux-usability-test-script.md) |
-| `[O]` | [one-stop-publish-solution.md](./one-stop-publish-solution.md) |
+| `[G]` | 2026-11-28 歷史程式碼走查紀錄（非使用者數據） |
+| `[T]` | 可用性測試指標規劃 |
+| `[O]` | [clubar-srs-v2.md](./clubar-srs-v2.md) §11（一站式發布中心規格） |
 
 ---
 

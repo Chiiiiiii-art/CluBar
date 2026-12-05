@@ -21,7 +21,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install video package dependencies (for shared subtitle tests)
+      - name: Install video dependencies
         run: npm --prefix video ci
 
       - name: Typecheck app & tests

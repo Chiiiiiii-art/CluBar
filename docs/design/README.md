@@ -1,7 +1,7 @@
 # CluBar 設計規範
 
 > 讓之後所有開發（人或 AI）都朝同一個方向。**動 UI 之前先讀 01，再依工作內容讀其他篇。**
-> 狀態：v2.5（2026-11-28）｜方向：精修潮流貼紙風（Soft Neubrutalism × 非圓形模切貼紙 × `Chiron GoRound TC`）
+> 狀態：v2.5｜方向：精修潮流貼紙風（Soft Neubrutalism × 非圓形模切貼紙 × `Chiron GoRound TC`）
 
 | # | 文件 | 回答什麼問題 |
 | :--- | :--- | :--- |
@@ -12,30 +12,15 @@
 | 05 | [文案與語氣](./05-voice.md) | 怎麼寫、精簡日常口語、用詞表 |
 | 06 | [無障礙檢核表](./06-accessibility.md) | 交付前要逐項勾選的 WCAG 2.2 AA 項目 |
 
-**研究依據（現行）**：
-- [v2 視覺重設研究報告](../ui-redesign/v2-tactile-research.md)（含反 AI 模板策略、12 個案例拆解、OKLCH 驗證）
-
-**視覺對照（現行定案）**：[v2.5 整合原型](../ui-redesign/style-tiles-v2/01-modern-tactile-v2.html)
-
 **單頁視覺與影片速查**：[DESIGN.md](../../DESIGN.md)（含 Remotion 影片專用視覺規則）
-
-**已棄置的 v1 歷史文件（歸檔於 `docs/archive/` — 僅供溯源，請勿作為視覺／文案依據）**：
-- [設計參考分析（v1 舊版，已棄置）](../archive/v1-reference-analysis.md)
-- [UX 稽核報告（Phase 1-2 功能缺陷清單，視覺已取代）](../archive/ux-audit-and-benchmark.md)
 
 ## 真實來源的優先順序
 
 1. 程式碼：`src/app/globals.css`（token 值）、`src/components/ui/`（元件）、`tests/ui-design-tokens.test.ts`（守門）
-2. 本規範
-3. 原型與研究文件
+2. 本規範與根目錄 [DESIGN.md](../../DESIGN.md)
 
 程式碼與規範不一致時，先判斷哪個是對的，然後修正另一個——不要讓兩者長期分歧。
 
 ## 自動守門
 
 `npm test` 會檢查：原始色階、hex 色碼、低於 12px 的字、規範外的圓角、`window.confirm()`、`ui/` 內使用原始色階、表單控制項的無障礙名稱。**新增規範時，能自動檢查的就加進測試。**
-
-## 修改規範
-
-- 小修（錯字、補例子）：直接改。
-- 改原則、品牌色、字體、形容詞：先更新 [v2 研究報告](../ui-redesign/v2-tactile-research.md)，再同步本規範。
