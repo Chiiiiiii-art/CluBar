@@ -125,6 +125,8 @@ export default async function ClubPublicPage({
           or(isNull(clubMemberships.endedAt), eq(clubMemberships.role, 'alumni'))
         )
       )
+      // 換屆過的人同時有校友舊紀錄與現任紀錄：現任優先。
+      .orderBy(sql`${clubMemberships.endedAt} IS NOT NULL`)
       .limit(1);
     if (memRow) membershipRole = memRow.role;
   }

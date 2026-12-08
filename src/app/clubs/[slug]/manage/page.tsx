@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
-import { and, desc, eq, gt, isNull, or } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, or, sql } from 'drizzle-orm';
 import { db, isDatabaseConfigured } from '@/db';
 import {
   clubEvents,
@@ -51,6 +51,8 @@ export default async function ClubManagePage({
         or(isNull(clubMemberships.endedAt), eq(clubMemberships.role, 'alumni'))
       )
     )
+    // 換屆過的人同時有校友舊紀錄與現任紀錄：現任優先。
+    .orderBy(sql`${clubMemberships.endedAt} IS NOT NULL`)
     .limit(1);
 
   const myRole: ManageClubData['myRole'] | null = myMem

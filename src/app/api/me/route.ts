@@ -1,4 +1,5 @@
-import { and, count, eq, isNull, or } from 'drizzle-orm';
+import { and, count, eq, isNull, or, sql } from 'drizzle-orm';
+import { firstPerClub } from '@/lib/membership-dedupe';
 import { NextResponse } from 'next/server';
 import { db } from '@/db';
 import { clubMemberships, clubs, notifications, universities } from '@/db/schema';
@@ -38,7 +39,9 @@ export async function GET() {
           eq(clubMemberships.userId, user.id),
           or(isNull(clubMemberships.endedAt), eq(clubMemberships.role, 'alumni'))
         )
-      );
+      )
+      .orderBy(sql`${clubMemberships.endedAt} IS NOT NULL`)
+      .then(firstPerClub);
 
     const [unreadRow] = await db
       .select({ total: count() })

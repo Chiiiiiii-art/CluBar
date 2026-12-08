@@ -481,6 +481,14 @@ export function DiscoverClient({
                   先隨便看看
                 </Button>
               </div>
+              {!isLoggedIn && (
+                <a
+                  href="/login?callbackUrl=%2F"
+                  className="inline-flex min-h-11 items-center text-sm font-medium text-fg-secondary underline decoration-2 underline-offset-4 hover:text-fg"
+                >
+                  想看社團幹部用的功能？用示範帳號登入
+                </a>
+              )}
             </div>
             {searchForm}
           </div>

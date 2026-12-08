@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
-import { and, desc, eq, gt, inArray, isNull, or } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNull, or, sql } from 'drizzle-orm';
+import { firstPerClub } from '@/lib/membership-dedupe';
 import { signOut } from '@/auth';
 import { db, isDatabaseConfigured } from '@/db';
 import {
@@ -82,7 +83,9 @@ export default async function MePage({
           eq(clubMemberships.userId, user.id),
           or(isNull(clubMemberships.endedAt), eq(clubMemberships.role, 'alumni'))
         )
-      ),
+      )
+      .orderBy(sql`${clubMemberships.endedAt} IS NOT NULL`)
+      .then(firstPerClub),
     db
       .select({
         id: clubHandovers.id,

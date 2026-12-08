@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
-import { and, eq, isNull, or } from 'drizzle-orm';
+import { and, eq, isNull, or, sql } from 'drizzle-orm';
+import { firstPerClub } from '@/lib/membership-dedupe';
 import { db, isDatabaseConfigured } from '@/db';
 import { clubMemberships, clubs, universities } from '@/db/schema';
 import { getCurrentUser } from '@/lib/auth/guards';
@@ -29,7 +30,9 @@ export default async function MyClubsPage() {
         eq(clubMemberships.userId, user.id),
         or(isNull(clubMemberships.endedAt), eq(clubMemberships.role, 'alumni'))
       )
-    );
+    )
+    .orderBy(sql`${clubMemberships.endedAt} IS NOT NULL`)
+    .then(firstPerClub);
 
   return (
     <div className="mx-auto max-w-3xl">
