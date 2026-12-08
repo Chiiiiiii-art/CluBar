@@ -7,6 +7,7 @@ import { db, isDatabaseConfigured } from '@/db';
 import { users } from '@/db/schema';
 import { getCurrentUser } from '@/lib/auth/guards';
 import { sanitizeInternalPath } from '@/lib/validators';
+import { isJudgeDemoEnabled, JUDGE_DEMO_CLUB_SLUG } from '@/lib/judge-demo';
 
 import { Card, Notice, buttonClasses } from '@/components/ui';
 export const dynamic = 'force-dynamic';
@@ -113,7 +114,36 @@ export default async function LoginPage({
           </form>
         )}
 
-        {!hasEntra && !hasGoogle && !enableDevLogin && (
+        {isJudgeDemoEnabled() && (
+          <form
+            className="border-t border-line pt-4"
+            action={async () => {
+              'use server';
+              try {
+                await signIn('judge-demo', {
+                  redirectTo: callbackUrl === '/' ? `/clubs/${JUDGE_DEMO_CLUB_SLUG}/manage` : callbackUrl,
+                });
+              } catch (err) {
+                if (err instanceof AuthError) {
+                  redirect(`/login?error=DemoFailed&callbackUrl=${encodeURIComponent(callbackUrl)}`);
+                }
+                throw err;
+              }
+            }}
+          >
+            <button
+              type="submit"
+              className={buttonClasses({ variant: 'secondary', size: 'lg', block: true })}
+            >
+              用示範帳號看幹部功能
+            </button>
+            <p className="mt-1.5 text-center text-sm text-fg-muted">
+              以美術社社長身分登入，可以看所有功能，但不會改到社團資料。
+            </p>
+          </form>
+        )}
+
+        {!hasEntra && !hasGoogle && !enableDevLogin && !isJudgeDemoEnabled() && (
           <Notice tone="warning">
             尚未設定 Microsoft Entra ID 或 Google OAuth 環境變數，請依 .env.example 設定後再進行登入。
           </Notice>

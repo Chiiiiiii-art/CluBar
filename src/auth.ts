@@ -7,6 +7,7 @@ import { and, eq } from 'drizzle-orm';
 import { db, isDatabaseConfigured } from '@/db';
 import { oauthAccounts, universities, users } from '@/db/schema';
 import { isBootstrapAdminAccount, matchesUniversityDomain } from '@/lib/validators';
+import { isJudgeDemoEnabled, JUDGE_DEMO_EMAIL } from '@/lib/judge-demo';
 
 async function resolveCampusMatch(email: string): Promise<string | null> {
   const allUnis = await db.select().from(universities);
@@ -68,6 +69,23 @@ if (process.env.NODE_ENV !== 'production' && process.env.ENABLE_DEV_LOGIN === 't
   );
 }
 
+// 評審示範帳號：固定登入成 JUDGE_DEMO_EMAIL；寫入權限由 middleware 的白名單擋住。
+if (isJudgeDemoEnabled()) {
+  providers.push(
+    Credentials({
+      id: 'judge-demo',
+      name: '示範帳號',
+      credentials: {},
+      async authorize() {
+        if (!isDatabaseConfigured()) return null;
+        const [found] = await db.select().from(users).where(eq(users.email, JUDGE_DEMO_EMAIL)).limit(1);
+        if (!found) return null;
+        return { id: found.id, email: found.email, name: found.displayName, image: found.avatarUrl ?? undefined };
+      },
+    })
+  );
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers,
   trustHost: true,
@@ -94,7 +112,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async signIn({ user, account, profile }) {
       if (!account || !isDatabaseConfigured()) return false;
 
-      if (account.provider === 'dev-login') {
+      if (account.provider === 'dev-login' || account.provider === 'judge-demo') {
         return Boolean(user?.id);
       }
 

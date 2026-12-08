@@ -21,9 +21,12 @@ function tiltClass(seed: string) {
 export function PostCard({
   card,
   sourceSurface = 'discover_stream',
+  priority = false,
 }: {
   card: DiscoverStreamCardDTO;
   sourceSurface?: 'discover_stream' | 'discover_nl';
+  /** First cards above the fold: load eagerly so LCP is not delayed. */
+  priority?: boolean;
 }) {
   const media = isPlaceholderMedia(card.cover_media?.url) ? null : card.cover_media;
   const aspect = clampedAspectRatio(media?.width, media?.height);
@@ -64,7 +67,8 @@ export function PostCard({
               <img
                 src={media.url}
                 alt={media.alt || card.headline}
-                loading="lazy"
+                loading={priority ? 'eager' : 'lazy'}
+                fetchPriority={priority ? 'high' : 'auto'}
                 decoding="async"
                 className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
               />
@@ -104,7 +108,7 @@ export function PostCard({
                 </span>
               )}
             </div>
-            <Link href={`/posts/${card.id}`} onClick={handleCardClick} className="block py-0.5">
+            <Link href={`/posts/${card.id}`} onClick={handleCardClick} className="flex min-h-11 items-center py-0.5">
               <h3 className="line-clamp-2 font-display text-base font-bold leading-snug text-fg group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
                 {card.headline}
               </h3>
@@ -115,7 +119,7 @@ export function PostCard({
         <div className="flex items-center gap-2 text-sm text-fg-secondary">
           <Link
             href={`/clubs/${card.club.slug}`}
-            className="inline-flex min-h-8 min-w-0 items-center gap-1 font-medium hover:text-fg"
+            className="inline-flex min-h-11 min-w-0 items-center gap-1 font-medium hover:text-fg"
           >
             <span className="truncate">
               {card.club.name}

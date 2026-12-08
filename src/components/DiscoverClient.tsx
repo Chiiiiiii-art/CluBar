@@ -231,6 +231,9 @@ export function DiscoverClient({
         setStreamItems(json.items ?? []);
         setStreamMeta(json.batch_meta);
       }
+      // 手機上結果在首屏以下，送出後帶使用者看到結果。
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('discover-results')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
       if (json.degraded && json.warning_message) {
         setDegradedWarning(json.warning_message);
       }
@@ -407,7 +410,7 @@ export function DiscoverClient({
           placeholder="搜尋：週末、零基礎、不用買器材"
           className="min-h-11 w-full min-w-0 bg-transparent text-base text-fg outline-none placeholder:text-fg-muted"
         />
-        <Button type="submit" variant={isNewVisitor ? 'secondary' : 'primary'} loading={loading} size="sm" className="min-h-10">
+        <Button type="submit" variant={isNewVisitor ? 'secondary' : 'primary'} loading={loading} size="sm" className="min-h-11">
           搜尋
         </Button>
       </div>
@@ -495,7 +498,7 @@ export function DiscoverClient({
 
       {/* Discovery controls */}
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div id="discover-results" className="scroll-mt-20 flex flex-wrap items-center justify-between gap-2">
           <Tabs
             label="別的聚分頁切換"
             idPrefix="discover"
@@ -605,9 +608,9 @@ export function DiscoverClient({
             />
           ) : (
             <div className="columns-1 gap-5 sm:columns-2 lg:columns-3">
-              {streamItems.map((card) => (
+              {streamItems.map((card, i) => (
                 <div key={card.id} className="mb-6 break-inside-avoid">
-                  <PostCard card={card} sourceSurface={activeNlQuery ? 'discover_nl' : 'discover_stream'} />
+                  <PostCard card={card} priority={i < 3} sourceSurface={activeNlQuery ? 'discover_nl' : 'discover_stream'} />
                 </div>
               ))}
             </div>

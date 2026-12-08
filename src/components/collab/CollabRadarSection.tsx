@@ -8,7 +8,7 @@ import {
   buildProposalDraftFromRadar,
   type RadarMatchDTO,
 } from '@/lib/collab-radar';
-import { Badge, Button, Card, ClubMark, EmptyState, Notice, Select } from '@/components/ui';
+import { Badge, Button, Card, ClubMark, EmptyState, Notice, Select, buttonClasses } from '@/components/ui';
 import { ProposalDialog, apiJson, type ProposerClub } from './CollabShared';
 
 function parseRoles(ideaPitch: string): { selfRole: string; targetRole: string } {
@@ -72,7 +72,27 @@ export function CollabRadarSection({ viewerClubs }: { viewerClubs: ProposerClub[
     }
   }, [selectedClubId, loadRadar]);
 
-  if (viewerClubs.length === 0) return null;
+  if (viewerClubs.length === 0) {
+    return (
+      <Card>
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-border-ink bg-spark text-spark-fg tactile-shadow-sm">
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <h2 className="font-display text-lg font-black tracking-tight text-fg">跨校合辦雷達</h2>
+        </div>
+        <p className="mt-2 text-base text-fg-muted">
+          AI 從各社團公開的作品和活動，找出主題相近、專長互補的外校社團，附上雙方作品出處。社團幹部登入後才看得到。
+        </p>
+        <Link
+          href="/login?callbackUrl=%2Ftogether"
+          className={`${buttonClasses({ variant: 'secondary' })} mt-3`}
+        >
+          用示範帳號看雷達
+        </Link>
+      </Card>
+    );
+  }
 
   const activeClub = viewerClubs.find((c) => c.id === selectedClubId) ?? viewerClubs[0];
 

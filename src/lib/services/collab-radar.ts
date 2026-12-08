@@ -495,46 +495,56 @@ function serializeRadarRow(
   };
 }
 
-/** Stage 3: Load cached radar matches or run single-batch LLM rerank + concrete idea generation. */
+/** Latest active radar cards; with `freshAfter`, only those not yet expired. */
+async function loadCachedRadarMatches(forClubId: string, freshAfter: Date | null): Promise<RadarMatchDTO[]> {
+  const rows = await db
+    .select({
+      match: collabRadarMatches,
+      targetId: clubs.id,
+      targetSlug: clubs.slug,
+      targetName: clubs.name,
+      targetUniShort: universities.shortName,
+    })
+    .from(collabRadarMatches)
+    .innerJoin(clubs, eq(collabRadarMatches.targetClubId, clubs.id))
+    .innerJoin(universities, eq(clubs.universityId, universities.id))
+    .where(
+      and(
+        eq(collabRadarMatches.forClubId, forClubId),
+        eq(collabRadarMatches.status, 'active'),
+        freshAfter ? gt(collabRadarMatches.expiresAt, freshAfter) : undefined
+      )
+    )
+    .orderBy(desc(collabRadarMatches.createdAt))
+    .limit(RADAR_LIMITS.maxCards);
+  return rows.map((r) =>
+    serializeRadarRow(r.match, {
+      id: r.targetId,
+      slug: r.targetSlug,
+      name: r.targetName,
+      uniShort: r.targetUniShort,
+    })
+  );
+}
+
+/** Stage 3: cached cards, else regenerate; if regeneration fails or finds nothing, keep showing the last batch. */
 export async function getOrGenerateRadarMatches(
   forClubId: string,
   options?: { forceRefresh?: boolean }
 ): Promise<RadarMatchDTO[]> {
-  const now = new Date();
-
   if (!options?.forceRefresh) {
-    const cached = await db
-      .select({
-        match: collabRadarMatches,
-        targetId: clubs.id,
-        targetSlug: clubs.slug,
-        targetName: clubs.name,
-        targetUniShort: universities.shortName,
-      })
-      .from(collabRadarMatches)
-      .innerJoin(clubs, eq(collabRadarMatches.targetClubId, clubs.id))
-      .innerJoin(universities, eq(clubs.universityId, universities.id))
-      .where(
-        and(
-          eq(collabRadarMatches.forClubId, forClubId),
-          eq(collabRadarMatches.status, 'active'),
-          gt(collabRadarMatches.expiresAt, now)
-        )
-      )
-      .orderBy(desc(collabRadarMatches.createdAt))
-      .limit(RADAR_LIMITS.maxCards);
-
-    if (cached.length > 0) {
-      return cached.map((r) =>
-        serializeRadarRow(r.match, {
-          id: r.targetId,
-          slug: r.targetSlug,
-          name: r.targetName,
-          uniShort: r.targetUniShort,
-        })
-      );
-    }
+    const cached = await loadCachedRadarMatches(forClubId, new Date());
+    if (cached.length > 0) return cached;
   }
+  const fresh = await generateRadarMatches(forClubId).catch((err) => {
+    console.warn('[Radar regenerate failed]', err instanceof Error ? err.message : err);
+    return [] as RadarMatchDTO[];
+  });
+  return fresh.length > 0 ? fresh : loadCachedRadarMatches(forClubId, null);
+}
+
+async function generateRadarMatches(forClubId: string): Promise<RadarMatchDTO[]> {
+  const now = new Date();
 
   const recalled = await findRadarCandidates(forClubId);
   if (!recalled || recalled.candidates.length === 0 || recalled.self.corpus.evidenceRefs.length === 0) {
