@@ -28,3 +28,5 @@ export function isJudgeDemoWriteAllowed(method: string, pathname: string) {
 }
 
 export const JUDGE_DEMO_BLOCKED_MESSAGE = '示範帳號不能修改社團資料。想完整試用，請用自己的帳號登入並建立社團。';
+
+export const JUDGE_DEMO_DISPLAY_NAME = '示範帳號（美術社社長）';

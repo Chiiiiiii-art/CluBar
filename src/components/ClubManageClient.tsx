@@ -62,6 +62,8 @@ import {
   controlClasses,
   useConfirm,
 } from '@/components/ui';
+const SAMPLE_POSTER_URL = '/images/examples/sample-poster-art.jpg';
+
 export interface ManageClubData {
   club: {
     id: string;
@@ -1581,7 +1583,26 @@ export function ClubManageClient({ data }: { data: ManageClubData }) {
                   >
                     僅解析文字草稿
                   </Button>
+                  <Button
+                    variant="ghost"
+                    disabled={busy === 'ai-draft'}
+                    onClick={async () => {
+                      // 手邊沒有海報也能試：用美術社真實的行事曆海報。
+                      const blob = await fetch(SAMPLE_POSTER_URL).then((r) => r.blob());
+                      handleAiDraftSubmit(new File([blob], 'sample-poster-art.jpg', { type: 'image/jpeg' }));
+                    }}
+                  >
+                    沒有海報？用範例海報試試
+                  </Button>
                 </div>
+                <a
+                  href={SAMPLE_POSTER_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-11 items-center text-sm text-fg-muted underline underline-offset-4 hover:text-fg"
+                >
+                  看範例海報原圖
+                </a>
 
                 {aiResult &&
                   (() => {

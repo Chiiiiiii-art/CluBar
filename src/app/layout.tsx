@@ -4,6 +4,7 @@ import { and, count, eq, isNull } from 'drizzle-orm';
 import { db, isDatabaseConfigured } from '@/db';
 import { notifications } from '@/db/schema';
 import { getCurrentUser } from '@/lib/auth/guards';
+import { isJudgeDemoEmail, JUDGE_DEMO_DISPLAY_NAME } from '@/lib/judge-demo';
 import { Navbar, type NavbarUserProp } from '@/components/Navbar';
 import { ConfirmProvider } from '@/components/ui/Dialog';
 import './globals.css';
@@ -59,7 +60,8 @@ export default async function RootLayout({
       if (user) {
         navUser = {
           id: user.id,
-          displayName: user.displayName,
+          // 示範帳號借用的是攝影社幹部的資料，導覽列改顯示評審實際操作的身分。
+          displayName: isJudgeDemoEmail(user.email) ? JUDGE_DEMO_DISPLAY_NAME : user.displayName,
           platformRole: user.platformRole,
           campusVerified: Boolean(user.campusVerifiedAt),
         };
